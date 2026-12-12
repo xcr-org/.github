@@ -14,9 +14,9 @@
 <p align="center">
   <a href="https://xcr-credits.com"><strong>xcr-credits.com</strong></a> ·
   <a href="https://xcr-credits.net">Live Testnet Explorer</a> ·
-  <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/GETTING_STARTED.md">Getting Started</a> ·
-  <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/WHITEPAPER.md">Whitepaper</a> ·
-  <a href="https://github.com/xcr-org/xcr-core/blob/main/docs/SECURITY.md">Security</a>
+  <a href="https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md">Getting Started</a> ·
+  <a href="https://github.com/xcr-org/.github/blob/main/docs/WHITEPAPER.md">Whitepaper</a> ·
+  <a href="https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md">Security</a>
 </p>
 
 ---
@@ -37,21 +37,21 @@ Most digital currencies force a compromise: fast networks rely on central coordi
 
 | What do you want to do? | Where to go |
 | :--- | :--- |
-| **Use a wallet & try Testnet** | Download [**Credits Desktop**](https://github.com/xcr-org/xcr-desktop) (Windows & Linux) or follow the [**Getting Started Guide**](https://github.com/xcr-org/xcr-core/blob/main/docs/GETTING_STARTED.md) |
+| **Use a wallet & try Testnet** | Download [**Credits Desktop**](https://github.com/xcr-org/xcr-desktop) (Windows & Linux) or follow the [**Getting Started Guide**](https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md) |
 | **Run a node & earn XCR** | Install `xcr-node` from [**`xcr-core` Releases**](https://github.com/xcr-org/xcr-core/releases) and join `xcr-testnet-beta-2027` |
 | **Watch the live network** | View real-time epochs, validators, and throughput on [**xcr-credits.net**](https://xcr-credits.net) |
 | **Accept XCR as a merchant** | Deploy the self-hosted POS & JSON-RPC gateway in [**`xcr-gateway`**](https://github.com/xcr-org/xcr-gateway) |
-| **Audit the protocol & maths** | Read the [**Whitepaper**](https://github.com/xcr-org/xcr-core/blob/main/docs/WHITEPAPER.md), [**Formal Specification**](https://github.com/xcr-org/xcr-core/blob/main/docs/FORMAL_SPECIFICATION.md), and [**Security Model**](https://github.com/xcr-org/xcr-core/blob/main/docs/SECURITY.md) |
+| **Audit the protocol & maths** | Read the [**Whitepaper**](https://github.com/xcr-org/.github/blob/main/docs/WHITEPAPER.md), [**Formal Specification**](https://github.com/xcr-org/.github/blob/main/docs/FORMAL_SPECIFICATION.md), and [**Security Model**](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md) |
 
 ---
 
 ## Repository Architecture
 
-Credits is maintained across **seven modular repositories** with strict cryptographic release signing and reproducible builds:
+Credits is maintained across **seven modular repositories** with strict cryptographic release signing and reproducible builds. The protocol documents live in [`docs/`](https://github.com/xcr-org/.github/tree/main/docs) in this repository.
 
 | Repository | Role | Status |
 | :--- | :--- | :--- |
-| **[`xcr-core`](https://github.com/xcr-org/xcr-core)** | Zero-dependency Rust protocol (27 crates), `xcr-node`, `xcr-cli`, wallet SDK, and specifications | **Testnet Beta** |
+| **[`xcr-core`](https://github.com/xcr-org/xcr-core)** | Zero-dependency Rust protocol (27 crates), `xcr-node`, `xcr-cli` and wallet SDK | **Testnet Beta** |
 | **[`xcr-desktop`](https://github.com/xcr-org/xcr-desktop)** | Native desktop wallet, vault, DEX client, and node runner (Windows & Linux; macOS soon) | **Testnet Beta** |
 | **[`xcr-gateway`](https://github.com/xcr-org/xcr-gateway)** | Self-hosted merchant HTTP/JSON-RPC point-of-sale, web wallet, explorer feed, and EVM HTLC swaps | **Testnet Beta** |
 | **[`xcr-ui`](https://github.com/xcr-org/xcr-ui)** | Shared `#![forbid(unsafe_code)]` design system and light-client core (`xcr-mobile`) | **Active** |
@@ -72,5 +72,5 @@ Credits is maintained across **seven modular repositories** with strict cryptogr
 
 ## Security & Licensing
 
-* **Vulnerability Disclosure:** Never post security bugs in public issues. Report vulnerabilities privately via [**GitHub Security Advisories**](https://github.com/xcr-org/xcr-core/security/advisories/new) (see [`SECURITY.md`](https://github.com/xcr-org/xcr-core/blob/main/docs/SECURITY.md)).
+* **Vulnerability Disclosure:** Never post security bugs in public issues. Report vulnerabilities privately via [**GitHub Security Advisories**](https://github.com/xcr-org/xcr-core/security/advisories/new) (see [`SECURITY.md`](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md)).
 * **Open-Source Licence:** All source code is licensed under [**Apache-2.0**](https://github.com/xcr-org/xcr-core/blob/main/LICENSING.md) (including an explicit patent grant and zero CLA hurdles). Use of the **Credits**, **XCR**, and **`∀`** marks is governed by the [**Trademark Policy**](https://github.com/xcr-org/xcr-core/blob/main/TRADEMARK.md).
