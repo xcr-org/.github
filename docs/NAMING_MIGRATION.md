@@ -80,7 +80,7 @@ Two names avoid existing items: `verify_pocket_sig` → `verify_address_sig` and
 | *(extracted from `xcr-gateway`)* | **`xcr-explorer`** | Keyless read-only public network status and validator snapshotter. |
 | *(extracted from `xcr-gateway`)* | **`xcr-evm-swaps`** | Immutable Solidity EVM atomic-swap contract (`CreditAtomicSwap.sol`) and Hardhat test suite. |
 | `xcr-ui` (+ retired `xcr-chain-review`) | **`xcr-client-shared`** | Shared `egui` design system (`xcr-ui`), mobile wallet engine (`xcr-mobile`) and unified feature-gated `xcr-multichain` (`xcr-chain-review` retired). |
-| `xcr-tui`, `xcr-tui-linux`, `xcr-tui-windows`, `xcr-headless-node` | **`xcr-console`** (`https://github.com/xcr-org/xcr-console`) | Unified zero-third-party-dependency 60-FPS terminal workspace (`xcr-console`, `xcr-console-sys`, `xcr-console-render`, `xcr-console-node`, `xcr-console-wallet`, `xcr-console-ui`) and `install.sh` / `install.ps1` installers; replaces the retired `xcr-tui*` repositories and `xcr-headless-node` binary crate. |
+| `xcr-tui`, `xcr-tui-linux`, `xcr-tui-windows`, `xcr-headless-node` | **`xcr-console`** (`https://github.com/xcr-org/xcr-console`) | Unified zero-third-party-dependency 40-FPS terminal workspace (`xcr-console`, `xcr-console-sys`, `xcr-console-render`, `xcr-console-node`, `xcr-console-wallet`, `xcr-console-ui`) and `install.sh` / `install.ps1` installers; replaces the retired `xcr-tui*` repositories and `xcr-headless-node` binary crate. |
 | `xcr-keys` | **`xcr-operator-keys`** | Air-gapped custodian key-ceremony utility (`crates/xcr-operator-keys`). |
 | `xcr-desktop`, `xcr-ios`, `xcr-android` | **`xcr-desktop`**, **`xcr-ios`**, **`xcr-android`** | Windowed desktop and native mobile platform applications. |
 | `xcr-websites` | **`xcr-web`** | Public websites (`xcr-credits.{com,org,dev,net}`), brand assets and source-generated developer reference (`scripts/dev-site.rs`). |
@@ -127,18 +127,22 @@ Two names avoid existing items: `verify_pocket_sig` → `verify_address_sig` and
 
 <!-- xcr-rename: keep-end -->
 
-## Live repository / crate names (2026-12-10)
+## Live repository / crate names (current canonical layout)
 
-The `0.5.8` table above records a rename wave that briefly taught `xcr-protocol` / `xcr-client-shared` / repo `xcr-operator-keys` as canonical. **Current GitHub checkouts and new docs use:**
+The `0.5.8` table above records the historical rename wave (when `xcr-client-shared`, repo `xcr-operator-keys`, and `xcr-web` were briefly used, and `xcr-ios`/`xcr-android` were standalone). **Current GitHub repositories and documentation use:**
 
-| Live | Notes |
+| Live repository | Notes |
 | :--- | :--- |
-| **`xcr-immutable`** | Rules repo (`https://github.com/xcr-org/xcr-protocol`). Legacy docs/`protocol-X.Y.Z` tags may still say `xcr-protocol`. |
-| **`xcr-ui`** (+ **`xcr-mobile`**) | Design system and phone engine. Legacy `xcr-client-shared` name retired. |
-| **`xcr-keys`** repo / **`xcr-operator-keys`** crate (+ bins `xcr-keys`, `xcr-operator-keys`) | Product string is the repo; crate keeps the operator role name. |
-| **`xcr-node`** library / **`xcr-console`** product | Replaces lore around `xcr-headless-node`. |
-| **`xcr-wal-store`** | Successor of `xcr-storage`. |
-| **`xcr-state-transition`** | Successor of `xcr-request-handlers`. |
+| **`xcr-protocol`** (`https://github.com/xcr-org/xcr-protocol`) | 14 deterministic rules crates *(formerly `xcr-immutable`; tags `protocol-X.Y.Z`)*. |
+| **`xcr-core`** (`https://github.com/xcr-org/xcr-core`) | 17 zero-dependency runtime, P2P, WAL, self-updater, SDK, wallet, CLI & test crates (`xcr-node` is a pure library; `xcr-wal-store` replaced `xcr-storage`). |
+| **`xcr-console`** (`https://github.com/xcr-org/xcr-console`) | 6 crates: Day-1 unified 40-FPS terminal product & headless server *(replaces retired `xcr-tui*` and `xcr-headless-node`)*. |
+| **`xcr-keys`** (`https://github.com/xcr-org/xcr-keys`) | Air-gapped key utility repo; contains crate **`xcr-operator-keys`** (+ binaries `xcr-operator-keys`, `xcr-keys`). |
+| **`xcr-gateway`** (`https://github.com/xcr-org/xcr-gateway`) | 5 headless HTTP/POS/HTTP-402/broadcaster crates; companion repos **`xcr-web-wallet`**, **`xcr-explorer`**, **`xcr-evm-swaps`**. |
+| **`xcr-ui`** (`https://github.com/xcr-org/xcr-ui`) | Shared `egui` design system (`xcr-ui`) and `xcr-multichain` *(replaces retired `xcr-client-shared`)*. |
+| **`xcr-mobile`** (`https://github.com/xcr-org/xcr-mobile`) | Shared `xcr-mobile` engine plus `android/` and `ios/` apps *(consolidates retired standalone `xcr-android` / `xcr-ios`)*. |
+| **`xcr-desktop`** (`https://github.com/xcr-org/xcr-desktop`) | Windowed desktop application (post-console launch). |
+| **`xcr-websites`** (`https://github.com/xcr-org/xcr-websites`) | Official static websites (`xcr-credits.{com,org,dev,net}`), brand assets, and developer reference *(formerly `xcr-web`)*. |
+| **`xcr-state-transition`** (crate in `xcr-protocol`) | Successor of `xcr-request-handlers`. |
 
 Product brand stays **Credits**, ticker **XCR**, code prefix **`xcr-`**. Do not add a second `credits-` prefix.
 

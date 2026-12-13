@@ -34,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 Read `install.ps1` before you run it. It builds `xcr-console.exe`, copies it to `%LOCALAPPDATA%\Credits\bin` and adds that directory to your user PATH. `-StartNode` starts the background node after the copy.
 
-Run `xcr-console` to open the live 60-FPS terminal interface (`[Tab]` switches between **Wallet** and **Miner & Node**; `xcr-console --miner` opens directly on the node view, and `xcr-console peer --testnet` runs headless on a server). `xcr-console` seals your wallet with a passphrase or **6-digit PIN** when you create or restore a wallet, and connects to the **practice network** by default until Mainnet opens (`XCR_NETWORK=mainnet` or `xcr-console peer --mainnet` for Mainnet). Choose **Pay this wallet** in the Wallet tab so node rewards go to your wallet instead of `node.wallet`.
+Run `xcr-console` to open the live 40-FPS terminal interface (`[Tab]` switches between **Wallet** and **Miner & Node**; `xcr-console --miner` opens directly on the node view, and `xcr-console peer --testnet` runs headless on a server). `xcr-console` seals your wallet with a passphrase or **6-digit PIN** when you create or restore a wallet, and connects to the **practice network** by default until Mainnet opens (`XCR_NETWORK=mainnet` or `xcr-console peer --mainnet` for Mainnet). Choose **Pay this wallet** in the Wallet tab so node rewards go to your wallet instead of `node.wallet`.
 
 The windowed desktop, Android, and Mac, iPhone and iPad come later. Each waits until the one before it has been out long enough to see how people use it. The rest of this guide describes that windowed desktop. It is not a download.
 

@@ -148,7 +148,7 @@ keeps reading until it has them all, in any order.
 
 ### Bluetooth and NFC
 
-Not in this release. The shared phone layer (`xcr-mobile`, in the `xcr-client-shared` repository) has the
+Not in this release. The shared phone layer (`xcr-mobile`, in the `xcr-mobile` repository) has the
 camera and the secure keystore, but no Bluetooth or NFC access yet. Adding them safely means new Android and
 iOS permission prompts, pairing that can't be spoofed by a nearby attacker, and testing on real
 devices; none of that is done. Nothing in the payment format depends on QR codes: the same

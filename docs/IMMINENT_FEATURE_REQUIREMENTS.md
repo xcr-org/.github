@@ -2,12 +2,12 @@
 
 # Imminent feature requirements (pre-launch & Day-1 integration)
 
-**Applies to:** `core-0.5.8` / `immutable-0.5.8` · **Last updated:** 8 December 2026 · **Living specification:** update §5 as each `IFR-*` item lands across `xcr-immutable`, `xcr-core`, `xcr-console` and `xcr-gateway`
+**Applies to:** `core-0.5.8` / `protocol-0.5.8` · **Last updated:** 8 December 2026 · **Living specification:** update §5 as each `IFR-*` item lands across `xcr-protocol`, `xcr-core`, `xcr-console` and `xcr-gateway`
 
 Credits (`XCR`) already enforces self-regulating difficulty, sliding-window committee continuity, resilient checkpoint handovers, priority safety lanes, ledger conservation checks and binary canary rollbacks ([SELF_REGULATION.md](SELF_REGULATION.md) `SR-01`..`SR-21`). Before Epoch `0` seals on Mainnet, two classes of work carry the highest leverage in the life of the protocol:
 
 1. **Same-day launch polish (`IFR-01`..`IFR-08`, `IFR-21` — now Active):** surgical improvements in `xcr-console`, `xcr-wallet`, `xcr-sdk`, `xcr-node` and `xcr-gateway` that close real Day-1 operator traps, multi-user shared-node login dilemmas, remote-RPC trust gaps and user-onboarding friction without destabilising consensus.
-2. **Pre-Genesis wire and Epoch-0 hardening (`IFR-09`..`IFR-14` — now Active):** compact wire-format refinements and launch-hour Sybil defences frozen before Genesis across `xcr-immutable`, `xcr-core` and `xcr-console`.
+2. **Pre-Genesis wire and Epoch-0 hardening (`IFR-09`..`IFR-14` — now Active):** compact wire-format refinements and launch-hour Sybil defences frozen before Genesis across `xcr-protocol`, `xcr-core` and `xcr-console`.
 3. **Launch-week liquidity, utility and scale multipliers (`IFR-15`..`IFR-20`):** turnkey tools that give Credits immediate two-way liquidity, machine-to-machine HTTP payments, recurring commerce and low-bandwidth gossip from Week 1.
 
 All terminology in this document follows Credits-native naming ([NAMING_MIGRATION.md](NAMING_MIGRATION.md)): plain, general engineering terms with no borrowed slang from other chains.
@@ -130,7 +130,7 @@ These six features build directly on contracts and cryptographic primitives alre
 
 ### `IFR-16` — Multi-hour adversarial launch & chaos soak (`xcr-testnet`)
 * **Foundation already in repo:** `xcr-sim` verifies 1,000-year deterministic control loops (`29.43B` epochs) and `xcr-testnet` spins up multi-node local meshes.
-* **Requirement (`xcr-testnet`, CI rehearsal script):** Add an automated multi-process chaos rehearsal (`xcr-testnet --chaos-launch-soak`) that drives real UDP sockets and RocksDB/WAL stores through: (1) Bitcoin Genesis standby -> Epoch-0 unlock, (2) 25% UDP packet drop / asymmetric peer blackhole, (3) `SIGKILL` mid-seal WAL crash + restart, (4) accelerated checkpoint handover + seal-chain pruning, and (5) staged self-update binary canary swap + automatic rollback—asserting zero quorum deadlocks and bit-exact supply conservation throughout.
+* **Requirement (`xcr-testnet`, CI rehearsal script):** Add an automated multi-process chaos rehearsal (`xcr-testnet --chaos-launch-soak`) that drives real UDP sockets and WAL stores through: (1) Bitcoin Genesis standby -> Epoch-0 unlock, (2) 25% UDP packet drop / asymmetric peer blackhole, (3) `SIGKILL` mid-seal WAL crash + restart, (4) accelerated checkpoint handover + seal-chain pruning, and (5) staged self-update binary canary swap + automatic rollback—asserting zero quorum deadlocks and bit-exact supply conservation throughout.
 
 ### `IFR-17` — Multi-tier constant-product pools (`5 / 30 / 100 bps`) in `BestPriceSwap`
 * **Foundation already in repo:** `amm_pools.rs` (`ConstantProductPool`) and `BestPriceSwap` already route deterministically across on-chain pools and orderbook offers at a fixed `30 bps` fee.
@@ -161,7 +161,7 @@ These six features build directly on contracts and cryptographic primitives alre
 | **Lane 3 — Console Multi-Profile, Handle Onboarding & Wallet Loop** | `IFR-01`, `IFR-02` (sweep), `IFR-04` (`verify-backup`), `IFR-07`, `IFR-21` (profiles & CLI/TUI) | `xcr-console-wallet/src/`, `xcr-console-ui/src/`, `xcr-console/src/` | `20` console unit tests passing |
 | **Lane 4 — HTTP-402 Paid-API Reverse Proxy** | `IFR-08` | `xcr-http402/src/`, `xcr-gateway/src/` | `112` gateway workspace tests passing |
 
-Immediately after Wave A landed, **Wave B (`IFR-09`..`IFR-14`)** was executed across **four parallel subagents** (2 in `xcr-immutable`, followed by 2 in `xcr-core` + console CLI wiring):
+Immediately after Wave A landed, **Wave B (`IFR-09`..`IFR-14`)** was executed across **four parallel subagents** (2 in `xcr-protocol`, followed by 2 in `xcr-core` + console CLI wiring):
 
 | Agent lane | Assigned items | Exclusive crate / file ownership | Verification |
 | :--- | :--- | :--- | :--- |

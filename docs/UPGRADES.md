@@ -5,12 +5,13 @@
 **Applies to:** `core-0.5.8` · **Last updated:** 6 December 2026
 
 **Status.** The rule schedule, compute signalling (`SetSignalTally`) and the peer-to-peer node updater are
-implemented and tested. No updated version defines a signalled deployment yet, and the 3-of-5 release authority
+implemented and tested. No updated version defines a signalled deployment yet, and the release authority
+(`OFFICIAL_RELEASE_AUTHORITY_KEY_HEX`—either a single pinned hybrid launch key `04...` until custodians are added or a `k`-of-`n` policy `05...`)
 must be pinned before Mainnet self-updates activate (§7, §11). §9 says exactly what works today.
 
-**Mainnet launch.** The official Mainnet launch is 1 January 2027 at 00:00 UTC
-(`2027-01-01T00:00:00Z`), or earlier if the network is ready. Where this document shows calendar
-dates, they are worked examples counted from that time. An earlier launch would move every date
+**Mainnet launch.** The documented target Mainnet launch is 1 January 2027 at 00:00 UTC
+(`2027-01-01T00:00:00Z`), or earlier if the network is ready *(current compiled source carries freeze Wave D early-launch constants `2026-12-09T20:51:22Z` / checkpoint height `979_261`, pending final operator confirmation in the launch release)*. Where this document shows calendar
+dates, they are worked examples counted from 1 January 2027. An earlier launch moves every date
 below with it.
 
 This document explains how the rules of Credits (`XCR`) change after launch, who decides, which
@@ -325,13 +326,20 @@ restarts. Its place in the rollout waves is the wait that remains.
      manifest's age, is what stops an outdated node. **No signed expiry, decided December
      2026:** an expiry could strand a node that was offline longer than it, because the
      manifest of the upgrade it needs to follow a `required_by_epoch` would have expired, and
-     after the handover (§11) there are no keys left to sign a fresh one. A replayed manifest
+     a node offline for years (or past the 5-year custodian-inactivity sunset
+     `CUSTODIAN_INACTIVITY_SUNSET_EPOCHS` = 2,628,000 epochs, `SR-13`, or the 10-year single-founder-key
+     sunset `FOUNDER_RELEASE_KEY_SUNSET_EPOCHS` = 5,256,000 epochs) could not ask retired or absent
+     signers for a fresh manifest. A replayed manifest
      can only offer a build the node already has or has passed, which it refuses.
-   - **Mainnet needs a pinned `k`-of-`n` policy.** A Mainnet node trusts only the release
-     authority compiled into its build, and only once that is a pinned `k`-of-`n` policy (§11).
-     Until then its updater is off and refuses every updated version, with no fallback to an unsigned
-     hash, and an `XCR_RELEASE_AUTHORITY` setting is an error on Mainnet. Test networks may use
-     a single key, or a key named in `XCR_RELEASE_AUTHORITY`.
+   - **Mainnet trusts a pinned launch key until keyholders are added.** A Mainnet node trusts only the release
+     authority compiled into its build (`ReleaseAuthority::is_mainnet_ready()`): either a single pinned hybrid
+     launch key (`04...`, paired with the classical key) or, once additional custodians are enrolled, a `k`-of-`n`
+     `HybridMultisig` policy (`05...`) (§11). While `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` holds the all-zero
+     placeholder, its updater is off and refuses every updated version, with no fallback to an unsigned
+     hash, and an `XCR_RELEASE_AUTHORITY` setting is an error on Mainnet. Once a `k`-of-`n` policy is compiled
+     in or rotated into force, a single launch-key signature is refused; any single founder key also sunsets
+     hard after 10 years (`FOUNDER_RELEASE_KEY_SUNSET_EPOCHS`). Test networks may use a key named in
+     `XCR_RELEASE_AUTHORITY`.
    - **Rollout waves.** Each node derives a slot from its address and the build number. Nodes
      in the first 1% install as soon as the updated version has passed its shadow run (§12); the next 9%
      install after a quarter of the rollout window that the manifest sets; the remaining 90% are
@@ -463,7 +471,7 @@ who had not kept their recovery words could not get back in. Decided December 20
   practice network, the network seed, the Account address and key commitment, the legacy Account
   address, the stealth meta-address and view key, the guardian and escape keys and the
   shielded-pool keys, plus the word list and every `XCR.WALLET.*` domain string and network id.
-  In `xcr-client-shared`, `crates/xcr-multichain/tests/frozen_seed_derivation.rs` pins the same phrase's
+  In `xcr-ui`, `crates/xcr-multichain/tests/frozen_seed_derivation.rs` pins the same phrase's
   Bitcoin, Litecoin, Ethereum, Base, Arbitrum, Solana and XRPL addresses on both networks, the
   exported keys, and every BIP-32 / SLIP-0010 path and HMAC key. A failing test says "this would
   lose users' funds; add a new versioned derivation instead". The XCR Account and stealth values
@@ -512,7 +520,7 @@ This table is the authority on what works now.
 | Who may publish releases (§11): `k`-of-`n` policy, signed replacement policies checked from the pinned authority, and the compute vote before a node installs | **Built and enforced** by the node updater (`crates/xcr-self-update/src/handover.rs`). The keys are for a node binary only (§10). They decide when that binary can be sent. A concentrated window cannot veto it. A wide window also requires 85% and the grace period. The ledger measures every seal against the thresholds of §11 item 4 and records the epoch they were met (`crates/ledger/xcr-state/src/release_handover.rs`), on Mainnet and the local development network from genesis (`records_release_handover`); the practice network does not record it. That record does not change the install rule. Credits Desktop still checks the pinned keys before it offers Update now; a screen change that should not wait is published for download instead. |
 | Forward-version safety: framed catch-up sync items, and a write-ahead log that refuses records it doesn't know | **Built and tested.** |
 | Upgrades that can't touch the money (§12): the money-rule check before install, the money guard on every seal, the shadow run, automatic rollback, and the notice period with its countdown | **Built** (Sam's decision, 4 December 2026). Every node's updater runs them. |
-| Two-sided consent (§12 item 3): private holder signals over coins held at the snapshot | **Seal-encoded** (Sam's decision, 4 December 2026). Refusal rule `10% / 43_200 epochs / silence=consent / unspent-at-snapshot / nullifier-once`, STARK `holder_signal`, sealed-op bytes (`XCR.HOLDER.SIGNAL.OP.V1`) and `SetHolderTally` WAL are frozen. While the shielded pool is closed on Mainnet there are no notes to signal with, so compute decides alone until deposits open. |
+| Two-sided consent (§12 item 3): private holder signals over coins held at the snapshot | **Seal-encoded, not yet active** (Sam's decision, 4 December 2026). Refusal rule `10% / 43_200 epochs / silence=consent / unspent-at-snapshot / nullifier-once`, STARK `holder_signal`, sealed-op bytes (`XCR.HOLDER.SIGNAL.OP.V1`) and `SetHolderTally` WAL are frozen. While the shielded pool is closed on Mainnet there are no notes to signal with, so compute decides alone until deposits open. |
 
 ---
 
@@ -536,7 +544,7 @@ Credits is split across dedicated repositories ([RELEASE_AND_OPERATIONS.md](RELE
 
 | Tier | Repositories and scope | Network coordination needed |
 | :--- | :--- | :--- |
-| **Tier 1: screens and a person's own tools** | `xcr-web`, `xcr-ios`, `xcr-android`, `xcr-client-shared`, `xcr-gateway`, `xcr-web-wallet`, `xcr-explorer`, `xcr-evm-swaps`, `xcr-desktop`, `xcr-console` (TUI views and wallet tools), `xcr-operator-keys`, and the CLI, wallet, and SDK when the change does not alter what a node computes | **None.** No release keys. Publish or redeploy at any time. No node restarts. |
+| **Tier 1: screens and a person's own tools** | `xcr-websites`, `xcr-ui`, `xcr-mobile` (`android/`, `ios/`), `xcr-gateway`, `xcr-web-wallet`, `xcr-explorer`, `xcr-evm-swaps`, `xcr-desktop`, `xcr-console` (TUI views and wallet tools), `xcr-keys`, and the CLI, wallet, and SDK when the change does not alter what a node computes | **None.** No release keys. Publish or redeploy at any time. No node restarts. |
 | **Tier 2: a new node binary that does not change consensus** | `xcr-core` changes outside the rules layer (P2P and RPC denial-of-service guards, catch-up validation, performance, added client RPC tags) | **The release keys, the shadow run, and the compute vote when it counts (§11).** Patched and unpatched nodes still compute the same state roots. The node is updated in place and keeps its data directory. |
 | **Tier 3: consensus and wire rule additions** | `xcr-protocol` (the 14 rules crates) and `xcr-core` seal-ordering changes affecting `state_merkle_root()`, PoNC share validity, what a contract operation does, ZK or STARK verifiers, or the meaning of a WAL record | **Gated by epoch in `RuleSchedule`:** §3 signalling for features, §4 fixed epoch for consensus bug fixes. Mainnet never resets. |
 
@@ -747,8 +755,12 @@ failure: it was retired in 2016 and later published.
 
 Credits keeps what works there and avoids what doesn't:
 
-- **No single key.** The release authority is 3 of 5 keys held apart (above), never one key like
-  the alert key. Those keys decide when an update can be sent. While a node's window is too
+- **Bounded launch key, custodian threshold & automatic sunsets.** Compiled code accepts a single pinned
+  hybrid launch key (`04...`, sunsetting hard after 10 years under `FOUNDER_RELEASE_KEY_SUNSET_EPOCHS`)
+  until additional key custodians are enrolled into a `k`-of-`n` policy (`05...`, target 3 of 5 keys held
+  apart, above), and also enforces a 5-year custodian-inactivity dead-man sunset
+  (`CUSTODIAN_INACTIVITY_SUNSET_EPOCHS` = 2,628,000 epochs, `SR-13`) so simultaneous key loss can never
+  freeze updates permanently. Those keys decide when an update can be sent. While a node's window is too
   small or too concentrated, it installs a signed release after the shadow run agrees, and
   compute cannot veto. Once the window is full and broad, it installs only with 85% of compute
   and the grace period.

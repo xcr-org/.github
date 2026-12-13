@@ -160,8 +160,8 @@ The test [`crates/xcr-cli/tests/canonical_century_vectors.rs`](https://github.co
 | `HybridKeyBundle` root | `HybridSchnorr25519MlDsa65` from `S` | `a1d9b3e27bcd9381f13aae9b1cd658f50e3af6b8d78f9966b1abd5155d54ee39` |
 | `Hybrid` `Address` | `PublicKey::to_address()` from `S` | `8a4da1decd343bc18707b53146452f4b591a4b9467dde9e18f3da9141a92e07b` |
 | `ForsFewTime` root | `FORS-SHA256-32x8` from `S` | `6ac507d162fdd6d6081036478a7d780efa6ac50b10231c8129d9cad7f7d21351` |
-| `execute_ponc_vm` | `seed=[0xaa;32]`, `worker=[0x01;32]`, `nonce=7`, `sig=0`, `devnet_profile` | `b418a829ed7d86fd7d564f482fb88a02f296ed858d0718dec7e9766c9df3de7f` |
-| `Q8.8` score & weight | `digest_difficulty_q8(ponc_out)`, `weight_at_q8(ponc_out, 0)` | `q8 = 151`, `weight = 71` |
+| `execute_ponc_vm` | `seed=[0xaa;32]`, `worker=[0x01;32]`, `nonce=7`, `sig=0`, `devnet_profile` | `d1503c0d9893862aa3f2fa099ff32a62855f66d7d819d36387a3691806633b23` |
+| `Q8.8` score & weight | `digest_difficulty_q8(ponc_out)`, `weight_at_q8(ponc_out, 0)` | `q8 = 93`, `weight = 61` |
 | `RadixMerkleSet` root | `{ [0x00; 32], [0x80; 32] }` | `d06e898a332569ff4416214bde8f1185243363e97a07b855c00923fbd32d5d0e` |
 | `RS(44, 36)` tag + parity | `encode_century_rs_codeword(S)[32..44]` (`4B tag + 8B parity`) | `afe0f6a9aea4e39597159a18` |
 

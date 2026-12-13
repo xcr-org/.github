@@ -59,8 +59,12 @@ first place.
    exception is an unfixed vulnerability (§9), and that is disclosed afterwards.
 3. **The more nodes must agree on it, the slower it moves.** A website fix can ship the same day.
    A rule change takes months.
-4. **No single person can ship an updated version.** It takes more than half of the key
-   custodians, from launch on (§8). The founder has one vote, in spot 0, the same as each custodian.
+4. **Multi-custodian target, bounded launch key.** The steady-state release governance model requires more
+   than half of the key custodians (`k`-of-`n` policy `05...`, with the founder holding one vote in spot 0, §8).
+   Compiled `ReleaseAuthority::is_mainnet_ready()` accepts either a single pinned hybrid launch key (`04...`,
+   refusing the all-zero placeholder and sunsetting hard after 10 years) until additional custodians are enrolled,
+   or a `k`-of-`n` policy directly; choosing between launching on the single pinned launch key versus a ceremony-built
+   `k`-of-`n` policy is a pending pre-launch operator gate ([RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §5).
 5. **The code is the specification only after review.** Documents, the claims ledger
    ([CLAIMS.md](CLAIMS.md)) and the tests are updated in the same change as the code.
 
@@ -182,22 +186,22 @@ file unchanged.
 | Branch | Repositories | What it holds | Who writes to it |
 | :--- | :--- | :--- | :--- |
 | `main` | Every repository | The next release. Every change lands here first. | Pull requests (today: the maintainer directly) |
-| `release/X.Y` | `xcr-protocol`, `xcr-core`, `xcr-gateway`, `xcr-client-shared`, `xcr-desktop`, `xcr-ios`, `xcr-android` | One release series (`0.5`, `0.6`, …): its release candidates, its point releases and fixes copied from `main`. Never merged back. | Maintainers, by copying commits from `main` |
+| `release/X.Y` | `xcr-protocol`, `xcr-core`, `xcr-console`, `xcr-keys`, `xcr-gateway`, `xcr-ui`, `xcr-mobile`, `xcr-desktop` | One release series (`0.5`, `0.6`, …): its release candidates, its point releases and fixes copied from `main`. Never merged back. | Maintainers, by copying commits from `main` |
 
-`xcr-web` has no release branch: the websites publish from `main` (Tier 1), and their reference
+`xcr-websites` has no release branch: the websites publish from `main` (Tier 1), and their reference
 pages follow the newest `xcr-core` release.
 
 Branches outside this table are short-lived work branches and are deleted once their work
 reaches `main`.
 
-`release/0.5` exists in each of the six versioned repositories from 4 December 2026. It starts
-at the same commit as `main` and has no other purpose until the first fix needs to reach a 0.5
-release without the rest of `main`.
+`release/0.5` was introduced as the initial release-series branch for the versioned repositories from
+4 December 2026. It starts at the same commit as `main` and has no other purpose until the first fix
+needs to reach a 0.5 release without the rest of `main`.
 
 ### Tags
 
-Tags are unchanged ([RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §1): `protocol-X.Y.Z`, `core-X.Y.Z`,
-`client-shared-X.Y.Z`, `desktop-X.Y.N`, and `v*` for published node binaries. A release candidate adds
+Tags follow [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §1: `protocol-X.Y.Z`, `core-X.Y.Z`,
+`ui-X.Y.Z`, `desktop-X.Y.N`, and `v*` for published node/CLI binaries. A release candidate adds
 `-rc.N`, for example `core-0.6.0-rc.1`. Tags are always made on a `release/X.Y` branch once that
 series has one.
 
@@ -222,8 +226,8 @@ series has one.
 
 | What | Typical rhythm | Release candidate |
 | :--- | :--- | :--- |
-| Websites (`xcr-web`) | Whenever ready | None; CI checks the reference pages |
-| Apps (`xcr-client-shared`, `xcr-desktop`, `xcr-ios`, `xcr-android`) and the gateway | About monthly | At least 1 week with testers, against the practice network |
+| Websites (`xcr-websites`) | Whenever ready | None; CI checks the reference pages |
+| Apps (`xcr-console`, `xcr-ui`, `xcr-desktop`, `xcr-mobile`) and the gateway (`xcr-gateway`) | About monthly | At least 1 week with testers, against the practice network |
 | Node, Tier 2 (`xcr-core` outside consensus) | About every two months | At least 2 weeks on practice-network nodes |
 | Node, Tier 3 (rule changes) | Not more than twice a year, each change tied to a proposal | At least 4 weeks on the practice network with the deployment active there, before the Mainnet start epoch |
 | Security fixes | As needed (§9) | As short as the risk allows |
@@ -336,8 +340,8 @@ four websites names the same channel in `/.well-known/security.txt` (RFC 9116), 
 **Branch protection is off before launch.** Nothing in this section is switched on today: one
 maintainer pushes straight to `main` in every repository, there is no code freeze, and CI
 reports problems after a push instead of blocking it. These settings are switched on when the
-project starts taking outside pull requests, for each of the six versioned repositories (for
-`xcr-web`, use only `main`). Names are those used by GitHub in December 2026.
+project starts taking outside pull requests, for each versioned repository (for
+`xcr-websites`, use only `main`). Names are those used by GitHub in December 2026.
 
 **Organisation (`github.com/xcr-org` → Settings).**
 1. Authentication security: require two-factor authentication for everyone.
@@ -371,7 +375,7 @@ Dependabot alerts.
 
 **Each repository → Settings → Rules → Rulesets → New tag ruleset.**
 - Name `protect-release-tags`, enforcement **Active**, bypass list: the `maintainers` team.
-- Targets: `immutable-*`, `core-*`, `ui-*`, `desktop-*` and `v*` (whichever the repository uses).
+- Targets: `protocol-*`, `core-*`, `ui-*`, `desktop-*` and `v*` (whichever the repository uses; legacy `immutable-*` and `client-shared-*` tags remain protected where present).
 - Rules: Restrict creations, Restrict updates, Restrict deletions.
 
 **Before switching on "Require signed commits",** each maintainer adds a signing key under their
