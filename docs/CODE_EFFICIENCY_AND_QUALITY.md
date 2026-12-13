@@ -2,7 +2,7 @@
 
 # Credits (`XCR`) code efficiency and quality review
 
-**Version:** 0.5.8 (December 2026) · **Scope:** the Credits ecosystem (`xcr-protocol`, `xcr-core`, `xcr-console`, `xcr-operator-keys`, `xcr-gateway`, `xcr-web-wallet`, `xcr-explorer`, `xcr-evm-swaps`, `xcr-client-shared`, `xcr-desktop`, `xcr-ios`, `xcr-android`, `xcr-web`)
+**Version:** 0.5.8 (December 2026) · **Scope:** the Credits ecosystem (`xcr-protocol`, `xcr-core`, `xcr-console`, `xcr-keys`, `xcr-gateway`, `xcr-web-wallet`, `xcr-explorer`, `xcr-evm-swaps`, `xcr-ui`, `xcr-mobile`, `xcr-desktop`, `xcr-websites`)
 
 This review covers how fast the code runs, where it slows down as the network grows, and how easy it is to change safely. All measurements come from release builds on one 16-core Windows machine, including a three-node mesh on that machine. A real network over the internet will see longer round trips, so the network figures here are a best case.
 

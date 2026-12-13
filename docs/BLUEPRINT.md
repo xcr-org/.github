@@ -2,7 +2,7 @@
 
 # Credits (`XCR`) — Architecture Blueprint
 
-> **Version:** 0.5.8 (December 2026) · **Mainnet Launch:** 1 January 2027 at 00:00 UTC (`1,798,761,600`), or earlier once readiness gates pass
+> **Version:** 0.5.8 (December 2026) · **Target Mainnet Launch:** 1 January 2027 at 00:00 UTC (`1,798,761,600`), or earlier once readiness gates pass *(current source holds freeze Wave D early-launch constants `2026-12-09T20:51:22Z` / BTC checkpoint `979_261` pending final launch lock)*
 
 This blueprint provides a high-level architectural overview of **Credits (`XCR`)**: its core design commitments, how it compares with existing payment rails, how its two-layer consensus separates Sybil-resistant participation from sub-second finality, and how the multi-repository codebase is organised.
 
@@ -24,7 +24,7 @@ Related specifications: [Whitepaper](WHITEPAPER.md) · [Consensus (`PoNC`)](CONS
 | Dimension | Physical Cash | Cards & Banks | Bitcoin (+ Lightning) | PoS Smart Chains | Monero | Fiat Stablecoins | **Credits (`XCR`)** |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Initial supply** | N/A | N/A | Earned from block 0 | Premined / presold | Earned from block 0 | Minted by issuer | **Earned from epoch 0** |
-| **Finality** | Instant *(in person)* | 1–3 business days | ~60m L1 / instant LN | ~0.4–13 s *(or min)* | ~20 min | Chain-dependent | **~150–250 ms (final)** |
+| **Finality** | Instant *(in person)* | 1–3 business days | ~60m L1 / instant LN | ~0.4–13 s *(or min)* | ~20 min | Chain-dependent | **~150–250 ms target (1 RTT; 15–50 ms localhost)** |
 | **Typical fee** | Zero | 1.5–3.5% + $0.30 | Variable (cents–dollars) | ~$0.001–$0.02+ | ~$0.02 | Chain-dependent | **3 free/day, then ~0.05–0.1¢** |
 | **Validators / miners** | N/A | Licensed banks | Industrial ASICs | Staked capital + servers | CPUs *(mostly pooled)* | Issuer custodian | **Laptops & provers; no pools** |
 | **Custody & censorship** | Bearer | Custodial | Self-custody | Self-custody | Self-custody | Issuer freeze keys | **Self-custody; zero freeze keys** |
@@ -52,7 +52,7 @@ flowchart TD
 
     subgraph LayerB["Layer B — Compute-Elected Committee (Real-Time Settlement)"]
         DAG -->|"Difficulty-weighted lottery over recent compute"| Committee["Epoch Committee (up to 21 validators)"]
-        Committee -->|"Single-owner transfers (1 network RTT)"| FastPath["Fast Path (~150–250 ms finality)"]
+        Committee -->|"Single-owner transfers (1 network RTT)"| FastPath["Fast Path (~150–250 ms target)"]
         Committee -->|"Shared-state contracts, new accounts & claims"| EpochSeal["Epoch Seal (deterministic batch every 60 s)"]
     end
 
@@ -89,15 +89,14 @@ flowchart TD
 Credits is organised across [`github.com/xcr-org`](https://github.com/xcr-org) (see [Release and operations](RELEASE_AND_OPERATIONS.md) for the release order and update tiers):
 
 - **`xcr-protocol`**: 14 deterministic protocol-rules crates (`xcr-primitives`, `xcr-codec`, `xcr-csprng`, `xcr-crypto`, `xcr-ponc`, `xcr-bulletproofs`, `xcr-stark`, `xcr-stark-circuits`, `xcr-consensus`, `xcr-epoch-kernel`, `xcr-state`, `xcr-wire-protocol`, `xcr-contracts`, `xcr-state-transition`) with **zero external dependencies** and zero network sockets.
-- **`xcr-core`** *(this repository)*: 17 Rust crates with **zero external dependencies**, protocol documentation, and CLI and validator installers.
-- **`xcr-console`**: Unified zero-third-party-dependency 60-FPS terminal application (`xcr-console`) combining the Wallet tab, Miner & Node tab, background node lifecycle, and full headless server mode (`peer`, `daemon`, `genesis-status`, `compact-wal`, `repair-wal`, `self-check`), with `install.sh` and `install.ps1` source installers.
-- **`xcr-operator-keys`**: Air-gapped key-ceremony utility (`crates/xcr-operator-keys`) for custodian release keys and Shamir backups.
-- **`xcr-gateway`**, **`xcr-web-wallet`**, **`xcr-explorer`**, **`xcr-evm-swaps`**: Zero-dependency headless HTTP/JSON-RPC payment gateway workspace (`xcr-http-kit`, `xcr-tx-broadcaster`, `xcr-merchant-pos`, `xcr-http402`, `xcr-gateway`), plus dedicated repositories for the loopback browser wallet (`xcr-web-wallet`), public status snapshotter (`xcr-explorer`), and immutable Solidity EVM atomic-swap contract (`xcr-evm-swaps/CreditAtomicSwap.sol`).
-- **`xcr-client-shared`**: Shared `#![forbid(unsafe_code)]` `egui` design system (`xcr-ui`), platform-independent mobile wallet engine (`xcr-mobile`), and unified feature-gated multi-chain library (`xcr-multichain`).
-- **`xcr-desktop`**: Credits Desktop for Linux and Windows (published after the text-app launch; macOS later), with `wgpu` prover, embedded background node, Safety Vault, built-in exchange, Bitcoin & Litecoin swaps, and signed updater.
-- **`xcr-android`**: Credits Mobile for Android (after Desktop; `NativeActivity`, Hardware Keystore JNI, NDK Camera2 QR scanner, 16 KB ELF page alignment).
-- **`xcr-ios`**: Credits Mobile for iPhone & iPad (with macOS after Android; UIKit, Keychain + Face ID/Touch ID, AVFoundation QR scanner).
-- **`xcr-web`**: Static websites (`xcr-credits.com`, `.org`, `.dev`, `.net`), brand kit, and source-generated reference checkers (`scripts/dev-site.rs`).
+- **`xcr-core`**: 17 Rust crates with **zero external dependencies**, core runtime/node library, wallet SDK, `xcr-cli`, and CLI/validator installers. *(Canonical protocol documentation lives in `xcr-org/.github/docs/`.)*
+- **`xcr-console`**: Unified zero-third-party-dependency 40-FPS terminal application (`xcr-console`, 6 crates) combining the Wallet tab, Compute / Node (`Miner & Node`) tab, background node lifecycle, and full headless server mode (`peer`, `daemon`, `genesis-status`, `compact-wal`, `repair-wal`, `self-check`), with `install.sh` and `install.ps1` source installers.
+- **`xcr-keys`**: Air-gapped phrase-derived key-ceremony utility (`crates/xcr-operator-keys`, providing `xcr-operator-keys` and `xcr-keys`, zero third-party Rust crates).
+- **`xcr-gateway`**, **`xcr-web-wallet`**, **`xcr-explorer`**, **`xcr-evm-swaps`**: Zero-dependency headless HTTP/JSON-RPC payment gateway workspace (5 crates: `xcr-http-kit`, `xcr-tx-broadcaster`, `xcr-merchant-pos`, `xcr-http402`, `xcr-gateway`), plus dedicated repositories for the loopback browser wallet (`xcr-web-wallet`), public status snapshotter (`xcr-explorer`), and immutable Solidity EVM atomic-swap contract (`xcr-evm-swaps/CreditAtomicSwap.sol`).
+- **`xcr-ui`**: Shared `#![forbid(unsafe_code)]` `egui` design system (`xcr-ui`) and unified feature-gated multi-chain library (`xcr-multichain`).
+- **`xcr-mobile`**: Unified mobile wallet engine (`xcr-mobile`) with native `android/` (`NativeActivity`, Hardware Keystore JNI, NDK Camera2 QR scanner, 16 KB ELF page alignment) and `ios/` (`UIKit`, Keychain + Face ID/Touch ID, AVFoundation QR scanner) apps, consolidating the retired standalone `xcr-android` and `xcr-ios` repositories.
+- **`xcr-desktop`**: Credits Desktop for Linux and Windows (published after the Day-1 `xcr-console` launch; macOS later), with `wgpu` prover, embedded background node, Safety Vault, built-in exchange, Bitcoin & Litecoin swaps, and signed updater.
+- **`xcr-websites`**: Static websites (`xcr-credits.com`, `.org`, `.dev`, `.net`), brand kit, and source-generated reference checkers (`scripts/dev-site.rs`).
 
 ### `xcr-core` workspace layout (zero external crates)
 
@@ -106,13 +105,13 @@ The crates are kept in three layers: rules (`xcr-protocol`), node and client (`x
 ```text
 xcr-core/
 ├── assets/brand/                   Shield mark, Double-Bar V symbol and PNG exports
-├── docs/                           Specifications, security guide, upgrade policy and operations runbook
+├── docs/README.md                  Pointer to canonical protocol docs in xcr-org/.github/docs/
 ├── scripts/
 │   ├── enable-local-patch.{sh,ps1} Point Cargo at a sibling ../xcr-protocol checkout for offline work
 │   ├── install.sh, install.ps1     Installers for xcr-cli (signed archive manifest)
 │   ├── mainnet-genesis-watcher.py  Optional Bitcoin genesis header-chain helper
-│   ├── pin-release-authority.sh    Pins the 3-of-5 release authority commitment after the ceremony
-│   ├── pin-revs.sh, pin-revs.ps1   Updates pinned xcr-immutable / xcr-core commit revs across repos
+│   ├── pin-release-authority.sh    Pins the release authority commitment after the ceremony
+│   ├── pin-revs.sh, pin-revs.ps1   Updates pinned xcr-protocol / xcr-core commit revs across repos
 │   ├── publish-node-release.sh     Signs and publishes a release's archive manifest (key machine)
 │   ├── redeploy-testnet-node.sh    Installs or updates a practice-network Linux validator
 │   └── test-install-scripts.sh     CI check of install.sh against a release made locally

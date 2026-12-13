@@ -50,8 +50,8 @@ A recipient publishes a reusable stealth address made of three parts: an X25519 
 
 A full private address is 1,248 bytes (`2,520` characters in `address/private:…`; shielded pool addresses use `address/shielded:…`). Wallets can instead share a **short code** (`xcrsid1_…`): the payer's wallet fetches the full address from the network and checks it against the code's hash, so a dishonest node can't redirect the payment.
 
-### 2.2 Pedersen commitments and 672-byte Bulletproofs
-Each payment commits to its amount with a Pedersen commitment on Curve25519 ($-x^2 + y^2 = 1 + d x^2 y^2 \bmod 2^{255}-19$, subgroup order $\ell$):
+### 2.2 Pedersen commitments, Bulletproofs and compact plaintext mode (`IFR-11`)
+For confidential-amount proofs and legacy proof-of-reserves, Credits commits to amounts on Curve25519 ($-x^2 + y^2 = 1 + d x^2 y^2 \bmod 2^{255}-19$, subgroup order $\ell$):
 
 $$C(v, \gamma) = v \cdot B + \gamma \cdot H$$
 
@@ -62,9 +62,9 @@ Here $H = 8 \cdot \text{HashToCurve}(\text{"XCR.PEDERSEN.H.V1"})$, which has no 
 
 $$\sum C_{\text{in}} - \sum C_{\text{out}} - \text{fee} \cdot B = r_{\text{excess}} \cdot H$$
 
-An ordinary fast-path payment (`FastTransfer`) names its sender and shows its amount in clear; its stealth address hides the recipient. Hiding sender, recipient and amount together is what the shielded pool is for.
+An ordinary fast-path payment (`FastTransfer`, `BatchFastTransfer`, or `DirectStealthTransfer`) shows its amount in clear; its stealth address hides the recipient. Hiding sender, recipient and amount together is what the shielded pool (§3) is for.
 
-For such a payment the ledger moves the amount shown in clear, with checked 64-bit arithmetic, and that is what keeps it from creating money. The payment also carries a commitment and a 672-byte range proof: the node decodes both strictly (canonical scalars below $\ell$, canonical points in the prime-order subgroup, exactly 672 bytes), the proof's challenges hash the commitment, and the signed transaction commits to the commitment's hash. Nothing yet checks that the commitment opens to the amount shown in clear, so for a `FastTransfer` the range proof shows only that *some* committed value is below $2^{64}$, not that the payment's amount is. Binding the two needs a change to the payment format and is left to a later release.
+Under **`IFR-11`** (compact plaintext mode, active across `xcr-node` and `xcr-wallet`), plaintext-amount `FastTransfer`, `BatchFastTransfer`, and `DirectStealthTransfer` payments carry a **0-byte** `bulletproof_672` paired with a deterministic plaintext commitment (`plaintext_fast_transfer_commitment` / `plain_wire_value_commitment`), and validators check `amount + fee` with checked 64-bit arithmetic without running unnecessary 672-byte Bulletproof IPA verification (`crates/xcr-node/src/mesh_node/payment_verify.rs`). Optional 672-byte `BulletproofRange64` payloads remain accepted on legacy `FastTransfer` envelopes (decoded strictly in the prime-order subgroup), and are used by `ConfidentialTransferProof` and proof-of-reserves (§6).
 
 ---
 

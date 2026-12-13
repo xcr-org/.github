@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/xcr-org/xcr-core/main/assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" />
+  <img src="https://raw.githubusercontent.com/xcr-org/.github/main/assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" />
 </p>
 
 <h1 align="center">
@@ -8,7 +8,7 @@
 </h1>
 
 <p align="center">
-  <strong>Instant, private, quantum-safe electronic cash—earned by ordinary computers, with zero premine.</strong>
+  <strong>Fast, private, quantum-safe electronic cash—earned by ordinary computers, with zero premine.</strong>
 </p>
 
 <p align="center">
@@ -23,41 +23,50 @@
 
 ## Why Credits?
 
-Most digital currencies force a compromise: fast networks rely on central coordinators or freeze keys, private coins struggle with regulatory acceptance, and legacy blockchains remain vulnerable to quantum computers and mining-pool centralisation. **Credits (`XCR`)** is engineered from the ground up in zero-dependency Rust to solve all four at once:
+Most digital currencies force a compromise: fast networks rely on central coordinators or freeze keys, private coins struggle with regulatory acceptance, and legacy blockchains remain vulnerable to quantum computers and mining-pool centralisation. **Credits (`XCR`)** is engineered from the ground up in zero-dependency Rust to address all four:
 
-* **150–250 ms Settlement & Sub-Cent Fees:** Single-owner payments settle in one network round trip with no public mempool to front-run, plus **3 free transfers every day**.
-* **Everyday Privacy, Compliant When Needed:** Stealth addresses and a STARK-powered shielded pool keep balances and payments private—while optional zero-knowledge **Proofs of Innocence** and encrypted **ISO 20022** receipts let users satisfy regulated merchants without exposing their wallet history.
-* **Fair Launch for Ordinary Hardware:** Zero premine, zero venture allocation, and zero token sale. Laptops and desktops earn XCR directly every 60 seconds via memory-hard CPU compute—no mining pools required. **Mainnet launches 1 January 2027 at 00:00 UTC** (`xcr-mainnet-2027`).
-* **Post-Quantum from Genesis:** Accounts, validator votes, multisig, stealth addresses, and P2P encryption combine classical primitives with NIST-standardised post-quantum cryptography (`ML-DSA-65` and `ML-KEM-768`).
-* **Auditable Zero-Dependency Core:** All 27 core protocol crates compile with **zero third-party Rust crates**, `#![forbid(unsafe_code)]` across all consensus and application logic, and permissive `Apache-2.0` licensing.
+* **1-RTT Fast Settlement & Sub-Cent Fees:** Single-owner payments target **~150–250 ms** wide-area finality in one network round trip (localhost multi-node benchmarks measure **15–50 ms** median) with no public mempool to front-run, plus **3 free transfers every day** per funded Account.
+* **Day-1 Stealth Privacy & Post-Audit Shielded Pool:** Post-quantum stealth addresses (`ML-KEM-768` + `X25519`) work from Day 1. The STARK-powered shielded pool and zero-knowledge **Proofs of Innocence** are built and active on the practice network; on Mainnet, shielded-pool deposits (`shielded_pool_deposits`) start **closed at genesis** and activate via a compute-signalled upgrade only after an independent external audit of `xcr-stark` and `xcr-stark-circuits` completes.
+* **Fair Launch for Ordinary Hardware:** Zero premine, zero venture allocation, and zero token sale. Laptops and desktops earn XCR directly every 60 seconds via memory-hard CPU compute—no mining pools required. Target Mainnet launch: **1 January 2027 at 00:00 UTC** (`xcr-mainnet-2027`, subject to pre-launch readiness gates below).
+* **Post-Quantum from Genesis:** Accounts, validator votes, multisig, stealth addresses, and P2P sessions combine classical primitives with NIST-standardised post-quantum cryptography (`ML-DSA-65` and `ML-KEM-768`).
+* **Auditable Zero-Dependency Core:** All **14** rules crates in `xcr-protocol`, **17** runtime/wallet/CLI crates in `xcr-core`, **6** terminal crates in `xcr-console`, **5** gateway crates in `xcr-gateway`, plus `xcr-keys`, `xcr-explorer`, and `xcr-web-wallet` compile with **zero third-party Rust crates** and permissive `Apache-2.0` licensing. (Windowed GUI and mobile apps—`xcr-desktop`, `xcr-ui`, and `xcr-mobile`—use OS/UI crates such as `egui`, `wgpu`, `winit`, and `rqrr`.)
+
+> **Pre-launch & Audit Disclosure:** No independent third-party security audit has yet been completed ([`docs/SECURITY.md` §4](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md#4-verifying-the-code)). Before a canonical Mainnet launch release can be published, three operator readiness gates remain: pinning `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` (currently an all-zero placeholder), locking the final Mainnet genesis timestamp and Bitcoin checkpoint in the launch release, and onboarding ≥3 independent reproducible builders ([`docs/RELEASE_AND_OPERATIONS.md` §5](https://github.com/xcr-org/.github/blob/main/docs/RELEASE_AND_OPERATIONS.md#steps-that-remain-before-mainnet-can-launch)).
 
 ---
 
-## Start Here
+## Start Here (Day-1 Launch Path)
+
+At launch, Credits publishes **Credits Console** (`xcr-console`, built from source on Linux and Windows, with prebuilt Linux server archives) and **`xcr-cli`**. Windowed **Credits Desktop** and **Credits Mobile** follow in subsequent staged releases.
 
 | What do you want to do? | Where to go |
 | :--- | :--- |
-| **Use a wallet & try Testnet** | Download [**Credits Desktop**](https://github.com/xcr-org/xcr-desktop) (Windows & Linux) or follow the [**Getting Started Guide**](https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md) |
-| **Run a node & earn XCR** | Install `xcr-node` from [**`xcr-core` Releases**](https://github.com/xcr-org/xcr-core/releases) and join `xcr-testnet-beta-2027` |
-| **Watch the live network** | View real-time epochs, validators, and throughput on [**xcr-credits.net**](https://xcr-credits.net) |
-| **Accept XCR as a merchant** | Deploy the self-hosted POS & JSON-RPC gateway in [**`xcr-gateway`**](https://github.com/xcr-org/xcr-gateway) |
-| **Audit the protocol & maths** | Read the [**Whitepaper**](https://github.com/xcr-org/.github/blob/main/docs/WHITEPAPER.md), [**Formal Specification**](https://github.com/xcr-org/.github/blob/main/docs/FORMAL_SPECIFICATION.md), and [**Security Model**](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md) |
+| **Use a wallet, earn XCR & run a node (Day 1)** | Build [**Credits Console (`xcr-console`)**](https://github.com/xcr-org/xcr-console) from source (`install.sh` / `install.ps1`) or follow the [**Getting Started Guide**](https://github.com/xcr-org/.github/blob/main/docs/GETTING_STARTED.md) |
+| **Use the CLI wallet & operator tools** | Build or install `xcr-cli` from [**`xcr-core`**](https://github.com/xcr-org/xcr-core) (note: `xcr-node` inside `xcr-core` is a library linked by `xcr-console`, not a standalone binary) |
+| **Watch the live practice network** | View real-time epochs, validators, and throughput on [**xcr-credits.net**](https://xcr-credits.net) |
+| **Accept XCR as a merchant or paid API** | Deploy the self-hosted POS, HTTP-402 reverse proxy & JSON-RPC gateway in [**`xcr-gateway`**](https://github.com/xcr-org/xcr-gateway) |
+| **Audit the protocol & maths** | Read the [**Whitepaper**](https://github.com/xcr-org/.github/blob/main/docs/WHITEPAPER.md), [**Formal Specification**](https://github.com/xcr-org/.github/blob/main/docs/FORMAL_SPECIFICATION.md), [**Claims Ledger**](https://github.com/xcr-org/.github/blob/main/docs/CLAIMS.md), and [**Security Guide**](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md) |
 
 ---
 
 ## Repository Architecture
 
-Credits is maintained across **seven modular repositories** with strict cryptographic release signing and reproducible builds. The protocol documents live in [`docs/`](https://github.com/xcr-org/.github/tree/main/docs) in this repository.
+Credits is maintained across **12 active repositories** (plus this `.github` repository holding the canonical protocol documentation in [`docs/`](https://github.com/xcr-org/.github/tree/main/docs)), with cryptographic release signing and reproducible builds.
 
-| Repository | Role | Status |
-| :--- | :--- | :--- |
-| **[`xcr-core`](https://github.com/xcr-org/xcr-core)** | Zero-dependency Rust protocol (27 crates), `xcr-node`, `xcr-cli` and wallet SDK | **Testnet Beta** |
-| **[`xcr-desktop`](https://github.com/xcr-org/xcr-desktop)** | Native desktop wallet, vault, DEX client, and node runner (Windows & Linux; macOS soon) | **Testnet Beta** |
-| **[`xcr-gateway`](https://github.com/xcr-org/xcr-gateway)** | Self-hosted merchant HTTP/JSON-RPC point-of-sale, web wallet, explorer feed, and EVM HTLC swaps | **Testnet Beta** |
-| **[`xcr-ui`](https://github.com/xcr-org/xcr-ui)** | Shared `#![forbid(unsafe_code)]` design system and light-client core (`xcr-mobile`) | **Active** |
-| **[`xcr-ios`](https://github.com/xcr-org/xcr-ios)** | Native iPhone & iPad wallet (UIKit, Secure Enclave / Face ID, AVFoundation QR signer) | *In Development* |
-| **[`xcr-android`](https://github.com/xcr-org/xcr-android)** | Native Android wallet (NativeActivity, Android Keystore JNI, NDK Camera2) | *In Development* |
-| **[`xcr-web`](https://github.com/xcr-org/xcr-web)** | Official websites, documentation renderer, shared design tokens, and brand assets | **Live** |
+| Repository | Role | Third-Party Rust Crates | Status |
+| :--- | :--- | :---: | :--- |
+| **[`xcr-protocol`](https://github.com/xcr-org/xcr-protocol)** | 14 deterministic protocol-rules crates (crypto, PoNC, STARKs, consensus, kernel, state, contracts, wire codecs) | **Zero** | **Testnet Beta** |
+| **[`xcr-core`](https://github.com/xcr-org/xcr-core)** | 17 runtime crates (`xcr-node` library, P2P, WAL, self-updater, release verifier, SDK, wallet, `xcr-cli`, test/sim suites) | **Zero** | **Testnet Beta** |
+| **[`xcr-console`](https://github.com/xcr-org/xcr-console)** | 6 crates: Day-1 unified 40-FPS terminal Wallet, Compute/Node runner & headless server (`xcr-console`) | **Zero** | **Day-1 Launch App** |
+| **[`xcr-keys`](https://github.com/xcr-org/xcr-keys)** | Air-gapped phrase-derived operator & key-custodian utility (`xcr-operator-keys` / `xcr-keys`) | **Zero** | **Active** |
+| **[`xcr-gateway`](https://github.com/xcr-org/xcr-gateway)** | 5 crates: self-hosted merchant HTTP/JSON-RPC POS, HTTP-402 reverse proxy & transaction broadcaster | **Zero** | **Testnet Beta** |
+| **[`xcr-explorer`](https://github.com/xcr-org/xcr-explorer)** | Keyless read-only public network status & validator snapshotter | **Zero** | **Testnet Beta** |
+| **[`xcr-web-wallet`](https://github.com/xcr-org/xcr-web-wallet)** | Loopback-only browser wallet UI & standalone sandbox | **Zero** | **Testnet Beta** |
+| **[`xcr-evm-swaps`](https://github.com/xcr-org/xcr-evm-swaps)** | Immutable Solidity `CreditAtomicSwap.sol` contract & Hardhat test suite *(Mainnet offers gated pending audit)* | N/A *(Solidity)* | **Testnet Beta** |
+| **[`xcr-ui`](https://github.com/xcr-org/xcr-ui)** | Shared `#![forbid(unsafe_code)]` `egui` design system (`xcr-ui`) and multi-chain wallet library (`xcr-multichain`) | UI/crypto crates | **Active** |
+| **[`xcr-mobile`](https://github.com/xcr-org/xcr-mobile)** | Unified mobile wallet engine (`xcr-mobile`) with native `android/` and `ios/` apps *(consolidating retired `xcr-android` / `xcr-ios`)* | UI/OS crates | *Post-Desktop* |
+| **[`xcr-desktop`](https://github.com/xcr-org/xcr-desktop)** | Native windowed desktop wallet, Safety Vault, DEX client & node runner (Linux & Windows; macOS later) | UI/GPU crates | *Post-Console* |
+| **[`xcr-websites`](https://github.com/xcr-org/xcr-websites)** | Official static websites (`xcr-credits.{com,org,dev,net}`), brand assets & source-generated developer reference | None *(static/build tools)* | **Live** |
 
 ---
 
@@ -72,5 +81,5 @@ Credits is maintained across **seven modular repositories** with strict cryptogr
 
 ## Security & Licensing
 
-* **Vulnerability Disclosure:** Never post security bugs in public issues. Report vulnerabilities privately via [**GitHub Security Advisories**](https://github.com/xcr-org/xcr-core/security/advisories/new) (see [`SECURITY.md`](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md)).
+* **Vulnerability Disclosure:** Never post security bugs in public issues. Report vulnerabilities privately via [**GitHub Security Advisories**](https://github.com/xcr-org/xcr-core/security/advisories/new) (see [`SECURITY.md`](https://github.com/xcr-org/.github/blob/main/SECURITY.md) and [`docs/SECURITY.md`](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md)).
 * **Open-Source Licence:** All source code is licensed under [**Apache-2.0**](https://github.com/xcr-org/xcr-core/blob/main/LICENSING.md) (including an explicit patent grant and zero CLA hurdles). Use of the **Credits**, **XCR**, and **`∀`** marks is governed by the [**Trademark Policy**](https://github.com/xcr-org/xcr-core/blob/main/TRADEMARK.md).

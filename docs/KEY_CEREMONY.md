@@ -1,9 +1,14 @@
 # The release key ceremony
 
-This is the step-by-step script and checklist for making the release authority's keys. It
-assumes you have never held a key ceremony before. The smallest list is the founder and one
-key custodian. Both approve every updated version, and both approve every add, remove, and
+This is the step-by-step script and checklist for making a `k`-of-`n` release authority's keys. It
+assumes you have never held a key ceremony before. The smallest multi-custodian list is the founder and one
+key custodian: both approve every updated version, and both approve every add, remove, and
 update. The steps below are written for five key custodians; stop after the people you have.
+*(Note: compiled `ReleaseAuthority::is_mainnet_ready()` accepts either a single pinned hybrid launch
+key starting `04` or a `k`-of-`n` policy starting `05`—refusing the all-zero placeholder—until
+custodians are enrolled into a `k`-of-`n` policy; see [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §1.
+Deciding whether Mainnet launches on the single pinned launch key or directly on a ceremony-built
+`k`-of-`n` policy is a pending pre-launch operator gate.)*
 The rule is in
 [UPGRADES.md](UPGRADES.md) §11, *Making the keys*. The keys are made
 on a computer that is never online. The full list of what the ceremony must produce, and where
@@ -115,10 +120,10 @@ The launch key stays the founder's. A key custodian makes their own authenticati
    The line is `Public key :` followed by 66 hex characters starting `04`.
 2. The key custodian turns the network off and runs:
    ```
-   xcr-operator-keys authentication-key --public-key <those 66 hex characters> --wallet <their wallet file>
+   xcr-operator-keys authentication-key --public-key <those 66 hex characters>
    ```
-   Pasting the launch key stops the command. It prints `Authentication key :` followed by 66 hex characters starting `04`. They send that line back. That line is their authentication key in the release key (`release-policy --members`).
-3. They keep the wallet offline, the same way §5.3 keeps a key stick. A key custodian who is in the room for §5.3 uses `release-keygen` there instead.
+   Pasting either half of the launch key stops the command. Their own remembered phrase plus that public key prints one line: `Authentication key :` followed by 66 hex characters starting `04`. They send that line back. That line is their authentication key in the release key (`release-policy --members`).
+3. Nothing is written to a file: typing their phrase again with the same `--public-key` rebuilds the exact same key deterministically (see [`xcr-keys/README.md`](https://github.com/xcr-org/xcr-keys/blob/main/README.md)). A key custodian who is in the room for §5.3 uses `xcr-cli release-keygen` there instead to create an encrypted USB wallet file.
 
 ## 5. The ceremony
 

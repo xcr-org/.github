@@ -71,7 +71,7 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - status: 🟡 planned
 - launch: 🔶 required
 - proof: 🟩 network
-- doc: docs/CONSENSUS_PONC.md | "- **Status:** specified, being built; not active on any network." | "being built"
+- doc: docs/CONSENSUS_PONC.md | "- **Status:** formula locked and 1,000-year sims green" | "not yet active"
 - doc: docs/WHITEPAPER.md | "**Forwarding traffic (specified, not yet active).**"
 - note: Specified in CONSENSUS_PONC.md §2.3 and UPGRADES.md §5 item 4. Requires adversarial tests (forged/colluding receipts and deliberate throttling) plus 1,000-year economic simulations prior to activation.
 
@@ -241,12 +241,12 @@ Verified across multi-process local networks of live node instances (`crates/xcr
 
 ## CLAIM-NET-07: Twenty co-located nodes sustain continuous multi-epoch sealing without quorum timeouts
 
-- status: 🔴 open
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟩 network
-- doc: docs/SECURITY.md | "twenty nodes on one machine stop sealing after a few epochs" | "known weakness"
+- doc: docs/SECURITY.md | "**Twenty co-located nodes sustain multi-epoch sealing.**"
 - test: crates/xcr-testnet/tests/network.rs::open_weakness_twenty_nodes_keep_sealing
-- note: Identified during December 2026 localnet stress testing: 20 co-located debug-mode node processes (3 founders + 17 joiners) on a 4-core host stall after ~10 epochs. Nodes validate proposals and possess complete committee key bundles, yet fail to accumulate quorum votes before round expiry—under investigation to isolate CPU scheduling saturation (post-quantum vote verification under debug builds) from potential gossip fan-out bottlenecks.
+- note: Promoted from an earlier December 2026 open weakness after the multi-node sealing fix landed in `xcr-core`: 20 co-located node processes (3 founders + 17 joiners) seal continuously through epoch 16 and converge on a single agreed state. The twenty-node simultaneous-boot variant (`twenty_nodes_started_together_agree_on_one_epoch_0`) runs on the nightly schedule due to wall-clock duration.
 
 # Attacks
 
@@ -312,10 +312,11 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 
 ## CLAIM-SWAP-01: Client wallets refuse to counter-lock a cross-chain HTLC swap whose timeout margin falls below the chain's safe inclusion gap or whose funding lock lacks finality
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: ⬜ unit
-- doc: docs/BITCOIN_ETHEREUM_XRP.md | "**Current Enforcement Boundary:**" | "planned"
+- doc: docs/BITCOIN_ETHEREUM_XRP.md | "**Current Enforcement Boundary:**" | "by design"
+- test: crates/xcr-wallet/src/swap_schedule.rs::a_counter_lock_below_the_chain_gap_or_without_finality_is_refused
 
 ## CLAIM-SWAP-02: Mainnet rejects cross-chain swap offers requiring the Solidity EVM swap contract until its independent external audit completes, while keeping Bitcoin, Litecoin and Lightning script swaps open
 
@@ -378,16 +379,16 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - doc: README.md | "**A Mainnet updated version is never installed that way:**"
 - test: crates/xcr-release/tests/install_scripts.rs::unsigned_mainnet_installs_are_refused
 
-## CLAIM-REL-05: Mainnet node updaters and installers accept releases exclusively under a pinned k-of-n threshold authority, rejecting single-key or placeholder configurations
+## CLAIM-REL-05: Mainnet node updaters and installers accept releases strictly under a compiled-in pinned hybrid launch key or k-of-n threshold authority, rejecting placeholder or operator-overridden configurations
 
 - status: 🟢 active
 - launch: 🔶 required
 - proof: ⬜ unit
-- doc: docs/RELEASE_AND_OPERATIONS.md | "**Mainnet needs k of n.**"
-- test: crates/xcr-release/src/release_authority.rs::mainnet_trusts_only_a_pinned_threshold_authority
-- test: crates/xcr-self-update/src/tests.rs::a_mainnet_node_without_a_pinned_threshold_authority_refuses_every_release
-- test: crates/xcr-release/tests/verifier_program.rs::on_mainnet_the_verifier_refuses_a_single_key_or_the_placeholder
-- note: Verified end to end in CI by `scripts/test-install-scripts.sh` (accepting a 2-of-3 threshold Mainnet release while rejecting single-key signatures). Credits Desktop enforces the identical threshold check via `update_release_authority` in `xcr-desktop`.
+- doc: docs/RELEASE_AND_OPERATIONS.md | "**Mainnet trusts a pinned launch key until keyholders are added.**"
+- test: crates/xcr-release/src/release_authority.rs::mainnet_trusts_a_pinned_launch_key_until_new_keyholders_are_added
+- test: crates/xcr-self-update/src/tests.rs::a_mainnet_node_without_a_pinned_launch_key_refuses_every_release
+- test: crates/xcr-release/tests/verifier_program.rs::on_mainnet_the_verifier_accepts_a_launch_key_and_refuses_the_placeholder
+- note: Compiled `ReleaseAuthority::is_mainnet_ready()` accepts a single pinned hybrid launch key (`04...`, paired with the classical key) until additional keyholders are added as a `k`-of-`n` `HybridMultisig` policy (`05...`), and strictly refuses the all-zero placeholder as well as `XCR_RELEASE_AUTHORITY` operator overrides on Mainnet. Once custodians are compiled or rotated into a `k`-of-`n` policy, a single launch-key signature no longer verifies; any single founder key sunsets hard after 10 years (`FOUNDER_RELEASE_KEY_SUNSET_EPOCHS`). Verified end to end in CI by `scripts/test-install-scripts.sh`.
 
 ## CLAIM-REL-06: Desktop installer scripts verify every downloaded binary against the release authority's signed update manifest for that exact tag
 
@@ -408,7 +409,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - test: crates/xcr-wallet/tests/frozen_seed_derivation.rs::mainnet_keys_and_addresses_are_frozen
 - test: crates/xcr-wallet/tests/frozen_seed_derivation.rs::practice_network_keys_and_addresses_are_frozen
 - test: crates/xcr-wallet/tests/frozen_seed_derivation.rs::derivation_domain_strings_are_frozen
-- note: Any future key scheme must introduce a distinct versioned domain-separation string rather than mutating existing paths. Companion multi-chain derivation vectors across seven external networks are similarly frozen in `xcr-client-shared` (`crates/xcr-multichain/tests/frozen_seed_derivation.rs`).
+- note: Any future key scheme must introduce a distinct versioned domain-separation string rather than mutating existing paths. Companion multi-chain derivation vectors across seven external networks are similarly frozen in `xcr-ui` (`crates/xcr-multichain/tests/frozen_seed_derivation.rs`).
 
 ## CLAIM-REL-08: Release binaries build reproducibly byte-for-byte, and release signing scripts refuse to sign unless ≥3 listed independent builders attest matching hashes (normalising Windows Authenticode headers)
 
@@ -450,7 +451,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - status: 🟡 planned
 - launch: 🔹 not required
 - proof: ⬜ unit
-- doc: docs/UPGRADES.md | "| Two-sided consent (§12 item 3)" | "being built"
+- doc: docs/UPGRADES.md | "| Two-sided consent (§12 item 3)" | "not yet active"
 - note: Specified in UPGRADES.md §12. Uses zero-knowledge proofs over notes unspent as of the proposal snapshot rather than capital timelocks, avoiding liquidity lockups or identity exposure.
 
 ## CLAIM-UPG-04: Nodes automatically roll back to the prior verified binary if epoch sealing or fast-path confirmation latency degrades significantly after an upgrade
@@ -681,10 +682,12 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 ## CLAIM-SAFE-18: Next-epoch randomness seeds bind to a sequential-delay proof so share withholding cannot bias committee election
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
 - doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **18** | Seed grinding |"
+- test: crates/xcr-epoch-kernel/src/seal.rs::supply_line_sequential_seed_delay_and_bounded_difficulty_verification
+- note: Active on Mainnet from genesis and on the practice network from epoch 1,000,000 (`supply_line`): `seal_outcome` derives `next_epoch_seed` through `DEFAULT_SEED_VDF_ITERATIONS` (4,096) sequential-delay steps bound to the sorted Share-DAG commitment.
 
 ## CLAIM-SAFE-19a: Mainnet on-chain inheritance plans support configurable owner inactivity windows of up to 25 years
 
@@ -755,10 +758,12 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 ## CLAIM-SAFE-26: Extended network partitions reconcile deterministically upon healing by merging bounded offline payment allowances
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **26** | Network partition |"
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **26** | Network partition |" | "active"
+- test: crates/xcr-node/src/offline_partition_heal_tests.rs::divergent_offline_allowances_merge_when_the_ledger_applies_them
+- note: Ledger-side commutative CRDT merging (`LedgerState::apply_offline_allowance` / `merge_partitioned_allowances`) is active and proven; P2P-level `PartitionModeController` remains library-only.
 
 ## CLAIM-SAFE-27: Hybrid signature generation mixes fresh OS entropy with deterministic secret hedging so VM snapshot rollbacks never reuse nonces
 
@@ -776,3 +781,29 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 - doc: docs/SECURITY.md | "| **Power loss or torn WAL writes** |"
 - test: crates/xcr-wal-store/src/wal_damage_tests.rs::every_damaged_byte_of_a_middle_record_stops_the_node_and_cuts_nothing
 - test: crates/xcr-wal-store/src/wal_damage_tests.rs::cut_wal_at_damage_keeps_a_copy_and_cuts_at_the_damage
+
+# Genesis
+
+## CLAIM-GEN-01: Relay rewards stay unpaid at genesis
+
+- status: 🟢 active
+- launch: 🔶 required
+- proof: ⬜ unit
+- doc: docs/TESTING.md | "Relay rewards stay unpaid at genesis" | "by design"
+- test: crates/xcr-sim/src/genesis_behavior.rs::relay_rewards_stay_unpaid_at_genesis
+
+## CLAIM-GEN-02: The live state commitment at genesis is 256 bits
+
+- status: 🟢 active
+- launch: 🔶 required
+- proof: ⬜ unit
+- doc: docs/TESTING.md | "The live state commitment at genesis is 256 bits" | "by design"
+- test: crates/xcr-sim/src/genesis_behavior.rs::the_live_state_commitment_at_genesis_is_256_bits
+
+## CLAIM-GEN-03: The genesis minimum base fee stays above the one-bit floor
+
+- status: 🟢 active
+- launch: 🔶 required
+- proof: ⬜ unit
+- doc: docs/TESTING.md | "The genesis minimum base fee stays above the one-bit floor" | "by design"
+- test: crates/xcr-sim/src/genesis_behavior.rs::the_genesis_minimum_base_fee_stays_above_one_bit

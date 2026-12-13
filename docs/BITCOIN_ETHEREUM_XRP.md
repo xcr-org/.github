@@ -187,12 +187,12 @@ The secret generator (initiator) always locks first with the **longer** timeout;
 | **OP Stack** *(Optimism, Base)* | **12 h** *(3,600 L1 blocks)* | **13 h** | **14 h** | **29 h** | Rollup batch committed in a `` `finalized` `` L1 block |
 | **Arbitrum One** *(or unknown EVM)* | **24 h** *(7,200 L1 blocks)* | **25 h** | **26 h** | **53 h** | Rollup batch committed in a `` `finalized` `` L1 block |
 
-* **Current Enforcement Boundary:** `xcr-web-wallet` enforces these exact schedules automatically (`POST /api/htlc/lock`, `SwapSchedule` in `crates/xcr-web-wallet/src/live_wallet/instruments.rs` in `xcr-web-wallet`), and `CreditAtomicSwap.sol` enforces 1-hour-to-30-day lock bounds and exact ERC-20 transfer amounts (without fee-on-transfer slippage). Automatic timeout and finality verification inside `xcr-wallet` and Credits Desktop—replacing the current manual UI warning—is planned and tracked under **`CLAIM-SWAP-01`** ([Claims Ledger](CLAIMS.md)).
+* **Current Enforcement Boundary:** `xcr-web-wallet` enforces these exact schedules automatically (`POST /api/htlc/lock`, `SwapSchedule` in `crates/xcr-web-wallet/src/live_wallet/instruments.rs` in `xcr-web-wallet`), and `CreditAtomicSwap.sol` enforces 1-hour-to-30-day lock bounds and exact ERC-20 transfer amounts (without fee-on-transfer slippage). Automatic timeout and finality verification inside `xcr-wallet` refuses a counter-lock below the chain's safe inclusion gap or without funding finality. This is by design and tracked under **`CLAIM-SWAP-01`** ([Claims Ledger](CLAIMS.md)).
 * **Inherent HTLC Limitation:** As with all HTLC atomic swaps, the secret holder retains a brief "free option" while both locks are active and may let the swap expire if market prices move sharply; short offer-acceptance windows mitigate this exposure.
 
 #### 2. Self-Custodial Multi-Chain Wallet (`xcr-multichain`)
 * **Status:** **Bitcoin and Litecoin are offered** *(opt-in, disabled by default)*. Ethereum and its rollups, Solana and XRPL live outside the shipping `xcr-multichain` crate until reviewed, while their frozen derivation vectors remain pinned.
-* Credits Desktop and Credits Mobile derive the Bitcoin and Litecoin keys from the user's single 24-word recovery seed (`xcr-multichain` in `xcr-client-shared`). Signing happens strictly on-device; balance queries hit user-replaceable public RPCs directly rather than project servers.
+* Credits Desktop and Credits Mobile derive the Bitcoin and Litecoin keys from the user's single 24-word recovery seed (`xcr-multichain` in `xcr-ui`). Signing happens strictly on-device; balance queries hit user-replaceable public RPCs directly rather than project servers.
 
 #### 3. Direct Multi-Coin Merchant Invoicing
 * **Status:** **Proposed**.
@@ -251,7 +251,7 @@ Extending the formal counsel checklist in [Financial Regulation §4](FINANCIAL_R
 
 1. **Unranked P2P Offer Relay:** Does gossiping peer-signed `xcroffer1_` payloads across `xcr-console` peers—with zero matching, ranking, or fee extraction—risk classification as *"operating a trading platform"* under EU MiCA or *"arranging deals in investments"* under the UK FCA perimeter?
 2. **Immutable Contract Publication:** Does authoring and publishing verified source code or deterministic deployment addresses for an ownerless, immutable `CreditAtomicSwap.sol` contract create ongoing statutory duties for contributors?
-3. **Multi-Chain Client Distribution:** Does distributing open-source client binaries (`xcr-desktop`, `xcr-ios`, `xcr-android`) that combine local multi-chain key derivation with decoded cross-chain swap offers trigger registration requirements in the EU, the UK, or relevant US states?
+3. **Multi-Chain Client Distribution:** Does distributing open-source client binaries (`xcr-desktop`, `xcr-mobile`) that combine local multi-chain key derivation with decoded cross-chain swap offers trigger registration requirements in the EU, the UK, or relevant US states?
 4. **Evidentiary Documentation of Non-Control:** What formal governance and release artefacts best substantiate the absence of *"control or sufficient influence"* under FATF's 2026 DeFi guidance (e.g., reproducible builds, absence of admin keys, zero fee switches, and zero project-operated RPC servers)?
 
 ---

@@ -1,0 +1,25 @@
+# Code owners for xcr-org/.github (organisation profile, security policy, and protocol documentation).
+# See docs/GOVERNANCE.md §4 and §10.
+#
+# GitHub requests a review from the owners of every path a pull request touches once
+# "Require review from Code Owners" is enabled in the branch ruleset (not active yet).
+#
+# When organisation teams are created, replace @OctoKeights with @xcr-org/maintainers on the
+# catch-all line and @xcr-org/consensus-reviewers on specification, claims, and proposal paths.
+
+*                               @OctoKeights
+
+# Security policy, org profile, and governance/process specifications.
+/SECURITY.md                    @OctoKeights
+/CODEOWNERS                     @OctoKeights
+/profile/                       @OctoKeights
+/docs/CLAIMS.md                 @OctoKeights
+/docs/GOVERNANCE.md             @OctoKeights
+/docs/SECURITY.md               @OctoKeights
+/docs/UPGRADES.md               @OctoKeights
+/docs/KEY_CEREMONY.md           @OctoKeights
+/docs/RELEASE_AND_OPERATIONS.md @OctoKeights
+/docs/CONSENSUS_PONC.md         @OctoKeights
+/docs/FORMAL_SPECIFICATION.md   @OctoKeights
+/docs/ZK_COMPLIANCE.md          @OctoKeights
+/docs/proposals/                @OctoKeights
