@@ -68,12 +68,18 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 
 ## CLAIM-MINE-02: Nodes earn rewards for relaying peer traffic via verified receipts, bounded by anti-collusion limits, square-root diminishing returns, and a self-adjusting relay share capped at 50%
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟩 network
-- doc: docs/CONSENSUS_PONC.md | "- **Status:** formula locked and 1,000-year sims green" | "not yet active"
-- doc: docs/WHITEPAPER.md | "**Forwarding traffic (specified, not yet active).**"
-- note: Specified in CONSENSUS_PONC.md §2.3 and UPGRADES.md §5 item 4. Requires adversarial tests (forged/colluding receipts and deliberate throttling) plus 1,000-year economic simulations prior to activation.
+- doc: docs/CONSENSUS_PONC.md | "- **Status:** active in the node and protocol" | "active"
+- doc: docs/WHITEPAPER.md | "**Forwarding traffic (active in the node; gated at Mainnet genesis).**" | "active"
+- test: crates/xcr-testnet/tests/network.rs::relay_nodes_earn_verified_forwarding_rewards_within_thermostat_bounds
+- test: crates/xcr-testnet/tests/attacks.rs::forged_and_colluding_relay_receipts_and_throttling_cannot_steal_rewards
+- test: crates/xcr-sim/tests/forwarding_pay.rs::a_thousand_years_of_forwarding_rewards_conserves_supply_and_resists_throttling
+- test: crates/xcr-node/src/mesh_node/relay_rewards.rs::relay_book_rejects_forged_self_and_sybil_bundles_and_accepts_genuine
+- test: crates/xcr-node/src/mesh_node/relay_rewards.rs::relay_book_caps_outbound_acks_and_computes_median_confirm_ms
+- test: crates/xcr-wal-store/src/tests.rs::work_rate_and_forwarding_phi_survive_compaction_reopen_and_snapshot_import
+- note: Specified in CONSENSUS_PONC.md §2.3 and UPGRADES.md §5 item 4. Fully wired end-to-end across `xcr-ponc`, `xcr-epoch-kernel`, `xcr-state`, `xcr-wire-protocol`, and `xcr-node` (`RelayBook`, `SignedRelayReceipt`, `ForwardingPhi` WAL persistence, two-pool settlement) and verified by multi-process network tests, adversarial forgery/collusion/throttling tests, and 1,000-year economic simulations. Governed by `ProtocolRules::edge_relay_rewards` (`false` at Mainnet genesis per CLAIM-GEN-01 until compute-signalled activation).
 
 ## CLAIM-MINE-03: OpenCL GPU drivers execute inside an isolated worker process rather than the node; a worker crash, hang, or invalid nonce never halts the node or credits unverified CPU work
 
@@ -174,13 +180,15 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 
 # Consensus
 
-## CLAIM-CONS-01: Shared multi-party contract state is ordered by the epoch seal; the BFT DAG that can order it is library-only
+## CLAIM-CONS-01: Shared multi-party contract state is ordered by a quorum-certified three-round BFT DAG and settled atomically in the epoch seal
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟩 network
-- doc: docs/CONSENSUS_PONC.md | "**Status: library only.** The engine is implemented in `xcr-consensus`"
-- note: Any active DAG ordering path must carry quorum certification—certified epoch seals replaced the earlier uncertified DAG path under audit fix XCR-02.
+- doc: docs/CONSENSUS_PONC.md | "**Status: active.** The engine is implemented in `xcr-consensus`" | "active"
+- test: crates/xcr-testnet/tests/network.rs::bft_dag_orders_shared_contract_state_with_quorum_certificates
+- test: crates/xcr-node/src/mesh_node/bft_dag_ordering.rs::bft_dag_enforces_quorum_certs_rejects_equivocation_reordering_omission_and_persists_safety
+- note: Wired in `xcr-node` (`BftDagCoordinator`, `dag_votes.bin`, `DagOrderCertificate` `>= 2f+1` quorum certification, `SealReserves.dag_batches`) under `ProtocolRules::certified_bft_dag_ordering` (active from Mainnet and devnet genesis, and Testnet v2). Preserves audit fix XCR-02: every certified DAG wave fixes canonical op order sub-second inside the epoch and executes atomically under the epoch seal's `OpenSeal`, `SealReserves`, and `PaymentGuards`, while honest validators reject any seal omitting or reordering a certified wave.
 
 # Network
 
@@ -541,41 +549,54 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 ## CLAIM-SAFE-05: Minimum base fees step down dynamically to a single bit (`0.000001 XCR`) under low network utilisation
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **5** | Fee floor |"
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **5** | Fee floor |" | "active"
+- test: crates/xcr-node/src/mesh_node/fee_floor_wiring_tests.rs::elastic_fee_rooms_drop_to_one_bit_accept_rollover_and_isolate_congestion
+- note: Genesis starts at `min_base_fee_bits = 10` per CLAIM-GEN-03; under `ProtocolRules::elastic_fee_rooms` (active from Mainnet genesis and Testnet v2), all three lanes (`fast_pay`, `contract_seal`, `shielded_pool`) step down dynamically to `1 bit` across quiet epochs (including epoch-rollover re-votes and `GetFeeMarket` RPC visibility) and step back up independently under congestion.
 
 ## CLAIM-SAFE-06: Long-term purchasing-power references anchor to verified PoNC compute cost rather than sovereign fiat currencies
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **6** | Price references |"
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **6** | Price references |" | "active"
+- test: crates/xcr-node/src/mesh_node/work_credit_tests.rs::work_per_credit_ema_updates_on_real_seals_persists_and_bounds_volatility
+- test: crates/xcr-wal-store/src/tests.rs::work_rate_and_forwarding_phi_survive_compaction_reopen_and_snapshot_import
+- note: Wired into `seal_outcome_with_context`, `WalRecord::SetWorkRate` (tag 65), `LedgerState::state_merkle_root()` (`XCR.STATE.WORK_RATE.V1`), compaction/snapshot sync, and `GetWorkCreditRate` RPC under `ProtocolRules::records_work_rate` (active from Mainnet and devnet genesis, and Testnet v2).
 
 ## CLAIM-SAFE-07: Nodes peer natively over IPv6 and bridge seamlessly across dual-stack IPv4/IPv6 topologies
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **7** | Networking |" | "not yet active"
-- note: Implemented alongside `crates/xcr-node/tests/ipv6_peers.rs::nodes_peer_over_ipv6_and_dial_no_unreachable_address` (requiring IPv6 loopback, enforced in CI via `XCR_REQUIRE_IPV6=1` on `ubuntu-latest`). Ready for promotion to `active` once CI IPv6 runs are confirmed green.
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **7** | Networking |" | "active"
+- test: crates/xcr-node/tests/ipv6_peers.rs::nodes_peer_over_ipv6_and_dial_no_unreachable_address
+- test: crates/xcr-node/tests/ipv6_peers.rs::dual_stack_bridge_connects_ipv4_only_and_ipv6_only_peers
+- test: crates/xcr-p2p/src/transport/fragments.rs::canonical_peer_addr_and_can_dial_refuse_unspecified_and_multicast
+- test: crates/xcr-p2p/src/transport/tests.rs::an_endpoint_dials_only_unicast_addresses_of_its_family
+- note: Verified with live IPv6-only (`[::1]`), IPv4-only (`127.0.0.1`), and dual-stack bridge (`[::]`) nodes confirming canonical address tracking, strict socket-family dial gating (`can_dial_mode`), and cross-family state-root convergence.
 
 ## CLAIM-SAFE-07b: Nodes support censorship-resistant overlay transports, packet radio meshes, and delay-tolerant bundle links
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **7** | Networking |" | "library only"
-- note: `TransportLocator` and `LocalityBridgeCommit` exist at the library layer; hardware/OS link drivers for LoRa, BLE, and DTN bundle protocols are not yet wired into `xcr-node` / `xcr-console`.
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **7** | Networking |" | "active"
+- test: crates/xcr-node/tests/alt_transports.rs::overlay_pubkey_locator_announcement_and_payload_delivery
+- test: crates/xcr-node/tests/alt_transports.rs::kiss_framed_lora_and_ble_multi_fragment_delivery_and_tamper_rejection
+- test: crates/xcr-node/tests/alt_transports.rs::dtn_store_and_forward_locality_bridge_survives_restart_and_blocks_replay_and_inflation
+- note: Wired in `xcr-p2p` (`OverlayBridgeDriver`, KISS-framed `PacketRadioKissDriver` for LoRa/BLE with MAC-authenticated fragmentation, persistent `DtnBundleSpoolDriver`) and `xcr-node` (`AltTransportManager`, `AnnounceTransportLocators` P2P tag 68, `GetTransportLocators` / `SubmitLocalityBridgeCommit` / `GetLocalityBridgeStatus` RPCs, and restart-durable `dtn_bridge_nullifiers.bin`).
 
 ## CLAIM-SAFE-08: Custodial proof-of-reserves attestations use curve-free, post-quantum STARKs binding individual customer balances to total liabilities
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **8** | Proof of reserves |"
-- note: Upgraded in `xcr-protocol` (`crates/proofs/xcr-stark-circuits/src/pq_reserves.rs`) to a domain-separated `RPO-256` Merkle-sum tree (`PqCustomerTree`, `merge_customer_sum_nodes`) and two-cycle deterministic `PqSolvencyAir` that algebraically binds `customer_tree_root` and `liability_commitment` to `left_sum + right_sum` with 3×60-bit boolean range proofs. Remains `planned` until `xcr-sdk::reserves` / `xcr-cli` switch the user-facing `xcrreserves1_` report format over to `PqSolvencyProof`.
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **8** | Proof of reserves |" | "active"
+- test: crates/xcr-ledger-executor/tests/pq_reserves_wiring.rs::pure_pq_stark_proof_of_reserves_verifies_against_live_ledger_and_rejects_forgeries
+- note: `xcr-sdk::reserves`, `xcr-wallet`, and `xcr-cli` now emit and verify curve-free PQ V3 `xcrreserves1_` reports (`PqSolvencyProof`) and V2 `xcrreserve1_` entries carrying `PqCustomerSumSibling` Merkle-sum paths, removing Curve25519 Pedersen commitments and Bulletproofs and rejecting legacy curve reports.
 
 ## CLAIM-SAFE-09a: Nodes prune spent stealth announcements and encrypted memos automatically on startup
 
@@ -607,11 +628,12 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 ## CLAIM-SAFE-10b: Consensus seal timestamps derive from a compute-weighted median-time-past validator clock
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **10** | Timekeeping |" | "library only"
-- note: Requires extending precommit votes and seal certificates to carry signed validator clock readings (a wire/certificate schema update specified in CONSENSUS_PONC.md §4.2.5).
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **10** | Timekeeping |" | "active"
+- test: crates/xcr-node/src/mesh_node/seal_agreement/tests.rs::multi_validator_median_seal_clock_resists_outliers_forgeries_and_restarts
+- note: Wired across `SealVoteV2` (P2P tag 67), `SealPrecommit` (`XCR.CONSENSUS.SEAL_VOTE.V3`), `SealSafetyState` V3 crash-restart persistence, `SealCertificate::weighted_median_unix`, `ConsensusClock::advance_from_quorum_bounded`, `judge_seal`, and `seal_chain` under `ProtocolRules::median_seal_clock` (active from Mainnet and devnet genesis, and Testnet v2).
 
 ## CLAIM-SAFE-11: Outdated node protocol versions decay out of the upgrade-signalling denominator so abandoned miners cannot deadlock governance
 
@@ -639,10 +661,12 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 ## CLAIM-SAFE-14: Ledger state commitments support seamless widening to 384-bit and 512-bit cryptographic digests
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **14** | Digest width |"
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **14** | Digest width |" | "active"
+- test: crates/xcr-node/src/mesh_node/state_commitment_tests.rs::wide_state_commitments_widen_256_384_512_without_wal_migration_and_reject_downgrades
+- note: Governed by `ProtocolRules::state_commitment_width` (256-bit at genesis per CLAIM-GEN-02; widens seamlessly to full-width `Sha3_384` `V2_384` and `Sha3_512` `V3_512` under `XCR.STORAGE.STATE_ROOT.V4` across `LedgerState::state_commitment`, `SealVoteV2` / `SealCertificate::attests_state_commitment`, `check_certified_snapshot_commitment`, `seal_chain_root.bin`, `XCRSSN02` snapshots, and `GetStateCommitment` RPC with zero WAL migration).
 
 ## CLAIM-SAFE-15: Language-independent Reed-Solomon century paper/metal backups reconstruct wallet seeds bit-exactly
 
@@ -674,11 +698,12 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 ## CLAIM-SAFE-17b: Wallets bypass trial decryption on unrelated shielded notes via a lightweight 1-byte view tag
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **17** | Shielded pool |" | "library only"
-- note: Currently `note_view_tag` derives from the `ML-KEM-768` shared secret, which still requires running KEM decapsulation first. Achieving true scan acceleration requires pairing a lightweight pre-filter key exchange in a revised note format.
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **17** | Shielded pool |" | "active"
+- test: crates/xcr-ledger-executor/src/pq_pool.rs::wallets_bypass_ml_kem_trial_decryption_via_lightweight_view_tag
+- note: Implemented in `xcr-stark-circuits` (`SpendingKey::tagged_address`, `NOTE_FLAG_X25519_VIEW_TAG = 0x8000`, `cheap_kex_view_tag`, `IncomingViewingKey::decrypt_with_stats` with `PreparedMlKemDecapsKey`) and wired in `xcr-wallet` (`pq_wallet.rs`), skipping ~255/256 ML-KEM-768 decapsulations while keeping payload encryption 100% ML-KEM-768 keyed and preserving full V1 address/IVK/FVK backward compatibility (`CLAIM-REL-07`).
 
 ## CLAIM-SAFE-18: Next-epoch randomness seeds bind to a sequential-delay proof so share withholding cannot bias committee election
 
@@ -742,11 +767,12 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 ## CLAIM-SAFE-24: The sealed work-per-credit rate steps by at most 1% in one epoch
 
-- status: 🟡 planned
+- status: 🟢 active
 - launch: 🔹 not required
 - proof: ⬜ unit
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **24** | Work-rate spike |"
-- note: The nine-pillar basket and the reserve vault are withdrawn. The rate is a measure in the lifecycle library (`crates/consensus/xcr-consensus/src/work_credit.rs::a_work_spike_moves_the_rate_by_at_most_one_percent`). The node ledger does not store it yet. People do not lend credits to each other.
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **24** | Work-rate spike |" | "active"
+- test: crates/xcr-node/src/mesh_node/work_credit_tests.rs::work_per_credit_ema_updates_on_real_seals_persists_and_bounds_volatility
+- note: Wired live alongside CLAIM-SAFE-06 (`WorkPerCreditEma::observe_epoch`, `WalRecord::SetWorkRate`, `ProtocolRules::records_work_rate`), bounding every sealed epoch step to at most `max(1, prev / 100)` (`<= 1%`). The nine-pillar basket and reserve vault remain withdrawn.
 
 ## CLAIM-SAFE-25: Stale Account daily spending limits never trap funds—owners can always sweep full balances into their own Safety Vault
 
