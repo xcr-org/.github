@@ -81,7 +81,7 @@ first place.
 | **Founder** | The one person who started the project. Spot 0 on the list. | Steers with the core maintainers and the trusted community representatives. There is no second founder. The founder still sits in spot 0. When the founder leaves, spot 0 stays empty. It is not filled. |
 | **Consensus reviewer** | Maintainers named in `.github/CODEOWNERS` for the rules layer | Must approve every change to the rules layer and to the formats nodes exchange or store (§4). |
 | **Outside reviewer** | Someone with no commit access, chosen per release | Reviews rules-layer changes before a release that contains them ships (§7). |
-| **Builder** | At least three people on separate machines | Rebuild each node and desktop release from source and publish the hashes they get (§7). |
+| **Builder** | Listed builders on separate machines (starts with founder at launch; scales to 5+ for a 3-of-N quorum) | Rebuild each node and desktop release from source and publish signed `SHA256SUMS` (§7). |
 | **Contributor** | Anyone | Opens issues, proposals and pull requests from their own fork. |
 | **Node operator** | Anyone running `xcr-console` | Decides whether to run an updated version, and signals for or against a rule change with compute. |
 
@@ -246,18 +246,7 @@ access reviews the diff of the rules layer since the last release and the propos
 implements. Their findings and the answers go in the release notes. The project aims for an
 independent audit before Mainnet carries significant value ([SECURITY.md](SECURITY.md) §4).
 
-**Reproducible builds.** For every node and desktop release, at least three builders on
-separate machines rebuild the tagged source and publish the SHA-256 of each binary. Key custodians
-sign only when all published hashes match. This was adopted in December 2026, following
-Bitcoin's practice ([UPGRADES.md](UPGRADES.md) §11, *Why not do it Bitcoin's way*), and is
-built: releases are built in a locked environment (`contrib/repro/`) that gives the same bytes
-on any machine, CI builds every binary twice on separate machines and fails on any difference,
-builders sign their `SHA256SUMS` with SSH keys listed in `contrib/repro/builders/allowed_signers`,
-and `scripts/publish-node-release.sh` and `publish-desktop-release.ps1` sign nothing until at
-least three listed builders agree with the release's files. Windows executables are compared
-before their Authenticode signature. [REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md) has the
-details and the steps for builders and users. Reproducible builds are a condition of every
-release ([UPGRADES.md](UPGRADES.md) §11).
+**Reproducible builds.** Every node and desktop release is built in a locked environment (`contrib/repro/`) that gives the same bytes on any machine, CI builds every binary twice on separate runners and fails on any difference, and listed builders (`contrib/repro/builders/allowed_signers`) independently rebuild the tagged source and sign `SHA256SUMS` with their SSH keys. `scripts/publish-node-release.sh` and `publish-desktop-release.ps1` sign nothing until a fault-tolerant quorum of listed builders—`K(N) = min(3, floor((N + 1) / 2))`: `1-of-1` at solo launch, `1-of-2`, `2-of-3`, `2-of-4`, and `3-of-N` once `N >= 5`—agree on the majority hash and every published release file matches (Windows executables compared before Authenticode signing). Any disagreement halts the release by default unless a broken or compromised builder is explicitly excluded with `--ignore-dissent`, and an explicit, loudly logged `--emergency-single-builder` escape hatch prevents deadlock during an emergency hotfix while still requiring at least one listed builder's local rebuild to match CI's files byte-for-byte. [REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md) has the details and steps for builders and users. Reproducible builds are a condition of every release ([UPGRADES.md](UPGRADES.md) §11).
 
 ---
 

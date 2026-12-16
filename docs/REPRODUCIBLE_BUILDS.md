@@ -140,15 +140,18 @@ the keyholders signed it only after the builders agreed (§6). To check the buil
 ```sh
 git clone https://github.com/xcr-org/xcr-core && cd xcr-core
 gh release download v0.5.6 --repo xcr-org/xcr-core --dir rel --pattern 'credits-*'
-contrib/repro/check-builds.sh v0.5.6 --min 3 --release-files rel
+contrib/repro/check-builds.sh v0.5.6 --release-files rel
 ```
 
 `check-builds.sh` fetches the `build-attestations` branch, checks each builder's signature with
-`ssh-keygen` against `allowed_signers`, requires that at least `--min` of them signed the same
-`SHA256SUMS`, and then checks the release's files against it: the Linux archives byte for byte,
-and the Windows executables inside the Windows archive after removing their signatures. For a
-single file, `python3 contrib/repro/strip-authenticode.py xcr-cli.exe` gives the line to look for
-in `SHA256SUMS`. Best of all, build it yourself (§3).
+`ssh-keygen` against `allowed_signers`, computes the fault-tolerant quorum
+`K(N) = min(3, floor((N + 1) / 2))` over the `N` listed builders (`1-of-1`, `1-of-2`, `2-of-3`,
+`2-of-4`, `3-of-5+`; overridable with `--min <n>`), groups valid signatures by majority hash,
+halts on any disagreement unless a broken/compromised builder is explicitly excluded via
+`--ignore-dissent <builder>`, and then checks the release's files against the agreed `SHA256SUMS`:
+the Linux archives byte for byte, and the Windows executables inside the Windows archive after
+removing their signatures. For a single file, `python3 contrib/repro/strip-authenticode.py xcr-cli.exe`
+gives the line to look for in `SHA256SUMS`. Best of all, build it yourself (§3).
 
 ## 6. How releases depend on it
 
@@ -163,12 +166,18 @@ in `SHA256SUMS`. Best of all, build it yourself (§3).
    signed file is the reproduced build plus a signature, and publishes the Linux archives as
    built and a deterministic Windows archive of the signed files.
 3. **Builders** rebuild the tag and publish their signed `SHA256SUMS` (§3, §4).
-4. **The keyholders** run `scripts/publish-node-release.sh <tag>`. Before anything is signed it
-   runs `check-builds.sh` on the release's files and stops unless at least three listed builders
-   agree and every file matches. A Mainnet release can't ask for fewer than three; a testnet
-   release may (`--min-builders`). Each keyholder co-signs only after that check passed
-   ([KEY_CEREMONY.md](KEY_CEREMONY.md) §7). The k-of-n signature on the archive manifest
-   therefore lands only on reproduced bytes.
+4. **The release authority** runs `scripts/publish-node-release.sh <tag>`. Before anything is signed it
+   runs `check-builds.sh` on the release's files and stops unless the fault-tolerant quorum
+   `K(N) = min(3, floor((N + 1) / 2))` of listed builders agree and every file matches (`1-of-1` at
+   solo launch—comparing CI's double-verified build against your local rebuild—scaling automatically
+   through `1-of-2`, `2-of-3`, `2-of-4`, and `3-of-N` as independent builders join without ever
+   creating an `N-of-N` deadlock). Any disagreement halts by default (unless explicitly excluded via
+   `--ignore-dissent <builder>`), and an explicit, loudly logged `--emergency-single-builder` flag
+   allows an audited hotfix when multiple builders are simultaneously unreachable while still
+   requiring at least one listed builder's local rebuild to match every release file byte-for-byte.
+   Once a `k`-of-`n` policy is active, each keyholder co-signs only after that check passes
+   ([KEY_CEREMONY.md](KEY_CEREMONY.md) §7). The release signature on the archive manifest therefore
+   lands only on reproduced bytes.
 
 Credits Desktop uses the same reproducible setup in `xcr-desktop` (prepared for when windowed desktop releases begin after the text-app launch): its own `contrib/repro/` builds the app for
 Windows and Linux with the `xcr-cli` it carries, and

@@ -419,7 +419,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - test: crates/xcr-wallet/tests/frozen_seed_derivation.rs::derivation_domain_strings_are_frozen
 - note: Any future key scheme must introduce a distinct versioned domain-separation string rather than mutating existing paths. Companion multi-chain derivation vectors across seven external networks are similarly frozen in `xcr-ui` (`crates/xcr-multichain/tests/frozen_seed_derivation.rs`).
 
-## CLAIM-REL-08: Release binaries build reproducibly byte-for-byte, and release signing scripts refuse to sign unless ≥3 listed independent builders attest matching hashes (normalising Windows Authenticode headers)
+## CLAIM-REL-08: Release binaries build reproducibly byte-for-byte, and release signing scripts refuse to sign unless a fault-tolerant quorum of listed builders attest matching hashes (normalising Windows Authenticode headers)
 
 - status: 🟢 active
 - launch: 🔶 required
@@ -428,8 +428,9 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - test: crates/xcr-release/tests/reproducible_builds.rs::a_release_passes_only_when_three_listed_builders_reproduced_it
 - test: crates/xcr-release/tests/reproducible_builds.rs::builders_who_disagree_stop_the_release
 - test: crates/xcr-release/tests/reproducible_builds.rs::a_release_file_that_is_not_the_reproduced_build_is_refused
+- test: crates/xcr-release/tests/reproducible_builds.rs::fault_tolerant_builder_quorum_scales_from_solo_launch_and_handles_dissent
 - test: crates/xcr-release/tests/reproducible_builds.rs::the_publishing_script_checks_the_builders_before_it_signs
-- note: Determinism across independent runners is verified nightly and on every build-affecting commit by `.github/workflows/reproducible.yml` (docs/REPRODUCIBLE_BUILDS.md). Mainnet release signing additionally requires ≥3 independent builder keys populated in `contrib/repro/builders/allowed_signers` (currently empty pending builder onboarding).
+- note: Determinism across independent runners is verified nightly and on every build-affecting commit by `.github/workflows/reproducible.yml` (docs/REPRODUCIBLE_BUILDS.md). Release signing computes the fault-tolerant quorum `K(N) = min(3, (N + 1) / 2)` over `N` builders listed in `contrib/repro/builders/allowed_signers` (`1->1`, `2->1`, `3->2`, `4->2`, `5+->3`, failing closed on `N = 0`), grouping signatures by majority hash, halting on dissent unless explicitly excluded with `--ignore-dissent`, and supporting an explicit, loudly logged `--emergency-single-builder` fallback (never below 1 matching local rebuild).
 
 # Upgrades
 
