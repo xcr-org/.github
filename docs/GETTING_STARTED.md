@@ -111,7 +111,7 @@ We suggest keeping everyday spending money in your Account and moving larger sav
 
 ### If your wallet's key may have been exposed
 
-> **Key rotation is built but not active yet.** A wallet's address is tied to the key it was made with. Changing that key while keeping the address is built into every node and the command line (`key-change`), but it stays dormant until a signalled network upgrade switches it on, and no network accepts a key change until then: a node refuses one and says so ([KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md)). Until then, nobody can make an exposed key safe again, and the Safety Vault's 24-hour wait slows a thief down but does not stop one: whoever holds your key can queue Vault withdrawals, and cancel yours, just as you can.
+> **Key rotation is active from Mainnet genesis.** A wallet's address starts tied to the key it was made with, and Mainnet enables changing that key while keeping the address from genesis (`key-change`, `ProtocolRules::key_rotation = KeyRotationRules::DEPLOYMENT`; [KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md)). On networks where rotation is disabled, a node refuses a key change; and if an attacker already holds your active key without a separate escape key registered, the Safety Vault's 24-hour wait slows a thief down but whoever holds your key can still queue or cancel Vault withdrawals, so moving funds or rotating immediately remains essential.
 
 If your 24 words, your wallet file and its passphrase, or a device that held them may have been seen by someone else, **move your money to a new wallet now**:
 

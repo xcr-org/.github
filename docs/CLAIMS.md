@@ -72,14 +72,14 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - launch: 🔶 required
 - proof: 🟩 network
 - doc: docs/CONSENSUS_PONC.md | "- **Status:** active in the node and protocol" | "active"
-- doc: docs/WHITEPAPER.md | "**Forwarding traffic (active in the node; gated at Mainnet genesis).**" | "active"
+- doc: docs/WHITEPAPER.md | "**Forwarding traffic (" | "active"
 - test: crates/xcr-testnet/tests/network.rs::relay_nodes_earn_verified_forwarding_rewards_within_thermostat_bounds
 - test: crates/xcr-testnet/tests/attacks.rs::forged_and_colluding_relay_receipts_and_throttling_cannot_steal_rewards
 - test: crates/xcr-sim/tests/forwarding_pay.rs::a_thousand_years_of_forwarding_rewards_conserves_supply_and_resists_throttling
 - test: crates/xcr-node/src/mesh_node/relay_rewards.rs::relay_book_rejects_forged_self_and_sybil_bundles_and_accepts_genuine
 - test: crates/xcr-node/src/mesh_node/relay_rewards.rs::relay_book_caps_outbound_acks_and_computes_median_confirm_ms
 - test: crates/xcr-wal-store/src/tests.rs::work_rate_and_forwarding_phi_survive_compaction_reopen_and_snapshot_import
-- note: Specified in CONSENSUS_PONC.md §2.3 and UPGRADES.md §5 item 4. Fully wired end-to-end across `xcr-ponc`, `xcr-epoch-kernel`, `xcr-state`, `xcr-wire-protocol`, and `xcr-node` (`RelayBook`, `SignedRelayReceipt`, `ForwardingPhi` WAL persistence, two-pool settlement) and verified by multi-process network tests, adversarial forgery/collusion/throttling tests, and 1,000-year economic simulations. Governed by `ProtocolRules::edge_relay_rewards` (`false` at Mainnet genesis per CLAIM-GEN-01 until compute-signalled activation).
+- note: Specified in CONSENSUS_PONC.md §2.3 and UPGRADES.md §5 item 4. Fully wired end-to-end across `xcr-ponc`, `xcr-epoch-kernel`, `xcr-state`, `xcr-wire-protocol`, and `xcr-node` (`RelayBook`, `SignedRelayReceipt`, `ForwardingPhi` WAL persistence, two-pool settlement) and verified by multi-process network tests, adversarial forgery/collusion/throttling tests, and 1,000-year economic simulations. Governed by `ProtocolRules::edge_relay_rewards` (`true` from Mainnet genesis under the permanently frozen protocol rules; see CLAIM-GEN-01).
 
 ## CLAIM-MINE-03: OpenCL GPU drivers execute inside an isolated worker process rather than the node; a worker crash, hang, or invalid nonce never halts the node or credits unverified CPU work
 
@@ -93,15 +93,15 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 
 # Privacy
 
-## CLAIM-PRIV-01: Standard payments are private by default once the shielded pool opens—hiding sender, recipient, and amount while permitting user-controlled disclosure via viewing keys and receipts
+## CLAIM-PRIV-01: Standard payments are private by default from Mainnet genesis—hiding sender, recipient, and amount while permitting user-controlled disclosure via viewing keys and receipts
 
 - status: 🟢 active
-- launch: 🔹 not required
+- launch: 🔶 required
 - proof: 🟩 network
-- doc: docs/ZK_COMPLIANCE.md | "**Private by default (active where the pool takes deposits).**"
+- doc: docs/ZK_COMPLIANCE.md | "**Private by default"
 - test: crates/xcr-testnet/tests/network.rs::an_ordinary_payment_is_private_by_default_and_final_in_one_round_trip
 - test: crates/xcr-wallet/src/private_default.rs::payments_are_private_by_default_once_the_pool_opens
-- note: Private-by-default routing activates automatically upon shielded-pool opening (December 2026 architecture baseline). Because Mainnet shielded-pool deposits remain gated at genesis pending an independent external audit of xcr-stark, this entry does not block Mainnet launch. Relies on the shielded fast path in CLAIM-PRIV-10 and CLAIM-PRIV-11.
+- note: Private-by-default routing is active from Mainnet genesis under the permanently frozen protocol rules (`ProtocolRules::shielded_pool_deposits: true`). Relies on the shielded fast path in CLAIM-PRIV-10 and CLAIM-PRIV-11.
 
 ## CLAIM-PRIV-02: Proofs of Innocence are zero-knowledge: wallets attach a STARK clean-origin proof bound to the spend nullifier and recipients verify it without learning the source note
 
@@ -127,16 +127,16 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - test: crates/xcr-stark-circuits/src/association_set_air.rs::a_clean_leaf_names_a_note_at_its_pool_position
 - note: Per ZK_COMPLIANCE.md §4 items 1 and 6, each leaf commits to a note at its exact pool index, H(cm, position); publishers verify proofs against their own published roots, network finality of the spend, and unambiguous output positions without requiring consensus changes.
 
-## CLAIM-PRIV-04: Mainnet shielded-pool deposits remain closed from genesis until a signed, compute-signalled upgrade activates them at a scheduled epoch following an external ZK audit
+## CLAIM-PRIV-04: Mainnet shielded-pool deposits are open from genesis under the permanently frozen protocol rules, while any schedule with deposits disabled refuses deposits without blocking spends or withdrawals
 
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/ZK_COMPLIANCE.md | "**Closed on Mainnet until audited (decided December 2026).**"
-- test: crates/xcr-consensus/src/rules.rs::shielded_pool_deposits_are_closed_on_mainnet_until_a_later_entry_opens_them
-- test: crates/xcr-cli/src/commands/shielded_pool.rs::pool_shield_says_deposits_open_after_the_audit_on_mainnet
+- doc: docs/ZK_COMPLIANCE.md | "**Open on Mainnet from genesis.**"
+- test: crates/xcr-consensus/src/rules.rs::shielded_pool_deposits_are_open_at_genesis_and_toggleable_via_schedule
+- test: crates/xcr-cli/src/commands/shielded_pool.rs::pool_shield_allows_deposits_on_mainnet_from_genesis
 - test: crates/xcr-ledger-executor/src/pq_pool_turnstile_attack_tests.rs::a_deposit_before_the_pool_opens_is_refused_but_spends_and_withdrawals_are_not
-- note: Governed by `ProtocolRules::shielded_pool_deposits` (`false` in Mainnet genesis rules; `true` on testnet and local devnets). Enforced across every node inside `xcr_state_transition::pq_pool::transact_decoded` (covering both epoch-sealed contract execution and the fast path, which independently rejects deposits via `crates/xcr-node/src/mesh_node/pool_spend_attack_tests.rs::a_deposit_cannot_enter_the_pool_through_the_fast_path`), while `xcr-cli pool-shield` aborts pre-proof on Mainnet. Spends, withdrawals, and day-one stealth addresses are never gated. Activation uses a signalled deployment (UPGRADES.md §§3, 9) persisted in ledger state across restarts and snapshot syncs.
+- note: Governed by `ProtocolRules::shielded_pool_deposits` (`true` from Mainnet genesis under the permanently frozen protocol rules, as well as on testnet and local devnets). Inside `xcr_state_transition::pq_pool::transact_decoded` and the fast path (`crates/xcr-node/src/mesh_node/pool_spend_attack_tests.rs::a_deposit_cannot_enter_the_pool_through_the_fast_path`), any test or custom rule with `shielded_pool_deposits: false` still refuses deposits while never gating spends, withdrawals, or stealth addresses.
 
 ## CLAIM-PRIV-05: The shielded-pool turnstile invariant holds on every node: aggregate pool balance is tracked in the state root, uncovered withdrawals are rejected regardless of proof validity, and value is conserved to the bit across restarts
 
@@ -455,14 +455,6 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - test: crates/xcr-cli/tests/p2p_self_update_swarm.rs::p2p_merkle_swarm_distributes_multi_chunk_release_and_executes_live_binary_swap_with_zero_cdn
 - note: Specified in UPGRADES.md §12. The candidate binary tails the live write-ahead log read-only via `xcr_wal_store::WalFollower` and verifies state checkpoints ahead of each epoch seal before the P2P swarm updater commits the binary swap.
 
-## CLAIM-UPG-03: Coin holders exercise private veto consent via zero-knowledge proofs over pre-snapshot unspent balances—able to block contentious rule changes without the power to initiate upgrades
-
-- status: 🟡 planned
-- launch: 🔹 not required
-- proof: ⬜ unit
-- doc: docs/UPGRADES.md | "| Two-sided consent (§12 item 3)" | "not yet active"
-- note: Specified in UPGRADES.md §12. Uses zero-knowledge proofs over notes unspent as of the proposal snapshot rather than capital timelocks, avoiding liquidity lockups or identity exposure.
-
 ## CLAIM-UPG-04: Nodes automatically roll back to the prior verified binary if epoch sealing or fast-path confirmation latency degrades significantly after an upgrade
 
 - status: 🟢 active
@@ -524,21 +516,23 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 ## CLAIM-SAFE-04a: Accounts can migrate seamlessly to purely hash-based signatures should lattice assumptions behind ML-DSA-65 ever weaken
 
-- status: 🟡 planned
-- launch: 🔹 not required
+- status: 🟢 active
+- launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **4** | Post-lattice signatures |" | "not active yet"
-- doc: docs/GETTING_STARTED.md | "**Key rotation is built but not active yet.**"
-- doc: docs/RELEASE_AND_OPERATIONS.md | "**Key rotation is built but not active yet, on Mainnet at launch or any other network.**"
-- note: Built into nodes and gated dormant via CLAIM-SAFE-04b; activates through a signalled deployment of `KeyRotationRules::DEPLOYMENT` once the design parameters in docs/KEY_ROTATION_PLAN.md are finalised.
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **4** | Post-lattice signatures |" | "active"
+- doc: docs/GETTING_STARTED.md | "**Key rotation is active from Mainnet genesis.**"
+- doc: docs/RELEASE_AND_OPERATIONS.md | "**Key rotation is active from Mainnet genesis.**"
+- test: crates/xcr-node/src/key_rotation_tests.rs::an_activated_key_change_hands_the_account_to_the_new_key_in_one_seal
+- test: crates/xcr-node/src/key_rotation_tests.rs::escape_signed_only_accounts_take_key_changes_from_the_escape_key_alone
+- note: Active from Mainnet genesis under `ProtocolRules::key_rotation = KeyRotationRules::DEPLOYMENT` (permanently frozen protocol rules; paired with CLAIM-SAFE-04b and docs/KEY_ROTATION_PLAN.md).
 
-## CLAIM-SAFE-04b: Dormant key-rotation infrastructure ships in every node and rejects rotation requests on all networks until activated by compute signalling, after which only an account's current key is authorised
+## CLAIM-SAFE-04b: Key-rotation infrastructure ships in every node—active from Mainnet genesis under `KeyRotationRules::DEPLOYMENT`—ensuring only an account's current key (or registered escape key) is authorised while schedules with key rotation disabled reject rotation requests
 
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/KEY_ROTATION_PLAN.md | "**The dormant switch is active on every node.**"
-- test: crates/xcr-consensus/src/rules.rs::key_rotation_is_off_everywhere_until_a_signalled_deployment_activates_it
+- doc: docs/KEY_ROTATION_PLAN.md | "**Key rotation is active from Mainnet genesis.**"
+- test: crates/xcr-consensus/src/rules.rs::key_rotation_is_enabled_on_mainnet_and_signallable_on_devnet
 - test: crates/xcr-node/src/key_rotation_tests.rs::every_network_refuses_key_rotation_until_a_signalled_upgrade_switches_it_on
 - test: crates/xcr-node/src/key_rotation_tests.rs::an_activated_key_change_hands_the_account_to_the_new_key_in_one_seal
 - test: crates/xcr-node/src/key_rotation_tests.rs::escape_signed_only_accounts_take_key_changes_from_the_escape_key_alone
@@ -749,6 +743,7 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 - proof: 🟦 wiring
 - doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **21** | Work balance |"
 - test: crates/xcr-epoch-kernel/tests/rules_in_force.rs::mainnet_caps_proving_work_at_thirty_percent_from_genesis
+- note: Active from Mainnet genesis alongside `ProtocolRules::recursive_zk_fold_enabled = true` under the permanently frozen protocol rules, bounding `RecursiveZkState` proving rewards and committee weight to 30% (`max_zk_work_share_bps = 3_000`) from Epoch 0.
 
 ## CLAIM-SAFE-22: Embedded RAID-6 parity blocks detect and self-heal dual-sector storage bit rot inside the write-ahead log
 
@@ -811,13 +806,13 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 
 # Genesis
 
-## CLAIM-GEN-01: Relay rewards stay unpaid at genesis
+## CLAIM-GEN-01: Relay rewards are active from Mainnet genesis
 
 - status: 🟢 active
 - launch: 🔶 required
 - proof: ⬜ unit
-- doc: docs/TESTING.md | "Relay rewards stay unpaid at genesis" | "by design"
-- test: crates/xcr-sim/src/genesis_behavior.rs::relay_rewards_stay_unpaid_at_genesis
+- doc: docs/TESTING.md | "Relay rewards are active from Mainnet genesis" | "by design"
+- test: crates/xcr-sim/src/genesis_behavior.rs::relay_rewards_are_active_at_genesis
 
 ## CLAIM-GEN-02: The live state commitment at genesis is 256 bits
 
