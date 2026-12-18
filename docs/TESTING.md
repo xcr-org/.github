@@ -91,7 +91,7 @@ A Valgrind-based check (ctgrind / TIMECOP, marking secrets as undefined memory) 
 
 These rules hold at genesis. Each one is by design.
 
-- Relay rewards stay unpaid at genesis: the relay switch is off and a relay share is not accepted. This is by design.
+- Relay rewards are active from Mainnet genesis: `edge_relay_rewards` is enabled and verified relay shares settle in the forwarding pool. This is by design.
 - The live state commitment at genesis is 256 bits. This is by design.
 - The genesis minimum base fee stays above the one-bit floor. This is by design.
 
