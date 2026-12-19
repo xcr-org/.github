@@ -1,0 +1,273 @@
+<p align="center"><img src="../assets/brand/doc-banner.jpg" alt="Credits (XCR) — shield mark over vertical ∀ cryptographic and mathematical streams" width="100%" /></p>
+
+# Post-Launch Change Boundaries
+
+**Applies to:** `core-0.5.8` (all 13 ecosystem repositories) · **Last updated:** 19 December 2026
+
+Once Credits (`XCR`) Mainnet launches, `xcr-protocol` is locked read-only as the single source of truth for **every pure breaking consensus rule, P2P/upgrade wire codec, and custody/storage byte format**. Changing the wrong file in the wrong way after launch can fork the chain, break live peer sync, strand running nodes on old binaries, or lock users out of their seeds and encrypted backups — even when a file is a thin OS or platform shell outside `xcr-protocol`. Conversely, many files inside `xcr-protocol` and across the runtime and client repositories remain safe to evolve locally or through built-in governed hooks.
+
+This document is the canonical cross-repository map of **what is consolidated and frozen inside `xcr-protocol`, what irreducible thin shells and platform surfaces remain outside it, and what stays safe to change**. It pairs with [UPGRADES.md](UPGRADES.md) (how consensus rules evolve via `RuleSchedule` and self-updates) and [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) (the multi-repository release order).
+
+**In brief.**
+- Every boundary-sensitive source file carries a `Post-Launch Change Impact` header using one or more of **six standardized tags** (§1).
+- **Consolidation into `xcr-protocol`:** All pure deterministic consensus rules (`1A`), P2P/transport/discovery/release/self-update-ABI wire codecs (`1B`), custody/key-derivation/keystore/backup/URI/sealed-blob/WAL/node-envelope byte codecs (`1C`), **and the pure `#![no_std]` Sans-I/O orchestration drivers, write-before-send anti-equivocation/WOTS+ guards, `WalEngine`, `CryptoBackend` parity gate, and P2P/sync/self-update state machines** live inside the 14 `#![no_std]`, zero-dependency crates of `xcr-protocol` (§3).
+- **Remaining surfaces outside `xcr-protocol`:** Only irreducible OS syscalls (`UdpSocket`, `File::sync_data`, `std::process::Command`, OS file locks/ACLs), `unsafe` hardware backends (`xcr-crypto-simd` gated by `xcr-protocol`'s bit-exact parity verifier, `xcr-gpu-sys`), non-Rust/platform surfaces (`xcr-evm-swaps`, Android Keystore / iOS Keychain, `xcr-desktop` updater URLs, HTTP/RPC servers, and the three pre-`Amount(u128)` downstream repos awaiting migration onto `xcr-protocol`'s staged codecs), and Build/CI/Reproducible-Release gates remain outside (§4).
+- Inside `xcr-protocol`, several modules are `[SAFE-LOCAL]` or off-chain only, while wire/WAL/report formats have additive lanes and consensus rules have explicit governed hooks (§5).
+- Three non-obvious consensus traps inside `xcr-protocol` look like wire or cache code at first glance but directly affect `state_merkle_root()` or `seal_body_digest` (§6).
+
+---
+
+## 1. Standardized source-comment tags
+
+Source files across the ecosystem annotate their post-launch blast radius with these six canonical tags in their module or file header (`Post-Launch Change Impact`):
+
+| Tag | Meaning & post-launch failure mode | How to change safely after launch |
+| :--- | :--- | :--- |
+| `[CONSENSUS-FROZEN]` | Diverging after Mainnet launch forks the chain, splits `state_merkle_root()` / `SealHeader` / `seal_body_digest`, or stalls finality. | Append a new future-epoch `RuleEntry` in `RuleSchedule` using `Activation::Signalled` (or a pre-sunset non-core `Activation::PauseModule`, or fixed-epoch emergency consensus bug fix per [UPGRADES.md](UPGRADES.md) §3–§4). Never edit historical rules. |
+| `[P2P-WIRE-FROZEN]` | Mutating existing message tags, handshake flights, compression tokens, erasure-coding math, or framing breaks live peer/sync interop with un-upgraded nodes. | Strictly additive extensions only: capability-negotiated new tags, new `supported_suites` bits, or trailing fields ignored by older decoders. Never mutate or reuse existing tags. |
+| `[UPGRADE-ABI-FROZEN]` | Changing pinned release keys, manifest/rotation/succession formats, or `--self-check` / `--constitution-report` / `--shadow-replay` stdout schemas prevents already-running Mainnet nodes from verifying or installing future updates. | Preserve all existing flags, manifest fields, and stdout line schemas indefinitely; only append backward-compatible lines or introduce versioned v2 formats alongside v1. |
+| `[CUSTODY-STORAGE-FROZEN]` | Does **not** fork L1 consensus, **but breaks user seed/key recovery, active atomic swaps, encrypted backups, or local node WAL / anti-equivocation state** (can strand funds or risk WOTS+ leaf reuse / validator equivocation). | Never change existing derivation paths, KDF parameters, AEAD envelopes, or magic headers in place. Add new versioned formats (`vN+1`) while retaining read/migration paths for all shipped formats. |
+| `[INTEROP-FROZEN]` | Does **not** fork L1 consensus, **but breaks off-chain wallet, merchant, HTTP 402, JSON-RPC, or auditor interoperability** unless versioned additively. | Keep existing prefixes, checksums, headers, routes, and schemas stable; add new optional fields, versioned endpoints, or additive TLV tags. |
+| `[SAFE-LOCAL]` | Purely local: performance optimizations, caching, SIMD/GPU backends that preserve bit-exact output, probes, diagnostics, UI/styling, or read-only telemetry. | Safe to change post-launch without network coordination (subject to normal tests and bit-exact equivalence where applicable). |
+
+A single file can carry **multiple tags** when different items inside it sit on different boundaries (for example, `xcr-wire-protocol/src/p2p.rs` is `[CONSENSUS-FROZEN]` for `GossipShare` tag `5` and `[P2P-WIRE-FROZEN]` for all other existing tags; `xcr-bulletproofs/src/bulletproof.rs` is `[CONSENSUS-FROZEN]` for verification/encoding and `[SAFE-LOCAL]` for prover optimizations).
+
+---
+
+## 2. Repository-by-repository impact matrix
+
+All 13 workspace repositories (matching [UPGRADES.md](UPGRADES.md) §10 and [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md)):
+
+| # | Repository | Primary tags present | L1 fork risk? | Post-consolidation status & highest-risk surfaces |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | `xcr-protocol` | `[CONSENSUS-FROZEN]`, `[P2P-WIRE-FROZEN]`, `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | **Yes** | **Single source of truth (read-only after Mainnet launch).** Holds all 14 deterministic crates, including every consolidated pure `1A` consensus rule, `1B` wire/upgrade-ABI codec, and `1C` custody/backup/storage byte codec (§3). |
+| 2 | `xcr-core` | `[CONSENSUS-FROZEN]`, `[P2P-WIRE-FROZEN]`, `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | **Yes** *(thin shells & SIMD/GPU)* | Pure breaking rules/codecs delegated to `xcr-protocol`. Retains thin OS/async/socket/disk orchestration shells (`xcr-node`, `xcr-ledger-executor`, `xcr-p2p`, `xcr-wal-store`, `xcr-release`, `xcr-self-update`, `xcr-secrets`, `xcr-sdk`, `xcr-wallet`) plus bit-exact hardware backends (`xcr-crypto-simd`, `xcr-gpu-sys`). |
+| 3 | `xcr-ui` (`xcr-ui` + `xcr-multichain`) | `[CUSTODY-STORAGE-FROZEN]`, `[SAFE-LOCAL]` | No | `xcr-multichain` pure BIP-32/44/84/SLIP-0010 derivation & `XCRXSTA1`/`XCRXHST1` sealing delegated to `xcr_crypto::multichain_hd`. Retains local file I/O, chain RPCs, and `[SAFE-LOCAL]` UI widgets. |
+| 4 | `xcr-keys` (`xcr-operator-keys`) | `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]` | No | Pure custodian Argon2id derivation, `XCRSEED1`/`XCRNKEY1`, phrase normalization, and OpenSSH Ed25519 formatting delegated to `xcr_crypto::operator_keys`. Retains thin air-gapped CLI & file-permission shell. |
+| 5 | `xcr-evm-swaps` | `[CUSTODY-STORAGE-FROZEN]` *(once deployed)* | No | `CreditAtomicSwap.sol` SHA-256 HTLC preimage check, `_escrowId` derivation, ABI, and L2 timelock staggers (EVM Solidity — cannot live in Rust `xcr-protocol`; immutable on-chain once audited and deployed). |
+| 6 | `xcr-mobile` (`xcr-mobile`, `android/`, `ios/`) | `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | No | Platform-native Keystore/Keychain FFI: Android Keystore aliases (`android_keystore.rs`), iOS Keychain service/slots (`ios_keychain.rs`), device secure-store wrapping (`core/secure.rs`), recovery/QR UI. |
+| 7 | `xcr-desktop` | `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[SAFE-LOCAL]` | No | Desktop updater URLs (`UPDATE_MANIFEST_URLS`), reproducible-builder signers (`contrib/repro/builders/allowed_signers`), local keystore/swap/outbox orchestration; egui screens are `[SAFE-LOCAL]`. |
+| 8 | `xcr-web-wallet` | `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | No | Loopback HTTP/wallet bridge plus local `XCRHTLC1`/`XCRVCH01` stores. Pure sealed-blob codecs are staged in `xcr_contracts::sealed_blobs` awaiting this repo's `Amount(u128)` + `Stealth V3` dependency bump. |
+| 9 | `xcr-console` | `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[SAFE-LOCAL]` | No* | Headless CLI hooks (`--self-check`, `--constitution-report`, `--shadow-replay`) and `xcrwatch1:` / `XCRWCH01` watch descriptors. Pure codecs are staged in `xcr_wire_protocol::update_abi` and `xcr_contracts::watch_uri` awaiting this repo's `Amount(u128)` + `Stealth V3` bump. *Ships the node binary linking `xcr-core`.* |
+| 10 | `xcr-gateway` | `[INTEROP-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[SAFE-LOCAL]` | No | HTTP servers (`JSON-RPC 2.0`, `XCR-402` / `XCR-402-Stream`, webhooks, relay endpoints) and `XCRMPAS1` persistence. Pure wire/HMAC/sealed-blob codecs are staged in `xcr_contracts::{gateway_interop, sealed_blobs}` awaiting this repo's `Amount(u128)` + `Stealth V3` bump. |
+| 11 | `xcr-explorer` | `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | No | Public read-only status/validator JSON snapshot schema consumed by `xcr-credits.net` and third-party monitors; keyless, no custody or consensus surface. |
+| 12 | `xcr-websites` (`xcr-org/xcr-web`) | `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | No | Public static sites (`xcr-credits.com`, `.org`, `.dev`, `.net`) and docs generators; keep `.well-known/` files, download/release manifest links, and `pay.js` payment-URI links backward-compatible. |
+| 13 | `.github` | `[SAFE-LOCAL]` *(process & specs)* | No | Canonical specifications (`docs/`), claims ledger (`docs/CLAIMS.md`), improvement proposals (`docs/proposals/`), and org assets. Never silently edit pinned specifications or claim statuses without matching code/tests. |
+
+---
+
+## 3. Consolidated frozen rules and codecs inside `xcr-protocol`
+
+To eliminate drift between the read-only protocol repository and downstream implementations after Mainnet launch, **every pure deterministic breaking rule (`1A`), wire/upgrade-ABI codec (`1B`), and custody/backup/storage byte codec (`1C`)** is consolidated inside the 14 `#![no_std]`, zero-dependency crates of `xcr-protocol`:
+
+### 3.1 Consolidated `1A` consensus rules (`xcr-epoch-kernel` & `xcr-state-transition`)
+
+| `xcr-protocol` module | Delegated from (`xcr-core`) | Frozen consensus responsibility |
+| :--- | :--- | :--- |
+| `xcr-epoch-kernel/src/snapshot_commitment.rs` | `xcr-node/src/mesh_node/{snapshot_server, sync_handlers}.rs` | Multi-width snapshot commitment digests, contract anchors, and synced-account validation. |
+| `xcr-epoch-kernel/src/bft_dag_order.rs` | `xcr-node/src/mesh_node/bft_dag_ordering.rs` | Deterministic Mysticeti-C wave verification, `dag_order_ref` hashing, and canonical op flattening. |
+| `xcr-epoch-kernel/src/relay_bundle.rs` | `xcr-node/src/mesh_node/{relay_rewards, seal_agreement/messages}.rs` | Relay receipt bundle digests, publishable bundle selection, quorum confirmation medians, and `RelaySealContext`. |
+| `xcr-epoch-kernel/src/genesis_unlock.rs` | `xcr-ledger-executor/src/genesis_unlock.rs` | Bitcoin genesis checkpoint verification and unlock judgement. |
+| `xcr-epoch-kernel/src/seal_apply_plan.rs` | `xcr-node/src/mesh_node/{seal_apply, seal_agreement/driving}.rs` | Supply-before-seal, proven-miner reward upserts, canonical seal WAL record generation, archival plan, and consensus MTP clock advance. |
+| `xcr-state-transition/src/fast_pay.rs` | `xcr-node/src/mesh_node/{fast_pay, payment_verify, payment_guards}.rs` | Fast-path transfer state validation, Bulletproof/commitment/signature verdicts, slot/reserve checks, and WAL record emission. |
+| `xcr-state-transition/src/pool_spends.rs` | `xcr-node/src/mesh_node/{pool_spends, pool_spend_handlers}.rs` | Shielded-pool spend STARK/nullifier/anchor validation, vote caps, seal spend-list judgement, and state application. |
+| `xcr-state-transition/src/epoch_ordering.rs` | `xcr-node/src/mesh_node/{contract_ops, contract_routing}.rs` | Canonical epoch contract-op eligibility ordering, classification, spender extraction, and seal-reserve verification. |
+| `xcr-state-transition/src/estate_cascade.rs` | `xcr-ledger-executor/src/inheritance/estate_cascade.rs` | Inheritance estate payout cascade, claim windows, and heir-escrow claim IDs. |
+| `xcr-state-transition/src/legacy_distribution.rs` | `xcr-ledger-executor/src/inheritance/legacy_distribution.rs` | Legacy allocation splits, token/deed transfers, and epoch-due estate advancement. |
+| `xcr-state-transition/src/pq_pool.rs` | `xcr-ledger-executor/src/pq_pool.rs` | Shielded-pool deposit/spend transitions and `expand_legacy_sweep_with_estate_cascade`. |
+| `xcr-state-transition/src/handle_sweep.rs` | `xcr-ledger-executor/src/exchange/handles.rs` | Abandoned `@handle.xcr` expiry sweep cadence and release-record builder. |
+
+### 3.2 Consolidated `1B` wire, discovery, release, and self-update ABI codecs (`xcr-wire-protocol` & `xcr-crypto`)
+
+| `xcr-protocol` module | Delegated from | Frozen wire / ABI surface |
+| :--- | :--- | :--- |
+| `xcr-wire-protocol/src/transport_frame.rs` | `xcr-p2p/src/{transport/*, handshake.rs}` | `XQ02` headers, `XQF2`/`XQF3` fragmentation & replay windows, `XQC1`/`XQR1` retry cookies, inbound handshake IDs & source buckets. |
+| `xcr-wire-protocol/src/alt_wire.rs` | `xcr-p2p/src/{peer_locator, delay_tolerant_bridge, alt_transport, loopback_link}.rs` | `XAL1`, `XRF1` KISS radio fragments, `XDTN` bundles, `XLB1` loopback frames, and 80-byte `LocalityBridgeCommit`. |
+| `xcr-wire-protocol/src/discovery_wire.rs` | `xcr-p2p/src/{discovery/*, mainline_dht, sketch_reconcile}.rs` | `XCL1` LAN beacons, `XCHP`/`XCPP` hole-punch plans, BEP-5/BEP-32 KRPC codecs, Mainline DHT infohashes, and SipHash-2-4 gossip sketches. |
+| `xcr-wire-protocol/src/release_wire.rs` | `xcr-release/src/*` | `ReleaseAuthority`, `XCR_NODE_RELEASE_V1`, `XCR_UPDATE_V1`, `XCR_RELEASE_POLICY_ROTATION_V1`, `XCR_RELEASE_SIGNAL_V1`, archive manifests, PE signature stripping / `build_hash`, and `verify_release_installable`. |
+| `xcr-wire-protocol/src/update_abi.rs` | `xcr-self-update/src/{self_check, constitution, shadow, handover}.rs` *(and staged for `xcr-console-node`)* | `--self-check`, `--constitution-report`, and `--shadow-replay` CLI flags, sentinels, and stdout line formatters/parsers. |
+| `xcr-wire-protocol/src/cold_sign_wire.rs` | `xcr-sdk/src/{cold_sign*, reserves}.rs` | `xcrunsigned1_`, `xcrsigned2_`, and `xcrreserves1_` offline signing and Proof-of-Reserves framing. |
+| `xcr-crypto/src/operator_keys.rs` | `xcr-keys/crates/xcr-operator-keys/src/*` | Custodian Argon2id derivation (`PHRASE_KDF`, `ROOT_SALT`, `search_mark`), `XCRSEED1`/`XCRNKEY1`, phrase normalization, and OpenSSH Ed25519 encoding. |
+
+### 3.3 Consolidated `1C` custody, backup, multichain, URI, sealed-blob, and disk-format codecs (`xcr-crypto`, `xcr-contracts`, `xcr-state`)
+
+| `xcr-protocol` module | Delegated from | Frozen custody / storage / interop format |
+| :--- | :--- | :--- |
+| `xcr-crypto/src/wallet_derivation.rs` | `xcr-secrets/src/*`, `xcr-sdk/src/{wallet_keys, guardian_keys, wots_leaf_store}.rs`, `xcr-wallet/src/pq_wallet.rs` | Network/marked seeds, stealth/guardian keys, `XCR_WOTS_NEXT_LEAF_V1` counter codec, PQ pool viewing keys (`xcrivk1_`/`xcrfvk1_`), and `XCRPSC01` scan cache. |
+| `xcr-crypto/src/keystore_codec.rs` | `xcr-secrets/src/key_file.rs`, `xcr-sdk/src/{keystore_v6, keystore_legacy}.rs` | `KeyFileFamily` magics, `XCRENC06` Argon2id + ChaCha20-Poly1305 keystore, and legacy `XCRENC01`–`XCRENC05` open/seal codecs. |
+| `xcr-crypto/src/multichain_hd.rs` | `xcr-ui/crates/xcr-multichain/src/{hd, keys, sealed}.rs` | BIP-32/44/84/SLIP-0010 & XRPL seed derivation (BTC, LTC, EVM, SOL, XRPL) and encrypted `XCRXSTA1`/`XCRXHST1` store envelopes. |
+| `xcr-contracts/src/{mnemonic, century_backup, shamir_codec, multipart_qr, payment_uri, watch_uri}.rs` | `xcr-sdk/src/*` *(and `watch_uri` staged for `xcr-console-wallet`)* | 24-word mnemonic, Century RS-ECC backup cards, GF(256) Shamir shares, multipart QR frames, `xcr:` payment URIs / vouchers, and `xcrwatch1:` / `XCRWCH01`. |
+| `xcr-contracts/src/{sealed_blobs, gateway_interop}.rs` | `xcr-sdk/src/wallet_notebook.rs` *(and staged for `xcr-web-wallet` & `xcr-gateway`)* | Sealed `XCRNOTE1`, `XCRHTLC1`, `XCRVCH01`, `XCRMPAS1` blobs; `XCR-402` headers, `X-XCR-Signature` / checkout HMACs, and `xcrrelay1_`/`xcroffline1_` codecs. |
+| `xcr-state/src/disk_formats.rs` | `xcr-wal-store/src/*`, `xcr-node/src/mesh_node/*` | `XCRWAL02` frame codec, `DiskStateStore` (`XCRKWL01`/`XCRSST01`/`XCRMNF01`), RAID-6 `GF(2^8)` (`XCRSCRB1`/`XCRSCRB2`), and all 12 node envelopes (`XCRSCH01`, `XCRSSN01`–`03`, `XCREPST1`, `XCRLSS02`, `STEALTH_V3_META`, `XCRPGRD1`, `XCRPSV01`, `XCRCMT01`, `XCRRCP01`, `XBN1`, `XCRNKEY1`/`XCRSEED1`/`XCRPOL01`). |
+
+### 3.4 Consolidated Sans-I/O drivers, write-before-send safety guards, and parity gates
+
+To prevent post-launch bugs in thin OS shells (`xcr-core`) from reordering consensus steps, sending un-fsynced validator votes, reusing one-time WOTS+ leaves, installing a divergent SIMD backend, or swapping an unverified binary, `xcr-protocol` also owns the indivisible `#![no_std]` Sans-I/O state machines and sealed capability tokens:
+
+| `xcr-protocol` module | Sealed capability / invariant enforced | What stays outside in `xcr-core` |
+| :--- | :--- | :--- |
+| `xcr-crypto/src/backend.rs` | `verify_backend_bit_exact` & `register_verified_crypto_backend` test all 5 `CryptoBackend` primitives (SHA-256, SHA3-256, SHA3-384, Keccak-f\[1600\], ChaCha20) against `ScalarBackend` and **refuse any 1-bit mismatch**. | `xcr-crypto-simd` (`unsafe` `core::arch` CPUID/AVX2/SHA-NI/NEON); cannot activate if mismatched. |
+| `xcr-crypto/src/wallet_derivation.rs` | `WotsLeafGuard` + `DurableWotsLeafSink` + non-`Copy` `ReservedWotsLeaf` force durable persistence of `next_leaf + 1` **before** releasing a one-time WOTS+ leaf index. | OS file lock + atomic write in `xcr-sdk/src/wots_leaf_store.rs`. |
+| `xcr-state/src/wal_engine.rs` | `WalEngine` + `WalByteSink` + `WalSpendGuard` enforce atomic batch validation, `O(k)` `LedgerUndoLog` stage/group rollback, sequential `XCRWAL02` frames, torn-tail truncation offsets, and RAID-6 ECC heal. | Raw `File` write/`sync_data`/atomic-replace adapter in `xcr-wal-store` & `xcr-durable-fs`. |
+| `xcr-state-transition/src/tx_driver.rs` | `DurableGuardSink` + sealed `PersistedFastPayVote`/`PersistedPoolSpendVote` force `XCRPGRD1`/`XCRPSV01` `fsync` **before** signing; indivisible `apply_certified_fast_pay_into_wal`, `apply_sealed_pool_spends_into_wal`, and `execute_contract_op_into_wal`. | Network RPC/gossip transport and disk `fsync` sink in `xcr-node` & `xcr-ledger-executor`. |
+| `xcr-epoch-kernel/src/{vote_safety, consensus_driver}.rs` | `DurableVoteJournal` + sealed `PersistedSealVote`/`PersistedDagVote`/`PersistedDagVertex` force anti-equivocation `fsync` **before** signing; indivisible `judge_proposed_seal_step`, `apply_verified_seal_step`, and `verify_protocol_constitution_and_pins`. | Async timers, socket I/O, and file persistence sinks in `xcr-node`. |
+| `xcr-wire-protocol/src/{session_machine, sync_machine, update_machine}.rs` | `PeerAdmissionTable` (`/24` IPv4, `/32` IPv6, bans, pre-auth caps), `SessionNonceGuard`, `GossipRetryQueue`, `WanSyncMachine` (`<= 1,200 B` MTU), `HandoverAggregator`, `SwarmChunkAssembler`, `NoticePeriodAndRolloutGate`, `TrialConductGate`, and **sealed 5-gate `MaySwapBinary`**. | Bare `UdpSocket` I/O (`xcr-net-socket`/`xcr-p2p`), `std::process::Command` & atomic binary rename (`xcr-self-update`). |
+
+---
+
+## 4. Remaining thin shells and platform boundaries outside `xcr-protocol`
+
+Even after consolidating all pure rules and codecs into `xcr-protocol`, four irreducible categories of code remain outside `xcr-protocol` because they require OS I/O, hardware intrinsics, non-Rust toolchains, or live service orchestration:
+
+### 4.1 Consensus-adjacent thin shells & bit-exact accelerators (`xcr-core`)
+
+| Crate & files (under `xcr-core/crates/`) | Why it stays outside `xcr-protocol` & its post-launch risk |
+| :--- | :--- |
+| `xcr-node/src/mesh_node/{seal_apply, seal_agreement*, epoch_state, bft_dag_ordering, fast_pay, fast_path_coordinator, payment_verify, payment_guards, pool_spends, pool_spend_handlers, contract_ops, contract_routing, epoch_shares, relay_rewards, genesis, handovers, vote_batch_signer, tick, startup}.rs` | Async networking, timers, lockfiles, and WAL persistence orchestration. Pure consensus rules now delegate to `xcr-epoch-kernel` and `xcr-state-transition`, **but reordering calls, dropping a delegated validation check, or mis-persisting anti-equivocation files (`dag_votes.bin`, `seal_votes.bin`) still risks divergence or equivocation**. |
+| `xcr-ledger-executor/src/*` | Durable `PersistentLedger` WAL-commit wrapper over `xcr-state-transition` and `xcr-epoch-kernel`. Dropping or reordering WAL commits diverges local state from `state_merkle_root()`. |
+| `xcr-crypto-simd/src/{lib, x86_64, aarch64}.rs` | Runtime-dispatched `SimdBackend` (AVX2/SSE2/NEON ChaCha20, SHA-NI SHA-256, AVX2 Keccak-f\[1600\]). Safe to optimize locally **only while staying 100% bit-identical to `xcr_crypto::backend::ScalarBackend`** — a single bit mismatch splits consensus roots and PoNC shares between accelerated and scalar CPUs. |
+| `xcr-gpu-sys/src/*` | Optional GPU PoNC search backend (unsafe FFI). Must produce valid PoNC solutions verified identically by `xcr-ponc`. |
+
+### 4.2 Thin OS / socket / filesystem / process-spawning shells (`xcr-core`, `xcr-keys`, `xcr-ui`)
+
+| Repository & files | Irreducible OS / runtime surface |
+| :--- | :--- |
+| `xcr-core/crates/xcr-p2p/src/*`, `xcr-net-socket/src/*` | Dual-stack UDP sockets, OS multicast/NAT execution, KISS serial/DTN spool drivers, live peer sessions, and RPC transport. Wire bytes delegate to `xcr-wire-protocol`. |
+| `xcr-core/crates/xcr-wal-store/src/*`, `xcr-durable-fs/src/*` | `std::fs` atomic writes, `fsync`/directory barriers, file locks, crash-safe replay, and RAID-6 sidecar file I/O. Frame/SST/RAID-6/envelope codecs delegate to `xcr_state::disk_formats`. |
+| `xcr-core/crates/xcr-release/src/bin/xcr-release-verify.rs`, `xcr-self-update/src/{swarm*, binary_swap, safeguards, rollout, trial, self_check, constitution, shadow, handover}.rs` | Child-process spawning (`std::process::Command`), atomic binary swap + `.prev` watchdog rollback, P2P chunk seeding, and OS installer scripts. Manifest/authority/ABI codecs delegate to `xcr_wire_protocol::{release_wire, update_abi}`. |
+| `xcr-core/crates/xcr-secrets/src/{owner_only, windows_acl, admin_cookie}.rs`, `xcr-sdk/src/*`, `xcr-wallet/src/{wallet_file, backup, pq_wallet, atomic_swaps, bolt11_swaps, htlc, offline/book, watch_only}.rs` | OS randomness, Windows ACLs / Unix `0600` permissions, `admin.cookie` IPC, **stateful WOTS+ leaf counter file locking (`wots_leaf_store.rs` — resetting risks one-time leaf reuse)**, active HTLC/Lightning preimage files, and offline payment books. Pure key/keystore/backup/URI/framing codecs delegate to `xcr-protocol`. |
+| `xcr-keys/crates/xcr-operator-keys/src/main.rs`, `xcr-ui/crates/xcr-multichain/src/{ledger, app/store}.rs` | Air-gapped CLI file I/O and multichain local storage/RPC wrappers (all pure derivation & sealing delegate to `xcr-crypto`). |
+
+### 4.3 Platform-native, non-Rust, and external-chain boundaries
+
+| Repository & files | Frozen non-Rust / platform surface |
+| :--- | :--- |
+| `xcr-evm-swaps/CreditAtomicSwap.sol` | On-chain EVM HTLC escrow contract (unaudited and undeployed today; immutable on EVM once deployed). |
+| `xcr-mobile/crates/xcr-mobile/src/core/{secure, storage, recovery/phrase}.rs`, `android/crates/xcr-android/src/android_keystore.rs`, `ios/crates/xcr-ios/src/ios_keychain.rs` | Device passphrase wrapping, Android Keystore key aliases (`credits-secure-store-v2` / legacy `credits-secure-store`), and iOS Keychain `SERVICE` (`org.credits.mobile`) & slot names. |
+| `xcr-desktop/crates/xcr-desktop/src/{updater, backend/keystore_ops, backend/recovery, backend/atomic_swap, backend/outbox}.rs` | `UPDATE_MANIFEST_URLS`, pinned `ReleaseAuthority`, reproducible-builder signers (`contrib/repro/builders/allowed_signers`), and local desktop swap/outbox orchestration. |
+| `xcr-explorer/crates/xcr-explorer/src/explorer.rs`, `xcr-websites/web/com/pay.js`, `.well-known/` | Public read-only status/validator JSON output schema, payment-link decoder, and well-known metadata endpoints. |
+
+### 4.4 Downstream repos staged for `xcr-protocol` delegation (pending `Amount(u128)` + `Stealth V3` bump)
+
+Three sibling repositories are currently pinned to pre-`Amount(u128)` / pre-`Stealth V3` commits. Their pure frozen codecs are **already implemented and tested inside `xcr-protocol`** so they can switch to thin delegation shells when upgraded:
+
+| Repository & files | Staged `xcr-protocol` target | Runtime surface staying in repo |
+| :--- | :--- | :--- |
+| `xcr-console/crates/xcr-console-node/src/headless.rs`, `xcr-console-wallet/src/{watch_only, profiles}.rs` | `xcr_wire_protocol::update_abi`, `xcr_contracts::watch_uri` | Headless CLI entrypoint wiring, wallet profile paths, and TUI (`[SAFE-LOCAL]`). |
+| `xcr-web-wallet/crates/xcr-web-wallet/src/live_wallet/{instruments, vouchers}.rs` | `xcr_contracts::sealed_blobs` (`XCRHTLC1`, `XCRVCH01`) | Loopback HTTP/wallet bridge and browser UI. |
+| `xcr-gateway/crates/{xcr-http-kit, xcr-http402, xcr-merchant-pos, xcr-tx-broadcaster}/src/*` | `xcr_contracts::{gateway_interop, sealed_blobs}` (`XCR-402`, webhooks, `xcrrelay1_`/`xcroffline1_`, `XCRMPAS1`) | Live HTTP/JSON-RPC 2.0/MCP servers, stream channel persistence, and merchant invoice routing. |
+
+### 4.5 Build, CI, and reproducible-release boundaries outside `xcr-protocol`
+
+Even without touching consensus rules, changes to the build/CI/packaging layer outside `xcr-protocol` can break builds, CI gates, or Mainnet `reproducible_build_hash` attestation:
+
+| Surface & files | Failure mode if broken | How to change safely |
+| :--- | :--- | :--- |
+| `xcr-core/crates/xcr-claims/tests/{workspace, ledger, checker}.rs` | Adding any third-party crate in `Cargo.lock`, mis-counting workspace crates across docs, altering the exact `unsafe_code` allowlist (`xcr-gpu-sys`: allow; `xcr-crypto-simd`: 2, `xcr-secrets`: 1, `xcr-net-socket`: 3), adding `mod.rs` / retired names / duplicate package names / hardcoded public IPv4 literals, citing unknown `CLAIM-*` IDs in docs, or placing `CLAIM-*` in production `pub fn` doc comments fails CI. | Keep zero third-party deps in `xcr-core`/`xcr-protocol`, keep doc crate counts and `CLAIMS.md` in sync, and run `cargo test -p xcr-claims`. |
+| `xcr-core/crates/xcr-node/src/self_update/{release_suite.rs, release_suite_money.txt, release_suite_components.txt}` & golden vectors | Adding a shipped `xcr-*` dep or `xcr-node` module without a matching probe line fails `every_shipped_crate_and_module_is_named`; drifting probe outputs fail `the_release_suite_matches_its_pins` and block release signing. | Keep every shipped crate/module covered and only append additive pins on approved releases. |
+| `contrib/repro/{Dockerfile, build.sh, build-inside.sh, strip-authenticode.py, xcr-immutable.rev, xcr-core.rev, builders/allowed_signers}`, `xcr-core/Cargo.toml` `[profile.release]`, and all 14 `rust-toolchain.toml` files | Leaving `HEAD` instead of a 40-hex SHA on `v*` tags, letting `rust-toolchain.toml` drift from `contrib/repro/Dockerfile`, changing `[profile.release]` (`overflow-checks = true`, `lto = "thin"`, `codegen-units = 1`, `strip = "symbols"`), or introducing timestamps/paths/locale/`HashMap` non-determinism (including in `xcr-desktop/build.rs`) breaks `reproducible.yml` and Mainnet compute-attested release builds. | Pin exact 40-hex SHAs on release tags, keep all 14 `rust-toolchain.toml` files synchronized (`1.100.0`), preserve `[profile.release]`, and verify two independent `reproducible.yml` builders match byte-for-byte. |
+| Cross-repo git commit pins (`publish = false`) & platform toolchains | Breaking a public Rust API in `xcr-core` breaks downstream repos (`xcr-console`, `xcr-desktop`, `xcr-mobile`, `xcr-web-wallet`, `xcr-gateway`, `xcr-explorer`, `xcr-ui`) on their next pin bump; breaking glibc 2.36 / MinGW / Android NDK / Xcode Swift FFI / Solidity breaks platform release targets. | Keep `xcr-core` public APIs additive, coordinate multi-repo pin bumps in [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) tier order, and verify platform CI workflows. |
+
+---
+
+## 5. What inside `xcr-protocol` does NOT break Mainnet
+
+Not every line in `xcr-protocol` forks Mainnet if edited (prior to read-only lock, or in a future audited revision). Changes inside `xcr-protocol` fall into four non-forking categories alongside the `[CONSENSUS-FROZEN]` core:
+
+### 5.1 Completely safe `[SAFE-LOCAL]` internals, prover code, caches, probes, and tests
+
+These files never alter consensus verification outputs, wire bytes, or `state_merkle_root()` when their local contracts are preserved:
+
+| Crate & file (under `xcr-protocol/crates/`) | Why it is `[SAFE-LOCAL]` |
+| :--- | :--- |
+| `sys/xcr-csprng/src/lib.rs`, `csprng.rs`, `zeroize.rs` | Local OS entropy and volatile memory-wipe wrappers; never invoked in consensus verification (must preserve the no-weaker-fallback OS RNG contract). |
+| `crypto/xcr-crypto/src/os_random.rs`, `backend.rs`, `constant_time.rs`, `prepared_cache.rs` | Local OS RNG wrapper, `CryptoBackend` dispatch trait (bit-identical outputs required), constant-time comparison helpers, and `PreparedKeyCache` (in-memory ML-DSA-65 verification cache; tuning capacity/eviction affects only RAM/CPU). |
+| `crypto/xcr-crypto/src/domain_inventory.rs` *(index table itself)* | Audit metadata index only — **warning:** changing any actual domain-separation string at its call site is `[CONSENSUS-FROZEN]` (or `[P2P-WIRE-FROZEN]`/`[INTEROP-FROZEN]`). |
+| `primitives/xcr-primitives/src/credchip_status.rs` | Local hardware-card / wallet UI status struct; never serialized on-chain or committed into consensus state. |
+| `proofs/xcr-bulletproofs/src/bulletproof.rs` *(prover & generator cache only)* | Prover-side optimizations and the lazy-initialized generator table cache are `[SAFE-LOCAL]` (verifier equations, Fiat-Shamir transcript, and 672-byte proof encoding remain `[CONSENSUS-FROZEN]`). |
+| `proofs/xcr-stark/src/prover.rs`, `par.rs`, `soundness.rs` | Prover-side execution and scoped-thread parallelism (as long as emitted proofs verify under the `[CONSENSUS-FROZEN]` verifier) plus analytical soundness-bit estimation (never invoked during consensus verification). |
+| `messages/xcr-codec/src/lz77.rs` *(compressor heuristics only)* | Match-search heuristics are `[SAFE-LOCAL]` as long as emitted streams decode identically under the `[P2P-WIRE-FROZEN]` decoder and `16:1` expansion-bomb guard. |
+| `ledger/xcr-state/src/store.rs` *(`StateStore`, `WriteBatch`, `KeyBundleLru` only)* | Local storage-backend trait and witness LRU cache (note: `AccountIndexRegistry` in the same file is `[CONSENSUS-FROZEN]` — see §6 Trap 3). |
+| `ledger/xcr-state/src/ledger_queries.rs` *(read-only queries only)* | Read-only telemetry, counts, and supply reports (note: `check_deposit_filter_allowed` in the same file is `[CONSENSUS-FROZEN]`). |
+| `messages/xcr-wire-protocol/src/wire_test_kit.rs`, all `*/src/release_probe.rs`, and all `tests/` | Test-only mutation harnesses, `#[cfg(any(test, feature = "release-suite"))]` release probes, and unit/vector test code (never edit golden vector files without an approved format change). |
+
+### 5.2 Off-chain `[CUSTODY-STORAGE-FROZEN]`, `[UPGRADE-ABI-FROZEN]`, and `[INTEROP-FROZEN]` modules inside `xcr-protocol`
+
+These modules live inside `xcr-protocol` so nodes, wallets, signers, and auditors share one read-only zero-dependency implementation, **but they do not fork L1 consensus**. Mutating them still breaks existing user custody, backups, node persistence, self-updates, or off-chain interoperability:
+
+| Crate & file (under `xcr-protocol/crates/`) | Tag | Impact of breaking changes |
+| :--- | :--- | :--- |
+| `crypto/xcr-crypto/src/{hd_derivation, wallet_derivation, multichain_hd, keystore_codec, argon2}.rs` | `[CUSTODY-STORAGE-FROZEN]` | Breaks recovery of existing user seeds, multichain HD keys, PQ pool viewing keys, WOTS+ leaf counters, and `XCRENC01`–`XCRENC06` / `XCRXSTA1` / `XCRXHST1` encrypted stores. |
+| `crypto/xcr-crypto/src/operator_keys.rs` | `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]` | Breaks air-gapped custodian key derivation (`XCRSEED1`/`XCRNKEY1`, OpenSSH Ed25519). |
+| `ledger/xcr-state/src/{wal_header, disk_formats}.rs` | `[CUSTODY-STORAGE-FROZEN]` | Local on-disk WAL header, `XCRWAL02` frames, `DiskStateStore`, RAID-6 ECC, and 12 node persistence envelopes (never hashed into `state_merkle_root()`); breaking them renders existing node data directories unreadable. |
+| `messages/xcr-wire-protocol/src/{release_wire, update_abi}.rs` | `[UPGRADE-ABI-FROZEN]` | Breaks release manifest/rotation/succession verification and `--self-check` / `--constitution-report` / `--shadow-replay` CLI compatibility with already-deployed nodes. |
+| `messages/xcr-wire-protocol/src/cold_sign_wire.rs`, `contracts/xcr-contracts/src/{mnemonic, century_backup, shamir_codec, multipart_qr, payment_uri, watch_uri, sealed_blobs, gateway_interop, unified_address}.rs` | `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]` | Breaks recovery phrases, Century/Shamir backups, air-gapped cold-signing/reserves envelopes, payment/watch URIs, sealed local blobs, and gateway/HTTP 402/webhook interop. |
+| `crypto/xcr-crypto/src/{address_text, omr}.rs`, `messages/xcr-codec/src/{base64url, bech32m, xpsbt}.rs`, `proofs/xcr-bulletproofs/src/iso20022_receipt.rs`, `proofs/xcr-stark-circuits/src/{association_set_proof, pq_reserves}.rs` | `[INTEROP-FROZEN]` | Breaks text addresses, Bech32m/XPSBT containers, OMR clues, ISO 20022 compliance receipts, Proof-of-Innocence, and post-quantum Proof-of-Reserves verification across wallets, custodians, and auditors. |
+
+### 5.3 Strictly additive P2P, RPC, WAL, and constitutional-report paths
+
+Even on frozen wire/storage/ABI surfaces inside `xcr-protocol`, four explicit additive lanes are designed for post-launch evolution without breaking existing nodes:
+
+1. **P2P wire (`xcr-wire-protocol/src/p2p.rs`, `transport_frame.rs`, `xcr-crypto/src/hybrid_handshake.rs`):** Adding new capability-negotiated `P2pMessage` tags, trailing `Hello` fields, or new `supported_suites` handshake bits is backward-compatible with live peers. Never modify or reuse an existing tag (and never touch `GossipShare` tag `5`; see §6 Trap 2).
+2. **Read-only / local-admin RPC (`xcr-wire-protocol/src/rpc.rs`, `rpc/request_table.rs`):** Adding new read-only `Get*`, `InspectQuery`, or local-admin tags with fresh unused tag numbers is safe for consensus (never reuse `RETIRED_REQUEST_TAGS`: `50`, `51`, `52`, `186`, `188`, `189`, and never alter any existing mutating tag; see §6 Trap 1).
+3. **Local WAL records (`xcr-state/src/wal_header.rs`, `wal_record.rs`, `wal_table.rs`, `disk_formats.rs`):** Extending local persistence via `TAG_EXTENDED` or versioned envelopes (`vN+1`) keeps existing on-disk WAL and store files readable without touching `state_merkle_root()`.
+4. **Constitutional report (`xcr-epoch-kernel/src/constitution.rs`, `xcr-wire-protocol/src/update_abi.rs`):** Appending new lines to `money_report` is forward-compatible under `check_successor_report` (provided existing lines remain byte-for-byte identical and existing `RuleSchedule` rows are only appended to, never mutated).
+
+### 5.4 Built-in governed hooks (safe *only* via governance activation)
+
+Credits ships forward-compatible consensus extension points already wired in `xcr-protocol`. Unilateral edits to active defaults fork Mainnet, **but activating new values through the built-in governance machinery is explicitly supported**:
+
+| Governed hook | Location (under `xcr-protocol/crates/`) | How it activates post-launch |
+| :--- | :--- | :--- |
+| `RuleSchedule` & `Activation::Signalled` | `consensus/xcr-consensus/src/rules.rs`, `governance.rs` | Append a new `RuleEntry` with `Activation::Signalled` (`>= 85%` compute over `43,200` epochs + `43,200`-epoch grace delay; [UPGRADES.md](UPGRADES.md) §3). Never edit historical rows. |
+| `Activation::PauseModule` (bootstrap window only) | `consensus/xcr-consensus/src/rules.rs` | Emergency pause of a **non-core** module (`!is_core_module(module_id)`) at or before `BOOTSTRAP_SUNSET_EPOCHS` (`788,400` epochs ≈ 18 months). Permanently disabled after sunset; core money/consensus modules can never be paused. |
+| `TunableParams` | `consensus/xcr-consensus/src/governance.rs` | Governed parameter tuning clamped to hard min/max bounds and at most `1,000 bps` (`10%`) relative change per window. |
+| `DigestWidth` widening | `primitives/xcr-primitives/src/digest_width.rs`, `consensus/xcr-consensus/src/rules.rs` | Genesis uses `DigestWidth::Bits256`; `StateCommitment` already round-trips `Bits384` and `Bits512` for a future signalled widening via `state_commitment_width`. |
+| `ProofEnvelope` suites (`0x02..=0x05`) | `proofs/xcr-stark/src/lib.rs`, `verifier.rs`, `recursive.rs` | Suite `0x01` (`PROOF_SUITE_GOLDILOCKS_SHA256_V1`) is active at launch; `ProofEnvelope` dispatches successor suites (`0x02` SHA3-384, `0x04` recursive aggregation, `0x05` RPO-256, and reserved `M31/WHIR`) once activated by governance. |
+| `SigSuiteId` | `crypto/xcr-crypto/src/signing_keys.rs` | Versioned signature-suite identifier enabling future post-quantum signature-suite transitions without rewriting historical accounts. |
+| `extensions` & reserved opcodes / encrypted-mempool mode | `primitives/xcr-primitives/src/transactions.rs`, `contracts/xcr-contracts/src/consensus_tx.rs` | `Transaction::extensions` and `ConsensusTx::extensions` (bounded by `MAX_CONSENSUS_EXTENSIONS_BYTES`), reserved opcodes `0x0100..=0x0102` (`OP_VERIFY_EXTENSION_BATCH`, `OP_ORACLE_CURSE`, `OP_CENSORSHIP_VETO`), and `MODE_THRESHOLD_LWE_RESERVED`. |
+| `RESERVED_SUCCESSORS` | `crypto/xcr-crypto/src/domain_inventory.rs` | Pre-reserved successor domain-separation strings (e.g., `ZK_FOLD_CTX_DOMAIN_NEXT`) so future suite bumps activate pre-registered domains instead of inventing unvetted tags after freeze. |
+
+---
+
+## 6. Three non-obvious consensus traps inside `xcr-protocol`
+
+Even experienced contributors can accidentally introduce a Mainnet fork in three places that look like ordinary wire, gossip, or storage code:
+
+### Trap 1: Mutating `NodeRpcRequest` tags and `encoded_size_hint()` wire sizes
+- **Where:** `xcr-protocol/crates/messages/xcr-wire-protocol/src/rpc.rs`, `rpc/request_table.rs`, and `xcr-protocol/crates/contracts/xcr-state-transition/src/lib.rs`, `consensus_dispatch.rs`.
+- **Why it looks benign:** RPC definitions normally belong to the client-node boundary.
+- **Why it forks Mainnet:**
+  1. `xcr-state-transition/src/consensus_dispatch.rs` decodes sealed contract payloads directly as `NodeRpcRequest` variants.
+  2. `contract_op_id(encoded_rpc)` hashes the exact encoded RPC bytes to produce the canonical operation ID committed in seals and replay guards.
+  3. `weight_min_fee(req, ctx)` computes the consensus minimum fee floor from `req.encoded_size_hint()`. Changing a mutating variant's tag, field layout, or size hint changes both `contract_op_id` and minimum-fee rejection outcomes, immediately splitting consensus across nodes.
+
+### Trap 2: `P2pMessage::GossipShare` (tag `5`) hashed into `seal_body_digest`
+- **Where:** `xcr-protocol/crates/messages/xcr-wire-protocol/src/p2p.rs` and `xcr-protocol/crates/consensus/xcr-epoch-kernel/src/seal.rs`.
+- **Why it looks benign:** Every other `P2pMessage` variant is `[P2P-WIRE-FROZEN]` (affecting peer interop, not L1 roots).
+- **Why it forks Mainnet:** `seal_body_digest()` in `xcr-epoch-kernel/src/seal.rs` encodes each sealed share using `P2pMessage::GossipShare` (tag `5`) and hashes those exact wire bytes under `XCR.MESH.SEAL.SHARE.V3` into `seal_body_digest` (which is bound into `SealHeader`). Any change to `GossipShare`'s tag or serialization layout immediately changes `seal_body_digest` and forks the chain.
+
+### Trap 3: `AccountIndexRegistry` assignment order omitted from `state_merkle_root()`
+- **Where:** `xcr-protocol/crates/ledger/xcr-state/src/store.rs` and `xcr-protocol/crates/contracts/xcr-state-transition/src/consensus_dispatch.rs`.
+- **Why it looks benign:** `AccountIndexRegistry` lives next to local storage traits (`StateStore`, `WriteBatch`, `KeyBundleLru`) and is **not** directly hashed into `state_merkle_root()`.
+- **Why it forks Mainnet:** `resolve_builder_tip_recipient()` in `consensus_dispatch.rs` resolves `ConsensusTx`'s compact `BuilderTip::recipient` (`AccountRef`) through `state.account_index`. If two nodes assign different numeric indices to the same account (or reorder registration), they credit builder tips to different addresses — immediately diverging account balances and `state_merkle_root()`.
+
+---
+
+## 7. Developer pre-PR checklist
+
+Before editing any file or opening a pull request in any of the 13 repositories:
+
+1. **Read the file's `Post-Launch Change Impact` header first.** Identify every tag on the file (`[CONSENSUS-FROZEN]`, `[P2P-WIRE-FROZEN]`, `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]`, `[SAFE-LOCAL]`). If a file lacks a header, determine its tier from §2–§4 and add one.
+2. **Respect the read-only `xcr-protocol` lock and thin-shell discipline:**
+   - Never re-implement frozen consensus, wire, upgrade-ABI, or custody/storage codecs outside `xcr-protocol` — always delegate to the canonical `xcr-protocol` module (§3).
+   - If a change touches a consensus-adjacent shell (`xcr-node`, `xcr-ledger-executor`, `xcr-crypto-simd`, `xcr-gpu-sys`) or any `[CONSENSUS-FROZEN]` surface (including §6 Traps 1–3), prove bit-exact equivalence against scalar/reference outputs and verify every golden vector stays untouched.
+3. **Check pinned golden vectors for unintended format drift:**
+   - `xcr-protocol/crates/messages/xcr-wire-protocol/tests/vectors/rpc_wire.txt` and `p2p_wire.txt`
+   - `xcr-protocol/crates/ledger/xcr-state/tests/vectors/wal_records.txt` and `wal_leaf_hashes.txt`
+   - `xcr-core/crates/xcr-sdk/tests/vectors/signing_digests.txt`
+   - `xcr-ui/crates/xcr-multichain/tests/frozen_seed_derivation.rs`
+   - An added line indicates an additive extension; a **modified or deleted** line on a shipped format is a breaking change.
+4. **Check `[UPGRADE-ABI-FROZEN]` compatibility** before changing `xcr-release`, `xcr-self-update`, `xcr-console-node`, `xcr-desktop/crates/xcr-desktop/src/updater.rs`, or `xcr-keys`: confirm an already-deployed previous binary can still verify, `--self-check`, `--constitution-report`, `--shadow-replay`, and install the new binary.
+5. **Check `[CUSTODY-STORAGE-FROZEN]` and `[INTEROP-FROZEN]` backward compatibility:** ensure existing 24-word recovery phrases, `XCRENC06` keystores, WOTS+ leaf indices, active HTLC preimages, WAL files, anti-equivocation files (`dag_votes.bin`, `seal_votes.bin`), and merchant/JSON-RPC/HTTP 402 clients continue working without migration data loss.
+6. **Follow the repository's release tier and CI gates** ([RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md)): `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test --workspace`, plus `layers.rs`, `firewall.rs`, `domain_inventory`, and `xcr-claims` where applicable.

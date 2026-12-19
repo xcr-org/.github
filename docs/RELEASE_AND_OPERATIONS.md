@@ -20,7 +20,7 @@ Credits is split across dedicated repositories. The rules layer, the node and th
 
 ```text
 xcr-org/xcr-protocol  (tag: protocol-X.Y.Z; 14 rules crates, no external crates in Cargo.lock)
- └──► xcr-org/xcr-core  (tag: core-X.Y.Z; 17 crates, no external third-party crates in Cargo.lock)
+ └──► xcr-org/xcr-core  (tag: core-X.Y.Z; 18 crates, no external third-party crates in Cargo.lock)
        ├──► xcr-org/xcr-console        (6 crates; unified 40-FPS terminal wallet, compute/node & server; install.sh / install.ps1)
        ├──► xcr-org/xcr-keys           (air-gapped custodian key utility: crates/xcr-operator-keys, no external crates)
        ├──► xcr-org/xcr-gateway        (pins xcr-protocol & xcr-core; 5 headless HTTP/POS/402/relay crates; no crates.io crates)
