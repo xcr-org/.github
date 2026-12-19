@@ -11,6 +11,7 @@ These are the protocol, economics, governance and security notes for Credits (`X
 | [Privacy and compliance](ZK_COMPLIANCE.md) | Stealth addresses, confidential amounts, the shielded pool, Proofs of Innocence and receipts |
 | [Security](SECURITY.md) | Memory safety, constant-time cryptography, the threat model and how to verify it |
 | [Upgrades](UPGRADES.md) | How the rules change after launch |
+| [Post-launch change boundaries](POST_LAUNCH_CHANGE_BOUNDARIES.md) | What freezes at launch across all 13 repositories, source-comment impact tags, and safe change paths |
 | [Key rotation plan](KEY_ROTATION_PLAN.md) | Key rotation built into every node, dormant until a signalled upgrade |
 | [Release and operations](RELEASE_AND_OPERATIONS.md) | Multi-repository release order, CI invariants and the security runbook |
 | [Naming migration](NAMING_MIGRATION.md) | Repository, crate and identifier names across the organisation |

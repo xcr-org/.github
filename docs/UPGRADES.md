@@ -15,7 +15,10 @@ dates, they are worked examples counted from 1 January 2027. An earlier launch m
 below with it.
 
 This document explains how the rules of Credits (`XCR`) change after launch, who decides, which
-rules can never change, and what node operators and upgrade authors need to do.
+rules can never change, and what node operators and upgrade authors need to do. For the file-level
+map of what freezes at launch across all 13 repositories — including consensus-critical code outside
+`xcr-protocol`, wire/upgrade/custody boundaries, and the six standardized source-comment tags — see
+[POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md).
 
 **In brief.**
 - Nobody holds an upgrade key. A rule changes only when an updated version defines it **and** at least
