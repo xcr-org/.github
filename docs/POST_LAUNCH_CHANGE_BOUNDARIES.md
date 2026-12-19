@@ -48,7 +48,7 @@ All 13 workspace repositories (matching [UPGRADES.md](UPGRADES.md) §10 and [REL
 | 6 | `xcr-mobile` (`xcr-mobile`, `android/`, `ios/`) | `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | No | Platform-native Keystore/Keychain FFI: Android Keystore aliases (`android_keystore.rs`), iOS Keychain service/slots (`ios_keychain.rs`), device secure-store wrapping (`core/secure.rs`), recovery/QR UI. |
 | 7 | `xcr-desktop` | `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[SAFE-LOCAL]` | No | Desktop updater URLs (`UPDATE_MANIFEST_URLS`), reproducible-builder signers (`contrib/repro/builders/allowed_signers`), local keystore/swap/outbox orchestration; egui screens are `[SAFE-LOCAL]`. |
 | 8 | `xcr-web-wallet` | `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | No | Loopback HTTP/wallet bridge plus local `XCRHTLC1`/`XCRVCH01` stores. Pure sealed-blob codecs are staged in `xcr_contracts::sealed_blobs` awaiting this repo's `Amount(u128)` + `Stealth V3` dependency bump. |
-| 9 | `xcr-console` | `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[SAFE-LOCAL]` | No* | Headless CLI hooks (`--self-check`, `--constitution-report`, `--shadow-replay`) and `xcrwatch1:` / `XCRWCH01` watch descriptors. Pure codecs are staged in `xcr_wire_protocol::update_abi` and `xcr_contracts::watch_uri` awaiting this repo's `Amount(u128)` + `Stealth V3` bump. *Ships the node binary linking `xcr-core`.* |
+| 9 | `xcr-console` | `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[SAFE-LOCAL]` | No* | Headless CLI hooks (`--self-check`, `--constitution-report`, `--shadow-replay`) delegate via `xcr-node` (`xcr_wire_protocol::update_abi`) and `xcrwatch1:` / `XCRWCH01` watch descriptors delegate via `xcr_sdk::watch_only` (`xcr_contracts::watch_uri`). Retains CLI wiring, wallet profile paths, and `[SAFE-LOCAL]` TUI. *Ships the node binary linking `xcr-core`.* |
 | 10 | `xcr-gateway` | `[INTEROP-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[SAFE-LOCAL]` | No | HTTP servers (`JSON-RPC 2.0`, `XCR-402` / `XCR-402-Stream`, webhooks, relay endpoints) and `XCRMPAS1` persistence. Pure wire/HMAC/sealed-blob codecs are staged in `xcr_contracts::{gateway_interop, sealed_blobs}` awaiting this repo's `Amount(u128)` + `Stealth V3` bump. |
 | 11 | `xcr-explorer` | `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | No | Public read-only status/validator JSON snapshot schema consumed by `xcr-credits.net` and third-party monitors; keyless, no custody or consensus surface. |
 | 12 | `xcr-websites` (`xcr-org/xcr-web`) | `[INTEROP-FROZEN]`, `[SAFE-LOCAL]` | No | Public static sites (`xcr-credits.com`, `.org`, `.dev`, `.net`) and docs generators; keep `.well-known/` files, download/release manifest links, and `pay.js` payment-URI links backward-compatible. |
@@ -149,11 +149,10 @@ Even after consolidating all pure rules and codecs into `xcr-protocol`, four irr
 
 ### 4.4 Downstream repos staged for `xcr-protocol` delegation (pending `Amount(u128)` + `Stealth V3` bump)
 
-Three sibling repositories are currently pinned to pre-`Amount(u128)` / pre-`Stealth V3` commits. Their pure frozen codecs are **already implemented and tested inside `xcr-protocol`** so they can switch to thin delegation shells when upgraded:
+Two sibling repositories are currently pinned to pre-`Amount(u128)` / pre-`Stealth V3` commits. Their pure frozen codecs are **already implemented and tested inside `xcr-protocol`** so they can switch to thin delegation shells when upgraded:
 
 | Repository & files | Staged `xcr-protocol` target | Runtime surface staying in repo |
 | :--- | :--- | :--- |
-| `xcr-console/crates/xcr-console-node/src/headless.rs`, `xcr-console-wallet/src/{watch_only, profiles}.rs` | `xcr_wire_protocol::update_abi`, `xcr_contracts::watch_uri` | Headless CLI entrypoint wiring, wallet profile paths, and TUI (`[SAFE-LOCAL]`). |
 | `xcr-web-wallet/crates/xcr-web-wallet/src/live_wallet/{instruments, vouchers}.rs` | `xcr_contracts::sealed_blobs` (`XCRHTLC1`, `XCRVCH01`) | Loopback HTTP/wallet bridge and browser UI. |
 | `xcr-gateway/crates/{xcr-http-kit, xcr-http402, xcr-merchant-pos, xcr-tx-broadcaster}/src/*` | `xcr_contracts::{gateway_interop, sealed_blobs}` (`XCR-402`, webhooks, `xcrrelay1_`/`xcroffline1_`, `XCRMPAS1`) | Live HTTP/JSON-RPC 2.0/MCP servers, stream channel persistence, and merchant invoice routing. |
 
