@@ -9,10 +9,10 @@ implemented and tested. No updated version defines a signalled deployment yet, a
 (`OFFICIAL_RELEASE_AUTHORITY_KEY_HEX`—either a single pinned hybrid launch key `04...` until custodians are added or a `k`-of-`n` policy `05...`)
 must be pinned before Mainnet self-updates activate (§7, §11). §9 says exactly what works today.
 
-**Mainnet launch.** The documented target Mainnet launch is 1 January 2027 at 00:00 UTC
-(`2027-01-01T00:00:00Z`), or earlier if the network is ready *(current compiled source carries freeze Wave D early-launch constants `2026-12-09T20:51:22Z` / checkpoint height `979_261`, pending final operator confirmation in the launch release)*. Where this document shows calendar
-dates, they are worked examples counted from 1 January 2027. An earlier launch moves every date
-below with it.
+**Mainnet launch.** Mainnet (`xcr-mainnet-2027`) launches at **`2027-01-01T00:00:00Z`**
+(`MAINNET_GENESIS_UNIX = 1_798_761_600`), anchored to a Bitcoin genesis checkpoint pinned 12–72 hours
+before launch. Where this document shows calendar dates, they are worked examples counted from
+1 January 2027.
 
 This document explains how the rules of Credits (`XCR`) change after launch, who decides, which
 rules can never change, and what node operators and upgrade authors need to do. For the file-level
@@ -36,8 +36,8 @@ map of what freezes at launch across all 13 repositories — including consensus
   money rules (`--constitution-report`) and refuses one that changes them, whoever signed it and however the vote went;
   runs it in a shadow on live traffic before switching (`--shadow-replay`); returns to the previous updated version by
   itself if the network gets slower; and installs nothing without a public notice period. Coin
-  holders can refuse a rule change privately, never start one (two-sided holder consent is being
-  built; the node safeguards run today).
+  holders can refuse a rule change privately, never start one (two-sided holder consent ships
+  active from Mainnet genesis alongside the open shielded pool, and the node safeguards run today).
 
 ---
 
@@ -211,10 +211,10 @@ These are constitutional. Neither a signalled deployment nor an emergency fix ma
    coins to anyone: not the project, a foundation, developers or early holders.
 3. **No freeze, blacklist, seizure or clawback.** No upgrade may add a way to freeze an account,
    block an address, take coins or reverse a settled payment.
-4. **The forwarding-pay formula, once active.** How the share of rewards paid for forwarding
-   traffic is set, including its self-adjusting target, floor and ceiling and the rule that it
-   never exceeds one half ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §2.3). The formula is not
-   active yet; when the release that activates it ships, it joins this list permanently.
+4. **The forwarding-pay formula (active from Mainnet genesis).** How the share of rewards paid
+   for forwarding traffic is set, including its self-adjusting target, floor and ceiling and the
+   rule that it never exceeds one half ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §2.3). Active from
+   Mainnet Epoch 0 (`edge_relay_rewards: true`) and permanently fixed on this list.
 5. **Who may send a release, and who may install one.** The release keys, with the founder in
    spot 0, decide when an update can be sent, from epoch 0 on. They do not retire. There is no
    second phase. A node installs a signed release after the shadow run agrees. Once its window
@@ -285,7 +285,7 @@ threshold change only through a signalled deployment in a release (§3).
 
 **Before a node update can install.** The node updater accepts only a node binary signed under
 the release authority compiled into it: the pinned authentication key and the release key
-(`crates/xcr-release/src/release_authority.rs`). A screen change does not use that path (§10).
+(`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs`, re-exported by `crates/xcr-release/src/release_authority.rs`). A screen change does not use that path (§10).
 The release key, `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX`, is still a placeholder. Until it is
 pinned, no node release verifies under the official authority, so the node updater installs
 nothing on the public networks, and the readiness test `official_release_authority_is_pinned` fails
@@ -511,7 +511,7 @@ This table is the authority on what works now.
 | Part | Status |
 | :--- | :--- |
 | Per-network rule schedule (`RuleSchedule`, `crates/consensus/xcr-consensus/src/rules.rs`) | **Built and enforced.** Every check reads the rules of the epoch it concerns. Mainnet's and the local development network's tables hold one entry, their genesis rules, which include recording the release handover (`records_release_handover`, §11 item 4). The practice network's adds a second (version 2, fixed at epoch 1,000,000, `PRACTICE_RULES_V2_EPOCH`) with safeguards Mainnet has from genesis: the supply line of [SUPPLY_MANAGEMENT.md](SUPPLY_MANAGEMENT.md), the pool fast path of [CONSENSUS_PONC.md](CONSENSUS_PONC.md) §4.3.1, handle release and expiry, stateless guardian keys, the heirs' claim window, pool note eras and the seal-time cap ([LONG_TERM_SUSTAINABILITY.md](LONG_TERM_SUSTAINABILITY.md) §3). |
-| Planned Mainnet deployment: shielded-pool deposits | **Decided, not defined yet.** Mainnet launches with `shielded_pool_deposits: false`, so its nodes refuse deposits into the shielded pool ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3). Once an external audit of `xcr-stark` and `xcr-stark-circuits` signs off, a release adds a second `MAINNET_TABLE` entry, a signalled one (§3) that changes nothing but `shielded_pool_deposits: true`, and deposits open at the epoch it activates. The practice network and local devnets have deposits open from genesis. |
+| Mainnet shielded-pool deposits | **Active from Mainnet genesis.** Mainnet launches with `shielded_pool_deposits: true`, opening private-by-default shielded payments from Epoch 0 protected by Suite `0x02` SHA3-384 STARKs, 60-bit note range checks, native-only `asset_id == ZERO`, on-chain turnstile conservation, and `CleanSet` (`XCS3`) ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3). The practice network and local devnets also have deposits open from genesis; any custom schedule with `shielded_pool_deposits: false` refuses deposits without gating spends or withdrawals. |
 | Fixed-epoch activation (§4) | **Built and tested** with local test schedules. Used once, on the practice network only, for the entry above; no release defines a signalled deployment yet (below). No Mainnet entry uses one. |
 | Signalled activation: 85% over 30 days, then 30 days of grace (§3) | **Built and tested; no release defines a deployment yet.** Miners set `signal_bits` in their shares, and the node adds them up at every seal (`record_epoch_share_signals`), locks in at 8,500 basis points and activates after `grace_epochs`. From the first seal of a window the tally is a ledger record (`SetSignalTally`, tag 62) and a leaf of the state root, so a restart, a compaction and a catch-up all keep it, and a node that has not seen the window cannot invent one. Before any window the record is absent and the state root is unchanged. No release defines a deployment today. |
 | Stale-version weighting (`effective_governance_weight`, `crates/consensus/xcr-consensus/src/governance.rs`) | **Built and enforced.** Shares carry their release's highest known protocol version in the top byte of `signal_bits`; the tally counts a share more than three versions behind the version in force at half its weight for each further version (`record_seal_signals`). Shares that name no version (relay and proving work, and releases before this rule) count in full. `UpgradeGovernanceEngine` is library code the node does not use. |
@@ -523,7 +523,7 @@ This table is the authority on what works now.
 | Who may publish releases (§11): `k`-of-`n` policy, signed replacement policies checked from the pinned authority, and the compute vote before a node installs | **Built and enforced** by the node updater (`crates/xcr-self-update/src/handover.rs`). The keys are for a node binary only (§10). They decide when that binary can be sent. A concentrated window cannot veto it. A wide window also requires 85% and the grace period. The ledger measures every seal against the thresholds of §11 item 4 and records the epoch they were met (`crates/ledger/xcr-state/src/release_handover.rs`), on Mainnet and the local development network from genesis (`records_release_handover`); the practice network does not record it. That record does not change the install rule. Credits Desktop still checks the pinned keys before it offers Update now; a screen change that should not wait is published for download instead. |
 | Forward-version safety: framed catch-up sync items, and a write-ahead log that refuses records it doesn't know | **Built and tested.** |
 | Upgrades that can't touch the money (§12): the money-rule check before install, the money guard on every seal, the shadow run, automatic rollback, and the notice period with its countdown | **Built** (Sam's decision, 4 December 2026). Every node's updater runs them. |
-| Two-sided consent (§12 item 3): private holder signals over coins held at the snapshot | **Seal-encoded, not yet active** (Sam's decision, 4 December 2026). Refusal rule `10% / 43_200 epochs / silence=consent / unspent-at-snapshot / nullifier-once`, STARK `holder_signal`, sealed-op bytes (`XCR.HOLDER.SIGNAL.OP.V1`) and `SetHolderTally` WAL are frozen. While the shielded pool is closed on Mainnet there are no notes to signal with, so compute decides alone until deposits open. |
+| Two-sided consent (§12 item 3): private holder signals over coins held at the snapshot | **Active from Mainnet genesis.** Refusal rule `10% / 43_200 epochs / silence=consent / unspent-at-snapshot / nullifier-once`, STARK `holder_signal`, sealed-op bytes (`XCR.HOLDER.SIGNAL.OP.V1`) and `SetHolderTally` WAL are frozen and live alongside the open shielded pool (`shielded_pool_deposits: true`) from Mainnet Epoch 0. |
 
 ---
 
@@ -796,10 +796,10 @@ or it rolls itself back after.
 
 **Where each stands.** Safeguards 1, 2, 4 and 5 run in every node's updater
 (`crates/xcr-self-update`), and the money guard of item 1 in the sealed rules layer.
-Safeguard 3, holder consent, is seal-encoded: its private proof
-(`xcr_stark_circuits::holder_signal`), refusal rule (`xcr_consensus::holder_consent`), sealed-op
-bytes (`XCR.HOLDER.SIGNAL.OP.V1`) and `SetHolderTally` WAL are frozen (see item 3). While the
-shielded pool is closed there are no notes to signal with. The claims ledger tracks
+Safeguard 3, holder consent, ships active from Mainnet genesis alongside the open shielded pool:
+its private proof (`xcr_stark_circuits::holder_signal`), refusal rule
+(`xcr_consensus::holder_consent`), sealed-op bytes (`XCR.HOLDER.SIGNAL.OP.V1`) and
+`SetHolderTally` WAL are active from Epoch 0 (see item 3). The claims ledger tracks
 each safeguard ([CLAIMS.md](CLAIMS.md), `CLAIM-UPG-01` to `CLAIM-UPG-06`).
 
 ### 1. The money rules can't be changed by any vote
@@ -918,9 +918,9 @@ snapshot. Silence is consent, so low turnout can't block an upgrade, and the not
 5) gives everyone time to object. Holder signals travel as sealed operations, so every node
 counts the same ones.
 
-While the shielded pool is closed on Mainnet ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3) there
-are no notes to signal with, so the holder side cannot refuse anything and compute decides
-alone. The first deployment, the one that opens the pool, is therefore decided by compute.
+Because Mainnet launches with `shielded_pool_deposits: true` from Epoch 0
+([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3), shielded notes exist from the start of Mainnet and
+private holder consent is active from the very first signalled deployment.
 
 ### 4. Automatic rollback
 

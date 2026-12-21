@@ -74,7 +74,7 @@ Two names avoid existing items: `verify_pocket_sig` → `verify_address_sig` and
 | Old repository | Canonical repository | Scope and structural changes |
 | :--- | :--- | :--- |
 | `xcr-immutable` | **`xcr-protocol`** (`https://github.com/xcr-org/xcr-protocol`) | 14 pure deterministic protocol, consensus, cryptography, proof, state and wire crates; zero external dependencies and zero network sockets (`unsafe` forbidden in 13 of 14, isolated solely to `xcr-csprng`). |
-| `xcr-core` | **`xcr-core`** | 17 zero-dependency core runtime, storage, P2P mesh, node library, self-updater, wallet, CLI and verification crates (`unsafe` forbidden in 14 of 17). |
+| `xcr-core` | **`xcr-core`** | 18 zero-dependency core runtime, SIMD crypto, storage, P2P mesh, node library, self-updater, wallet, CLI and verification crates (`unsafe` forbidden in 14 of 18). |
 | `xcr-gateway` *(monolith)* | **`xcr-gateway`** | 5 headless HTTP/POS/HTTP-402/MCP/relay workspace crates (`xcr-http-kit`, `xcr-tx-broadcaster`, `xcr-merchant-pos`, `xcr-http402`, `xcr-gateway`). |
 | *(extracted from `xcr-gateway`)* | **`xcr-web-wallet`** | Loopback-only browser wallet UI and standalone sandbox. |
 | *(extracted from `xcr-gateway`)* | **`xcr-explorer`** | Keyless read-only public network status and validator snapshotter. |
@@ -82,7 +82,7 @@ Two names avoid existing items: `verify_pocket_sig` → `verify_address_sig` and
 | `xcr-ui` (+ retired `xcr-chain-review`) | **`xcr-client-shared`** | Shared `egui` design system (`xcr-ui`), mobile wallet engine (`xcr-mobile`) and unified feature-gated `xcr-multichain` (`xcr-chain-review` retired). |
 | `xcr-tui`, `xcr-tui-linux`, `xcr-tui-windows`, `xcr-headless-node` | **`xcr-console`** (`https://github.com/xcr-org/xcr-console`) | Unified zero-third-party-dependency 40-FPS terminal workspace (`xcr-console`, `xcr-console-sys`, `xcr-console-render`, `xcr-console-node`, `xcr-console-wallet`, `xcr-console-ui`) and `install.sh` / `install.ps1` installers; replaces the retired `xcr-tui*` repositories and `xcr-headless-node` binary crate. |
 | `xcr-keys` | **`xcr-operator-keys`** | Air-gapped custodian key-ceremony utility (`crates/xcr-operator-keys`). |
-| `xcr-desktop`, `xcr-ios`, `xcr-android` | **`xcr-desktop`**, **`xcr-ios`**, **`xcr-android`** | Windowed desktop and native mobile platform applications. |
+| `xcr-desktop`, standalone Android / iOS mobile repos | **`xcr-desktop`**, **`xcr-mobile`** | Windowed desktop and unified native mobile (`android/` + `ios/`) platform applications. |
 | `xcr-websites` | **`xcr-web`** | Public websites (`xcr-credits.{com,org,dev,net}`), brand assets and source-generated developer reference (`scripts/dev-site.rs`). |
 
 ---
@@ -107,10 +107,11 @@ Two names avoid existing items: `verify_pocket_sig` → `verify_address_sig` and
 
 ---
 
-## Core crate and source-file architecture (`xcr-core`, 17 crates)
+## Core crate and source-file architecture (`xcr-core`, 18 crates)
 
 | Old crate | Canonical crate | Canonical source modules & role |
 | :--- | :--- | :--- |
+| *(added in `xcr-core`)* | **`xcr-crypto-simd`** | Scoped `x86_64` / `aarch64` SIMD `CryptoBackend` acceleration behind safe Rust wrappers (bit-exact parity with `xcr-crypto`) |
 | `xcr-net-socket` | **`xcr-net-socket`** | `dual_stack_udp.rs` — scoped OS dual-stack UDP socket setup |
 | `xcr-net-link` | **`xcr-p2p`** | `kademlia_table.rs`, `nat_detector.rs`, `peer_locator.rs`, `delay_tolerant_bridge.rs`, `partition_mode.rs`, `discovery/*`, `transport/datagram_endpoint.rs` (`DatagramEndpoint`), `transport/xq02_header.rs` (`Xq02Header`), `btc_genesis_fetch.rs` |
 | `xcr-storage` | **`xcr-wal-store`** | `wal_frame_io.rs`, `wal_raid6_ecc.rs` — crash-safe WAL persistence, RAID-6 parity scrub, compaction and snapshots |
@@ -129,34 +130,34 @@ Two names avoid existing items: `verify_pocket_sig` → `verify_address_sig` and
 
 ## Live repository / crate names (current canonical layout)
 
-The `0.5.8` table above records the historical rename wave (when `xcr-client-shared`, repo `xcr-operator-keys`, and `xcr-web` were briefly used, and `xcr-ios`/`xcr-android` were standalone). **Current GitHub repositories and documentation use:**
+The `0.5.8` table above records the historical rename wave (when `xcr-client-shared`, repo `xcr-operator-keys`, and `xcr-web` were briefly used, and the standalone Android/iOS mobile repositories were separate). **Current GitHub repositories and documentation use:**
 
 | Live repository | Notes |
 | :--- | :--- |
 | **`xcr-protocol`** (`https://github.com/xcr-org/xcr-protocol`) | 14 deterministic rules crates *(formerly `xcr-immutable`; tags `protocol-X.Y.Z`)*. |
-| **`xcr-core`** (`https://github.com/xcr-org/xcr-core`) | 17 zero-dependency runtime, P2P, WAL, self-updater, SDK, wallet, CLI & test crates (`xcr-node` is a pure library; `xcr-wal-store` replaced `xcr-storage`). |
+| **`xcr-core`** (`https://github.com/xcr-org/xcr-core`) | 18 zero-dependency runtime, SIMD crypto (`xcr-crypto-simd`), P2P, WAL, self-updater, SDK, wallet, CLI & test crates (`xcr-node` is a pure library; `xcr-wal-store` replaced `xcr-storage`). |
 | **`xcr-console`** (`https://github.com/xcr-org/xcr-console`) | 6 crates: Day-1 unified 40-FPS terminal product & headless server *(replaces retired `xcr-tui*` and `xcr-headless-node`)*. |
 | **`xcr-keys`** (`https://github.com/xcr-org/xcr-keys`) | Air-gapped key utility repo; contains crate **`xcr-operator-keys`** (+ binaries `xcr-operator-keys`, `xcr-keys`). |
 | **`xcr-gateway`** (`https://github.com/xcr-org/xcr-gateway`) | 5 headless HTTP/POS/HTTP-402/broadcaster crates; companion repos **`xcr-web-wallet`**, **`xcr-explorer`**, **`xcr-evm-swaps`**. |
 | **`xcr-ui`** (`https://github.com/xcr-org/xcr-ui`) | Shared `egui` design system (`xcr-ui`) and `xcr-multichain` *(replaces retired `xcr-client-shared`)*. |
-| **`xcr-mobile`** (`https://github.com/xcr-org/xcr-mobile`) | Shared `xcr-mobile` engine plus `android/` and `ios/` apps *(consolidates retired standalone `xcr-android` / `xcr-ios`)*. |
+| **`xcr-mobile`** (`https://github.com/xcr-org/xcr-mobile`) | Shared `xcr-mobile` engine plus `android/` and `ios/` apps *(consolidates the retired standalone Android and iOS mobile repositories)*. |
 | **`xcr-desktop`** (`https://github.com/xcr-org/xcr-desktop`) | Windowed desktop application (post-console launch). |
 | **`xcr-websites`** (`https://github.com/xcr-org/xcr-websites`) | Official static websites (`xcr-credits.{com,org,dev,net}`), brand assets, and developer reference *(formerly `xcr-web`)*. |
 | **`xcr-state-transition`** (crate in `xcr-protocol`) | Successor of `xcr-request-handlers`. |
 
 Product brand stays **Credits**, ticker **XCR**, code prefix **`xcr-`**. Do not add a second `credits-` prefix.
 
-## Mining → computing (`0.5.9`)
+## Mining → computing (planned `0.5.9` vocabulary pass)
 
-Live runtime vocabulary moves off “mining” where safe. **Frozen wire / WAL / domain tags are unchanged.**
+User-facing copy and runtime labels use “compute” / “compute node” terminology where safe, while the internal `xcr-core` and `xcr-protocol` Rust symbols below remain under their current live names until the planned `0.5.9` pass. **Frozen wire / WAL / domain tags are unchanged permanently.**
 
-| Old | New | Notes |
+| Current live symbol | Planned `0.5.9` target | Status & notes |
 | :--- | :--- | :--- |
-| `mesh_node::ponc_miner` | `mesh_node::ponc_compute` | Module + probe label `mesh.ponc_compute` |
-| `set_ponc_miner_threads` / `current_ponc_miner_threads` | `set_ponc_compute_threads` / `current_ponc_compute_threads` | Deprecated aliases kept one release |
-| `default_miner_threads` | `default_compute_threads` | |
-| `LedgerState::miner_balances` | `LedgerState::compute_balances` | Rust field only; `#[doc(alias = "miner_balances")]` |
-| `miner_balance_leaf_hash` | `compute_balance_leaf_hash` | Domain string stays `XCR.STATE_LEAF.MINER_BAL.V1` |
+| `mesh_node::ponc_miner` (`xcr-node`) | `mesh_node::ponc_compute` | Planned rename (live module is `crates/xcr-node/src/mesh_node/ponc_miner.rs`) |
+| `set_ponc_miner_threads` / `current_ponc_miner_threads` (`xcr-node`) | `set_ponc_compute_threads` / `current_ponc_compute_threads` | Planned rename (live functions in `ponc_miner.rs`; deprecated aliases planned for one release) |
+| `default_miner_threads` (`xcr-node`) | `default_compute_threads` | Planned rename (live helper in `ponc_miner.rs`) |
+| `LedgerState::miner_balances` (`xcr-state`) | `LedgerState::compute_balances` | Planned Rust field rename (`xcr-protocol` frozen pre-launch; `#[doc(alias = "miner_balances")]`) |
+| `miner_balance_leaf_hash` (`xcr-state`) | `compute_balance_leaf_hash` | Planned Rust helper rename; domain string stays `XCR.STATE_LEAF.MINER_BAL.V1` |
 | `SyncItem::MinerBalance` (tag 14) | **keep** | Wire tag + variant name frozen |
 | RPC `active_miners` | **keep** | Wire field; means active compute nodes |
 | `GetMiningJob` / `MiningJob` | **keep forever** | Retired phone-mining tag reservation |

@@ -29,13 +29,14 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 
 # Workspace
 
-## CLAIM-INV-01: The money supply fits inside 64-bit integer amounts for millennia, conserving value to the exact bit across issuance, fees, burns, and the Security Endurance Pool
+## CLAIM-INV-01: The money supply fits inside 12-decimal `Amount(u128)` (`1 XCR = 10^12 bits`) integer amounts for millennia, conserving value to the exact bit across issuance, fees, burns, and the Security Endurance Pool
 
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟪 simulation
-- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **Fixed-point monetary supply (`Amount(u64)`)** |"
+- doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **Fixed-point monetary supply (`Amount(u128)`)** |"
 - test: crates/xcr-sim/tests/money.rs::a_thousand_years_of_money_is_conserved_and_never_overflows
+- note: Monetary amounts use 12-decimal fixed-point `Amount(u128)` (`BITS_PER_CREDIT = 1_000_000_000_000`, `1 bit = 10^-12 XCR`), giving over 340 trillion XCR of headroom with exact checked integer arithmetic across issuance, fees, burns, and the Security Endurance Pool.
 
 ## CLAIM-INV-05: Every crate in xcr-core compiles with zero third-party Rust dependencies
 
@@ -47,7 +48,7 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - doc: docs/SECURITY.md | "**No external dependencies in the node or the gateway.**"
 - test: crates/xcr-claims/tests/workspace.rs::the_workspace_has_no_third_party_crates_and_the_documents_count_it_right
 
-## CLAIM-INV-06: Unsafe Rust is forbidden across the workspace except in the two OS-interface crates and a single Windows ACL module in xcr-secrets
+## CLAIM-INV-06: Unsafe Rust is forbidden across the workspace except in the narrowly scoped OS/GPU/SIMD crates (`xcr-gpu-sys`, `xcr-net-socket`, `xcr-crypto-simd`) and the single Windows ACL module in `xcr-secrets`
 
 - status: 🟢 active
 - launch: 🔶 required
@@ -542,14 +543,14 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 - test: crates/xcr-wal-store/src/state_tests/key_records.rs::a_rotated_account_survives_archiving_and_never_returns_to_its_first_key
 - test: crates/xcr-cli/tests/key_change_daemon.rs::the_wallet_builds_a_key_change_and_a_devnet_node_refuses_it_until_switched_on
 
-## CLAIM-SAFE-05: Minimum base fees step down dynamically to a single bit (`0.000001 XCR`) under low network utilisation
+## CLAIM-SAFE-05: Minimum base fees step down dynamically to a single bit (`10^-12 XCR`) under low network utilisation
 
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
 - doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **5** | Fee floor |" | "active"
 - test: crates/xcr-node/src/mesh_node/fee_floor_wiring_tests.rs::elastic_fee_rooms_drop_to_one_bit_accept_rollover_and_isolate_congestion
-- note: Genesis starts at `min_base_fee_bits = 10` per CLAIM-GEN-03; under `ProtocolRules::elastic_fee_rooms` (active from Mainnet genesis and Testnet v2), all three lanes (`fast_pay`, `contract_seal`, `shielded_pool`) step down dynamically to `1 bit` across quiet epochs (including epoch-rollover re-votes and `GetFeeMarket` RPC visibility) and step back up independently under congestion.
+- note: Genesis starts at `min_base_fee_bits = 10_000_000` (`0.00001 XCR` at 12-decimal `BITS_PER_CREDIT = 10^12`) per CLAIM-GEN-03; under `ProtocolRules::elastic_fee_rooms` (active from Mainnet genesis and Testnet v2), all three lanes (`fast_pay`, `contract_seal`, `shielded_pool`) step down dynamically to `1 bit` (`10^-12 XCR`) across quiet epochs (including epoch-rollover re-votes and `GetFeeMarket` RPC visibility) and step back up independently under congestion.
 
 ## CLAIM-SAFE-06: Long-term purchasing-power references anchor to verified PoNC compute cost rather than sovereign fiat currencies
 
@@ -646,7 +647,7 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 - doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **12** | Committee liveness |" | "by design"
 - test: crates/xcr-consensus/src/seal_bft_tests.rs::survivors_below_quorum_never_seal
 
-## CLAIM-SAFE-13: Off-chain payment channels settle fractional sub-bit (`10^-12 XCR`) micro-vouchers deterministically on close
+## CLAIM-SAFE-13: Off-chain payment channels settle fractional sub-bit (`10^-18 XCR`, `1,000,000` sub-bits per `10^-12 XCR` bit) micro-vouchers deterministically on close
 
 - status: 🟢 active
 - launch: 🔶 required
@@ -707,7 +708,7 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 - proof: 🟦 wiring
 - doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **18** | Seed grinding |"
 - test: crates/xcr-epoch-kernel/src/seal.rs::supply_line_sequential_seed_delay_and_bounded_difficulty_verification
-- note: Active on Mainnet from genesis and on the practice network from epoch 1,000,000 (`supply_line`): `seal_outcome` derives `next_epoch_seed` through `DEFAULT_SEED_VDF_ITERATIONS` (4,096) sequential-delay steps bound to the sorted Share-DAG commitment.
+- note: Active on Mainnet from genesis and on the practice network from epoch 1,000,000 (`supply_line`): `seal_outcome` derives `next_epoch_seed` through `MAINNET_SEED_VDF_ITERATIONS` (`65,536`) sequential-delay steps on Mainnet (`DEFAULT_SEED_VDF_ITERATIONS` = `4,096` on practice/devnet) bound to the sorted Share-DAG commitment.
 
 ## CLAIM-SAFE-19a: Mainnet on-chain inheritance plans support configurable owner inactivity windows of up to 25 years
 

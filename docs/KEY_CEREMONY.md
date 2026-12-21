@@ -37,7 +37,7 @@ run.
   list is the founder at spot 0 and one key custodian, and both of them approve. More than half
   approve an updated version once the list is longer. When the
   group grows or shrinks, the next release key uses more than half of the new size. It is 66
-  hex characters starting `05`, and it is pinned in `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX`.
+  hex characters starting `05`, and it is pinned in `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs`, re-exported by `crates/xcr-release/src/release_authority.rs`).
 - **Succession shares.** For each of the six wallets, three Shamir shares, any two of which
   rebuild that wallet (`split-backup --threshold 2 --shares 3`). Each set is held by three people
   that the key custodian trusts. Each share holder holds shares of one key custodian only.
@@ -291,13 +291,15 @@ Git Bash. Plug in `PUBLIC`; it is called `/e` below, so use its real drive lette
    ```bash
    scripts/pin-release-authority.sh verifier vX.Y.Z-testnet --desktop ../xcr-desktop
    ```
-4. Test, then commit and push `xcr-core`:
+4. Test, then commit and push `xcr-protocol` (with the pinned key in `crates/messages/xcr-wire-protocol/src/release_wire.rs`) and `xcr-core` (with the updated scripts and pin):
    ```bash
    cargo test -p xcr-release
    cargo test -p xcr-release --lib -- --ignored --exact release_authority::tests::official_release_authority_is_pinned
    git diff
+   # In xcr-protocol: commit crates/messages/xcr-wire-protocol/src/release_wire.rs (re-exported by xcr-release/src/release_authority.rs)
+   # In xcr-core: pin the new xcr-protocol rev and commit scripts/install.sh scripts/install.ps1 scripts/redeploy-testnet-node.sh
    git commit -m "release: pin the release authority from the key ceremony" -- \
-     crates/xcr-release/src/release_authority.rs scripts/install.sh scripts/install.ps1 scripts/redeploy-testnet-node.sh
+     Cargo.toml Cargo.lock contrib/repro/xcr-protocol.rev scripts/install.sh scripts/install.ps1 scripts/redeploy-testnet-node.sh
    git push origin HEAD:main
    ```
 5. Tag `xcr-core` for the apps, and make its first signed updated version. Follow

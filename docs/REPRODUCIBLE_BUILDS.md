@@ -2,7 +2,7 @@
 
 # Reproducible builds
 
-**Applies to:** `xcr-core` (with `xcr-protocol` pinned via `contrib/repro/xcr-protocol.rev`) from December 2026 (and Credits Desktop, `xcr-desktop`, once published) · **Last updated:** 6 December 2026
+**Applies to:** `xcr-core` and Day-1 `xcr-console` (with `xcr-protocol` pinned via `contrib/repro/xcr-protocol.rev`) from December 2026 (and Credits Desktop, `xcr-desktop`, once published) · **Last updated:** 20 December 2026
 
 A release is reproducible when anyone who builds its tag gets the same bytes as the release. Then
 nobody has to trust the machine that built it: several people build it on their own machines,
@@ -21,10 +21,10 @@ For a release tag `vX.Y.Z`, `contrib/repro/build-inside.sh` produces:
 
 | File | What it is |
 |---|---|
-| `linux-x86_64/xcr-cli`, `xcr-release-verify` | Linux x86-64 binaries |
-| `linux-aarch64/xcr-cli`, `xcr-release-verify` | Linux ARM64 binaries |
-| `windows-x86_64/xcr-cli.exe`, `xcr-release-verify.exe` | Windows x86-64 binaries, before their Authenticode signature |
-| `credits-vX.Y.Z-linux-x86_64.tar.gz` | the Linux download (CLI and docs) |
+| `linux-x86_64/xcr-cli`, `xcr-release-verify`, `xcr-console` | Linux x86-64 CLI, verifier, and Day-1 unified console/node binaries |
+| `linux-aarch64/xcr-cli`, `xcr-release-verify`, `xcr-console` | Linux ARM64 CLI, verifier, and Day-1 unified console/node binaries |
+| `windows-x86_64/xcr-cli.exe`, `xcr-release-verify.exe`, `xcr-console.exe` | Windows x86-64 CLI, verifier, and Day-1 unified console/node binaries, before their Authenticode signature |
+| `credits-vX.Y.Z-linux-x86_64.tar.gz`, `credits-node-vX.Y.Z-linux-{x86_64,aarch64}.tar.gz` | the Linux downloads (CLI, `xcr-console` node/wallet, and docs) |
 | `SHA256SUMS` | the SHA-256 of every file above, in `sha256sum` form |
 
 `SHA256SUMS` is what builders sign. The Linux archives are published exactly as built, so their
@@ -62,7 +62,7 @@ comes from Debian like everything else here.
 - **Every package installed on top**, from `snapshot.debian.org` at one instant
   (`DEBIAN_SNAPSHOT=20261123T000000Z`): GCC, the C library, binutils, the ARM64 cross compiler
   and MinGW-w64. apt checks them against the Debian archive keys already in the image.
-- **Rust 1.100.1**, installed by a rustup whose SHA-256 is pinned, after the release's channel
+- **Rust 1.100.0**, installed by a rustup whose SHA-256 is pinned, after the release's channel
   manifest is checked against a pinned SHA-256. That manifest lists the hash of every component.
 
 `contrib/repro/build-inside.sh` then removes everything else that could differ between machines:

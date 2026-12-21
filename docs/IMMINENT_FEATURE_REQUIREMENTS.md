@@ -8,7 +8,7 @@ Credits (`XCR`) already enforces self-regulating difficulty, sliding-window comm
 
 1. **Same-day launch polish (`IFR-01`..`IFR-08`, `IFR-21` — now Active):** surgical improvements in `xcr-console`, `xcr-wallet`, `xcr-sdk`, `xcr-node` and `xcr-gateway` that close real Day-1 operator traps, multi-user shared-node login dilemmas, remote-RPC trust gaps and user-onboarding friction without destabilising consensus.
 2. **Pre-Genesis wire and Epoch-0 hardening (`IFR-09`..`IFR-14` — now Active):** compact wire-format refinements and launch-hour Sybil defences frozen before Genesis across `xcr-protocol`, `xcr-core` and `xcr-console`.
-3. **Launch-week liquidity, utility and scale multipliers (`IFR-15`..`IFR-20`):** turnkey tools that give Credits immediate two-way liquidity, machine-to-machine HTTP payments, recurring commerce and low-bandwidth gossip from Week 1.
+3. **Launch-week liquidity, utility and scale multipliers (`IFR-15`..`IFR-20` — now Active):** turnkey tools that give Credits immediate two-way liquidity, machine-to-machine HTTP payments, recurring commerce and low-bandwidth gossip from Day 1.
 
 All terminology in this document follows Credits-native naming ([NAMING_MIGRATION.md](NAMING_MIGRATION.md)): plain, general engineering terms with no borrowed slang from other chains.
 
@@ -18,32 +18,32 @@ All terminology in this document follows Credits-native naming ([NAMING_MIGRATIO
 
 Every item in this section has bounded scope (`~40–250` lines of Rust), touches well-isolated modules, and eliminates a concrete failure mode discovered by auditing the Day-1 user and miner journey end to end.
 
-### `IFR-01` — Complete the `xcr-tui-wallet` receive / send / stealth-balance loop
-* **Audited gap (`xcr-tui/src/wallet_ops.rs`, `xcr-wallet/src/transfers.rs`):**
+### `IFR-01` — Complete the `xcr-console` receive / send / stealth-balance loop
+* **Audited gap (`xcr-console-wallet/src/ops.rs`, `xcr-wallet/src/transfers.rs`):**
   1. `receive_address` displays `address:...` (public Account) first and a ~2,400-character hex `address/private:...` (`ML-KEM-768 + X25519`) stealth URI second, without publishing or showing the compact `xcrsid1_...` short code.
-  2. When a sender pastes `address:...` into `xcr-tui-wallet` Send (`send_payment -> private_default::cli_pay`), `resolve_stealth_target` rejects public Account strings because `FastTransfer` expects a stealth destination, `@handle.xcr`, or `xcrsid1_...`.
-  3. When a sender instead pays `address/private:...`, the funds arrive in a `StealthUtxo`—yet `balance_line` only queries `cli_get_balance` (`Account` balance) and never calls `cli_stealth_scan` or `cli_stealth_claim`, leaving the recipient's TUI balance showing `0.000000 XCR`.
+  2. When a sender pastes `address:...` into `xcr-console` Send (`send_payment -> private_default::cli_pay`), `resolve_stealth_target` rejects public Account strings because `FastTransfer` expects a stealth destination, `@handle.xcr`, or `xcrsid1_...`.
+  3. When a sender instead pays `address/private:...`, the funds arrive in a `StealthUtxo`—yet `balance_line` only queries `cli_get_balance` (`Account` balance) and never calls `cli_stealth_scan` or `cli_stealth_claim`, leaving the recipient's TUI balance showing `0.000000000000 XCR`.
 * **Requirement:**
-  * Auto-publish and display the wallet's `xcrsid1_...` short code (and any owned `@name.xcr` handle) on the `xcr-tui-wallet` Receive screen so terminal users never need to copy-paste a 2.4 KB post-quantum URI.
+  * Auto-publish and display the wallet's `xcrsid1_...` short code (and any owned `@name.xcr` handle) on the `xcr-console` Receive screen so terminal users never need to copy-paste a 2.4 KB post-quantum URI.
   * Scan owned `StealthUtxo`s in `balance_line` alongside `Account` balance, displaying total spendable balance (and auto-claiming or offering one-keystroke claim into spendable state).
   * Accept `address:...` cleanly in `send_payment` (with a clear public-transfer notice) or resolve the recipient's published stealth key when available.
 
 ### `IFR-02` — Hot-reload `pay_to` reward target & sweep early `node.wallet` rewards
-* **Audited gap (`xcr-tui/src/node_ops.rs`, `xcr-tui/src/wallet_ops.rs`, `xcr-node`):** `node_ops::prepare` reads `pay_to` (`PAY_TO_FILE`) once at process startup, and `create_wallet` leaves `PAY_TO_FILE` unset until `pay_this_wallet` is invoked manually. On Launch Night, an operator who starts `xcr-tui-node` in Bitcoin Genesis standby first and creates their wallet five minutes later must either restart the node (dropping live peer sessions) or silently mine `100 XCR/epoch` rewards into `node.wallet`.
+* **Audited gap (`xcr-console-node/src/lifecycle.rs`, `xcr-console-wallet/src/ops.rs`, `xcr-node`):** `node_ops::prepare` reads `pay_to` (`PAY_TO_FILE`) once at process startup, and `create_wallet` leaves `PAY_TO_FILE` unset until `pay_this_wallet` is invoked manually. On Launch Night, an operator who starts `xcr-console peer` in Bitcoin Genesis standby first and creates their wallet five minutes later must either restart the node (dropping live peer sessions) or silently mine `100 XCR/epoch` rewards into `node.wallet`.
 * **Requirement:**
   * Re-check `PAY_TO_FILE` (`33`-byte public key) on every epoch transition inside `MeshNode` and atomically update the active mining reward key without restarting the node.
   * When `create_wallet` or `restore_wallet` seals a wallet and `PAY_TO_FILE` does not yet exist, write `PAY_TO_FILE` automatically by default.
-  * Add a one-action **Sweep node wallet** command in `xcr-tui-wallet` and `xcr-cli` so any early epochs mined to `node.wallet` transfer cleanly into the user's passphrase-sealed wallet.
+  * Add a one-action **Sweep node wallet** command in `xcr-console` and `xcr-cli` so any early epochs mined to `node.wallet` transfer cleanly into the user's passphrase-sealed wallet.
 
-### `IFR-03` — Dual-stack IPv6 (`[::]:9501`) & non-blocking periodic seed DNS in `xcr-tui-node`
-* **Audited gap (`xcr-tui/src/node_ops.rs`):** `node_ops::prepare` binds IPv4-only `0.0.0.0:9501` (bypassing `xcr-os-rng/src/dual_stack_udp.rs`) and runs blocking `to_socket_addrs()` once at startup. If DNS is slow or a seed domain rotates IPs during Launch Night, startup either stalls on DNS timeouts or runs indefinitely with `seed_peers = []`.
+### `IFR-03` — Dual-stack IPv6 (`[::]:9501`) & non-blocking periodic seed DNS in `xcr-console`
+* **Audited gap (`xcr-console-node/src/lifecycle.rs`):** `node_ops::prepare` binds IPv4-only `0.0.0.0:9501` (bypassing `xcr-net-socket/src/dual_stack_udp.rs`) and runs blocking `to_socket_addrs()` once at startup. If DNS is slow or a seed domain rotates IPs during Launch Night, startup either stalls on DNS timeouts or runs indefinitely with `seed_peers = []`.
 * **Requirement:** Bind dual-stack IPv6/IPv4 UDP (`[::]:9501` with automatic port fallback when running alongside another local service) and resolve seed hostnames asynchronously in the background with periodic re-resolution whenever connected peer count drops below target.
 
 ### `IFR-04` — Launch-Night `readiness` pre-flight & dry-run `verify-backup` commands
-* **Audited gap (`xcr-tui/src/wallet_app.rs`, `xcr-tui/src/node_app.rs`):** Operators preparing hours before Genesis have no single command to prove their setup end to end or test their written 24-word / `RS(44,36)` recovery card without overwriting their live wallet file.
+* **Audited gap (`xcr-console/src/`):** Operators preparing hours before Genesis have no single command to prove their setup end to end or test their written 24-word / `RS(44,36)` recovery card without overwriting their live wallet file.
 * **Requirement:**
-  * Add `xcr-tui-node readiness` (and matching TUI panel check) reporting: UDP reachability, peer handshake count, local clock drift (`<= 5 s` consensus window), `pay_to` reward target match against `wallet.xcr`, pinned release-authority fingerprint, disk headroom, and Bitcoin Genesis standby status.
-  * Add `xcr-tui-wallet verify-backup` (interactive and CLI dry-run) that decodes a 24-word phrase or damaged `RS(44,36)` metal-plate grid in memory and confirms it derives the exact public key of the sealed wallet on disk—writing zero bytes to disk.
+  * Add `xcr-console readiness` (and matching TUI panel check) reporting: UDP reachability, peer handshake count, local clock drift (`<= 5 s` consensus window), `pay_to` reward target match against `wallet.xcr`, pinned release-authority fingerprint, disk headroom, and Bitcoin Genesis standby status.
+  * Add `xcr-console verify-backup` (interactive and CLI dry-run) that decodes a 24-word phrase or damaged `RS(44,36)` metal-plate grid in memory and confirms it derives the exact public key of the sealed wallet on disk—writing zero bytes to disk.
 
 ### `IFR-05` — Quorum-root light verification & `@handle.xcr` key-change guard
 * **Audited gap (`xcr-wallet/src/node_rpc.rs`, `xcr-wallet/src/names.rs`, `xcr-sdk/src/light_client.rs`):**
@@ -53,27 +53,27 @@ Every item in this section has bounded scope (`~40–250` lines of Rust), touche
   * Persist the latest quorum-certified `SealCertificate` / `MobileLightClient` handover root beside the wallet and pass `Some(certified_state_root)` into `cli_verify_light_balance_against_root` whenever talking to a non-loopback RPC endpoint.
   * Commit handle records under an authenticated state proof (or multi-peer quorum check across `--peers` / seed nodes) and enforce a **trust-on-first-use (`TOFU`) key-change warning** in `LocalHandleBook` whenever a previously paid `@handle.xcr` changes its `stealth_uri`.
 
-### `IFR-06` — Zero-balance sponsored onboarding (`cover-fee`) in `xcr-wallet` & `xcr-tui-wallet`
-* **Audited gap (`xcr-contracts/src/fee_sponsorship.rs`, `xcr-gateway`, `xcr-wallet`):** `fee_sponsorship.rs` (`covered_fee_digest`, `sign_covered_fee`) and `xcr-gateway`'s `/api/cover-fee` endpoint already exist, but `xcr-wallet` and `xcr-tui-wallet` still require a new user to hold `XCR` before registering an `Account`, claiming a voucher/cash-link, or registering `@name.xcr`.
-* **Requirement:** Allow `xcr-wallet` and `xcr-tui-wallet` to attach an optional sponsor signature (from a local miner node, merchant gateway, or invite link) to first-time `RegisterAccount` and `@handle.xcr` registration requests so a brand-new user can onboard with `0 XCR` balance in under 10 seconds.
+### `IFR-06` — Zero-balance sponsored onboarding (`cover-fee`) in `xcr-wallet` & `xcr-console`
+* **Audited gap (`xcr-contracts/src/fee_sponsorship.rs`, `xcr-gateway`, `xcr-wallet`):** `fee_sponsorship.rs` (`covered_fee_digest`, `sign_covered_fee`) and `xcr-gateway`'s `/api/cover-fee` endpoint already exist, but `xcr-wallet` and `xcr-console` still require a new user to hold `XCR` before registering an `Account`, claiming a voucher/cash-link, or registering `@name.xcr`.
+* **Requirement:** Allow `xcr-wallet` and `xcr-console` to attach an optional sponsor signature (from a local miner node, merchant gateway, or invite link) to first-time `RegisterAccount` and `@handle.xcr` registration requests so a brand-new user can onboard with `0 XCR` balance in under 10 seconds.
 
-### `IFR-07` — Encrypted local activity feed & decrypted stealth memos in `xcr-tui-wallet`
-* **Audited gap (`xcr-tui/src/wallet_ops.rs`, `xcr-wallet`):** `xcr-sdk::EncryptedActivityLog` and 64-byte end-to-end encrypted stealth memos are already recorded by `xcr-wallet`, yet `xcr-tui-wallet` only displays a single `Balance:` line with no recent payment history or incoming memo view.
-* **Requirement:** Add a **Recent activity** view in `xcr-tui-wallet` (and `xcr-tui-wallet history` CLI subcommand) rendering sanitized timestamps, direction, amounts, `@handle` / short-code labels, and decrypted stealth memos from the wallet's AEAD-sealed activity log.
+### `IFR-07` — Encrypted local activity feed & decrypted stealth memos in `xcr-console`
+* **Audited gap (`xcr-console-wallet/src/ops.rs`, `xcr-wallet`):** `xcr-sdk::EncryptedActivityLog` and 64-byte end-to-end encrypted stealth memos are already recorded by `xcr-wallet`, yet `xcr-console` only displays a single `Balance:` line with no recent payment history or incoming memo view.
+* **Requirement:** Add a **Recent activity** view in `xcr-console` (and `xcr-console history` CLI subcommand) rendering sanitized timestamps, direction, amounts, `@handle` / short-code labels, and decrypted stealth memos from the wallet's AEAD-sealed activity log.
 
 ### `IFR-08` — Turnkey HTTP-402 paid-API reverse proxy in `xcr-gateway`
 * **Audited gap (`xcr-gateway`):** `xcr-gateway` already verifies finalized `FastTransfer` receipts and sub-bit payment-channel ticks (`paychan_tick_subbit`), but wrapping an existing REST or AI inference endpoint still requires custom integration code.
 * **Requirement:** Add a zero-code CLI mode (`xcr-gateway --proxy-upstream http://127.0.0.1:8000 --price-bits 100`) that returns `HTTP 402 Payment Required` with a machine-readable Credits invoice / channel challenge and forwards requests upstream the instant a valid 1-RTT `FastTransfer` receipt or sub-bit channel tick is presented—giving developers instant, non-custodial machine-to-machine API monetisation on Day 1.
 
 ### `IFR-21` — Handle-first onboarding, multi-profile wallet login, owner-signed `@handle` mining policy & device pairing
-* **Audited gap (`xcr-tui/src/{layout.rs, wallet_ops.rs, node_ops.rs}`, `xcr-node`, `xcr-wallet`):**
+* **Audited gap (`xcr-console-node/src/layout.rs`, `xcr-console-wallet/src/ops.rs`, `xcr-node`, `xcr-wallet`):**
   1. **Single unnamed `wallet.xcr`:** Only one wallet file can exist per directory; a second user logging onto a shared machine cannot open their wallet without overwriting the first user's file.
   2. **Unsigned `node/pay_to` hijacking:** `PAY_TO_FILE` is an unauthenticated `33`-byte file, so any second user who clicks *Pay this wallet* silently redirects the machine's mining rewards away from the node owner—while sharing a single 24-word seed between roommates or teammates exposes `100%` of funds with zero audit trail.
   3. **Disconnected handle & node setup:** Users want to pick `@name.xcr` + local PIN/passphrase + 24 words once, and thereafter point any node at `@name.xcr` (without copying hex keys or exposing their 24 words on a server or shared machine). Storing an encrypted seed + 6-digit PIN on-chain is forbidden because `10^6` PIN combinations can be brute-forced offline from public ledger state in under a second.
 * **Requirement:**
   * **Security invariant:** `@name.xcr -> (Account, PublicKey, StealthMetaAddress)` lives persistently on-chain (`handles.rs`); 24-word spending seeds never touch the network, and local PIN/passphrase unlock enforces local rate-limiting / OS-keychain protection.
   * **Handle-first onboarding + pending auto-claim:** First-time setup collects desired `@name.xcr` + local unlock secret + 24-word backup in one flow, saving `@name.xcr` as *pending auto-claim* at `0 XCR` and registering it on-chain automatically the moment the wallet mines or receives `>= 0.10 XCR` (or immediately via `IFR-06` sponsorship).
-  * **Zero-secret "Mine-to-Handle" (`--pay-to @name.xcr`):** Allow `MeshNode` and `xcr-tui-node` to accept `@name.xcr` directly as a mining target, resolving `@name.xcr -> owner -> current PublicKey` from local ledger state on every epoch boundary (automatically following `key_rotation`) with zero secret keys or PINs stored on the node.
+  * **Zero-secret "Mine-to-Handle" (`--pay-to @name.xcr`):** Allow `MeshNode` and `xcr-console peer` to accept `@name.xcr` directly as a mining target, resolving `@name.xcr -> owner -> current PublicKey` from local ledger state on every epoch boundary (automatically following `key_rotation`) with zero secret keys or PINs stored on the node.
   * **Named local profiles (`wallets/<handle>.wallet`) + Owner-Signed Reward Policy (`pay_to.policy`):**
     * Support multiple isolated local profiles (`Select profile: @alice.xcr | @bob.xcr | + Add wallet`, keeping legacy `wallet.xcr` working seamlessly) against one shared local node.
     * Bind node reward ownership via a signed `pay_to.policy` created by the initial node owner so guest wallet logins never hijack mining rewards, while supporting an optional **Epoch Reward Split** (e.g. `@alice.xcr 50% / @bob.xcr 50%` rotating epoch-by-epoch into each person's own private wallet, or into a `multisig_accounts` shared household account).
@@ -87,28 +87,28 @@ Changing packet layouts or Epoch-0 admission rules is effortless before Genesis 
 
 ### `IFR-09` — Epoch-`0..60` launch-hour cloud-Sybil shield
 * **Why before Genesis:** At `t = 0`, accumulated PoNC work history is zero and initial `min_cpu_zero_bits` starts low (`10` bits). An attacker renting a short burst of cloud VMs during Hour 1 must not be able to capture `>= 15 / 21` (`2f + 1`) Epoch-1 committee seats even though `SR-02` enforces a 7-seat rotation cap thereafter.
-* **Requirement (`xcr-consensus/src/committee.rs`, `xcr-net-operator/src/epoch.rs`):**
+* **Requirement (`xcr-consensus/src/committee.rs`, `xcr-epoch-kernel/src/epoch.rs`):**
   1. **Equal `1`-seat lottery weight during Epochs `0..60`:** Every distinct miner meeting the epoch share floor receives equal `1`-unit committee-lottery weight during the first hour (while `100 XCR/epoch` mining rewards remain strictly proportional to sealed PoNC work).
   2. **Subnet diversity cap:** Limit committee and peer-directory concentration per `/16` IPv4 block and `/48` IPv6 prefix so one cloud datacentre region cannot monopolise committee seats.
   3. **Calibrated Mainnet Genesis floor:** Raise `NetworkProfile::Mainnet`'s Epoch-0 initial `min_cpu_zero_bits` from `10` bits (~1 ms) to `13–14` bits (~8–16 ms per share) so Hour-1 share floods require genuine sustained CPU work from the very first minute.
 
 ### `IFR-10` — 1-RTT direct stealth-output spending (`StealthUtxo -> StealthUtxo`)
-* **Why before Genesis:** On Mainnet launch, `shielded_pool_deposits` remains closed until external audit of `xcr-stark` ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §2). Today, spending a `StealthUtxo` requires claiming it into a public `Account` at the 60-second epoch seal before re-spending—both adding a 60-second delay and linking the recipient's stealth coin to a permanent public balance.
-* **Requirement (`xcr-types/src/transactions.rs`, `xcr-node/src/mesh_node/fast_pay.rs`):** Add a fast-path input variant (or `DirectStealthTransfer`) that locks `claim_nullifier` across the 21-seat committee in `~200 ms` (`1` RTT) and emits a fresh recipient `StealthUtxo` (plus optional stealth change output) directly—delivering sub-second, unlinkable Day-1 address privacy using only standard elliptic-curve + `ML-DSA-65` / `ML-KEM-768` primitives.
+* **Why before Genesis:** Mainnet ships with `shielded_pool_deposits: true` enabled at Genesis ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §2–§3), and direct stealth-output spending complements the shielded pool by letting `StealthUtxo` recipients spend stealth outputs directly without first claiming them into a public `Account` at the 60-second epoch seal (eliminating both the 60-second claim delay and public Account linkage).
+* **Requirement (`xcr-primitives/src/transactions.rs`, `xcr-node/src/mesh_node/fast_pay.rs`):** Add a fast-path input variant (or `DirectStealthTransfer`) that locks `claim_nullifier` across the 21-seat committee in `~200 ms` (`1` RTT) and emits a fresh recipient `StealthUtxo` (plus optional stealth change output) directly—delivering sub-second, unlinkable Day-1 address privacy using only standard elliptic-curve + `ML-DSA-65` / `ML-KEM-768` primitives.
 
 ### `IFR-11` — Bind or trim the `FastTransfer` commitment & 672-byte range proof
 * **Why before Genesis ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §2.2):** Every `FastTransfer` currently carries a `32`-byte commitment digest and a `672`-byte `BulletproofRange64` (`~16%` of packet bytes and the majority of fast-path EC verification CPU), while `amount` is already plaintext on the wire and nodes check `amount <= MAX_SUPPLY_BITS` directly without verifying `C - amount·B == gamma·H`.
-* **Requirement (`xcr-types/src/transactions.rs`, `xcr-ledger`):** Before freezing Wire V1, choose one clean invariant:
-  * **Option A (Compact Wire V1 — recommended for public-amount `FastTransfer`):** Make `range_proof` empty/omitted on plaintext-amount `FastTransfer`s (`672 B` saved per tx, `~2×` higher committee fast-path throughput, smaller WAL/archive footprint) and reserve `BulletproofRange64` exclusively for confidential-amount envelopes.
+* **Requirement (`xcr-primitives/src/transactions.rs`, `xcr-state`, `xcr-state-transition`):** Before freezing Wire V1, choose one clean invariant:
+  * **Option A (Compact Wire V1 — implemented for public-amount `FastTransfer`):** Make `range_proof` empty/omitted on plaintext-amount `FastTransfer`s (`672 B` saved per tx, `~2×` higher committee fast-path throughput, smaller WAL/archive footprint) and reserve `BulletproofRange64` exclusively for confidential-amount envelopes.
   * **Option B (Cryptographically bound commitment):** Include the commitment opening check `C == amount·B + gamma·H` in `FastTransfer` validation so the range proof is mathematically bound to the debited `amount`.
 
 ### `IFR-12` — Mandatory transaction expiry horizon (`expires_epoch`)
 * **Why before Genesis:** A signed `FastTransfer` or contract envelope that fails to gather quorum during a transient network split—or is intentionally withheld by a relay or merchant—currently stays valid indefinitely until the sender's `nonce` advances, risking surprise execution hours or days later.
-* **Requirement (`xcr-types/src/transactions.rs`, `xcr-contracts`):** Add `expires_epoch: EpochId` to V1 signed transaction and contract digests (defaulting in wallets to `current_epoch + 10`, bounded to `<= current_epoch + 1_440`). Nodes and committee signers reject any envelope once `current_epoch > expires_epoch`, giving callers deterministic expiry guarantees.
+* **Requirement (`xcr-primitives/src/transactions.rs`, `xcr-contracts`):** Add `expires_epoch: EpochId` to V1 signed transaction and contract digests (defaulting in wallets to `current_epoch + 10`, bounded to `<= current_epoch + 1_440`). Nodes and committee signers reject any envelope once `current_epoch > expires_epoch`, giving callers deterministic expiry guarantees.
 
 ### `IFR-13` — Multi-recipient batch `FastTransfer` (`1..=8` outputs per hybrid signature)
 * **Why before Genesis:** Post-quantum hybrid signatures (`Ed25519 + ML-DSA-65`) are `~3,373 bytes`—roughly `85–90%` of a single payment's wire footprint. Paying 8 contributors, splitting a group tab, or sweeping merchant payouts currently sends 8 separate `~4 KB` transactions (`~32 KB`) across 8 sequential nonces.
-* **Requirement (`xcr-types/src/transactions.rs`, `xcr-ledger`):** Allow `FastTransfer` (or `BatchFastTransfer`) to carry `1..=8` stealth outputs under **one** `(from, nonce)` lock and **one** `3.4 KB` hybrid signature, charging base fee + a small per-additional-output state fee—cutting multi-payout bandwidth, signature verification CPU, and fees by up to **`7.5×`**.
+* **Requirement (`xcr-primitives/src/transactions.rs`, `xcr-state`, `xcr-state-transition`):** Allow `FastTransfer` (or `BatchFastTransfer`) to carry `1..=8` stealth outputs under **one** `(from, nonce)` lock and **one** `3.4 KB` hybrid signature, charging base fee + a small per-additional-output state fee—cutting multi-payout bandwidth, signature verification CPU, and fees by up to **`7.5×`**.
 
 ### `IFR-14` — Stuck-nonce self-cancel (`CancelPendingNonce`) & offline heartbeat batches
 * **Why before Genesis:**
@@ -122,7 +122,7 @@ Changing packet layouts or Epoch-0 admission rules is effortless before Genesis 
 
 ## 3. Launch-week liquidity, everyday commerce & scale multipliers
 
-These six features build directly on contracts and cryptographic primitives already present in `xcr-contracts`, `xcr-sdk` and `xcr-net-relay`, turning Credits into a self-sufficient economy from Week 1 without relying on centralized exchanges or custodians.
+These six features build directly on contracts and cryptographic primitives already present in `xcr-contracts`, `xcr-sdk` and `xcr-p2p`, turning Credits into a self-sufficient economy from Day 1 without relying on centralized exchanges or custodians.
 
 ### `IFR-15` — Automated non-custodial `XCR ↔ BTC (Lightning)` quote responder (`swap-maker`)
 * **Foundation already in repo:** `bolt11_swap.rs`, `atomic_swap_offers.rs` (`htlc`), and `trade_keys` already verify BOLT-11 payment hashes and settle atomic hash-timelocked swaps on-chain.
@@ -140,13 +140,13 @@ These six features build directly on contracts and cryptographic primitives alre
 * **Foundation already in repo:** `xcr-wallet/src/subscriptions.rs` (`SubscriptionBook`) runs client-pushed recurring payments when the user's wallet is open, and `SR-18` (`hygiene.rs`) establishes refundable storage deposits.
 * **Requirement (`xcr-contracts`, `xcr-node`, `xcr-wallet`):** Add an optional on-chain `RecurringMandate { payer, payee, max_amount_per_period, period_epochs, expires_epoch, undo_window_epochs, deposit_bond }` contract so a subscriber's phone can stay powered off for weeks while merchants claim up to `max_amount_per_period` once per period—protected by an optional 24-hour user reversal window and instant 1-RTT `CancelMandate` revocation that refunds `100%` of the storage bond.
 
-### `IFR-19` — Watch-only & treasury audit mode in `xcr-wallet` & `xcr-tui-wallet`
+### `IFR-19` — Watch-only & treasury audit mode in `xcr-wallet` & `xcr-console`
 * **Foundation already in repo:** `xcr-crypto` cleanly separates `Account` public addresses and `StealthKeyPair` viewing keys from `ML-DSA-65` / `Ed25519` spending keys, and `cli_tax_export` exports CSV ledgers.
-* **Requirement (`xcr-wallet`, `xcr-tui-wallet`):** Support importing a **watch-only descriptor** (`address` + stealth viewing key, zero secret spending material) into `xcr-tui-wallet` and `xcr-cli` so miners, merchants and cold-vault owners can monitor live `Account` + `StealthUtxo` balances, incoming memos and tax exports on everyday machines while keeping spending seeds air-gapped.
+* **Requirement (`xcr-wallet`, `xcr-console-wallet`):** Support importing a **watch-only descriptor** (`address` + stealth viewing key, zero secret spending material) into `xcr-console` and `xcr-cli` so miners, merchants and cold-vault owners can monitor live `Account` + `StealthUtxo` balances, incoming memos and tax exports on everyday machines while keeping spending seeds air-gapped.
 
 ### `IFR-20` — Salted short-ID sketch reconciliation for share & contract gossip
-* **Foundation already in repo:** `SR-11` (`xcr-net-relay`) already paces gossip fanout and bounds relay memory.
-* **Requirement (`xcr-net-relay`, `xcr-node`):** Before forwarding `~3.8 KB` post-quantum signed shares or contract envelopes to non-eager mesh peers, exchange compact `64-bit` per-link salted short-ID sketches (`SipHash(link_salt, envelope_id)`) every `250 ms` and transmit full bytes only for missing IDs—reducing steady-state P2P bandwidth by **`75–80%`** at `10,000+` nodes.
+* **Foundation already in repo:** `SR-11` (`xcr-p2p`) already paces gossip fanout and bounds relay memory.
+* **Requirement (`xcr-p2p`, `xcr-node`):** Before forwarding `~3.8 KB` post-quantum signed shares or contract envelopes to non-eager mesh peers, exchange compact `64-bit` per-link salted short-ID sketches (`SipHash(link_salt, envelope_id)`) every `250 ms` and transmit full bytes only for missing IDs—reducing steady-state P2P bandwidth by **`75–80%`** at `10,000+` nodes.
 
 ---
 
@@ -190,10 +190,10 @@ Immediately after Wave A landed, **Wave B (`IFR-09`..`IFR-14`)** was executed ac
 | **`IFR-12`** | Mandatory `expires_epoch` TTL (`<= 1,440` epochs) on `BatchFastTransfer` & `DirectStealthTransfer` | `xcr-primitives/src/transactions.rs`, `xcr-node/src/mesh_node/{fast_pay.rs, fast_path_coordinator.rs}` | V1 signing digest | **Before Genesis** | **Active** |
 | **`IFR-13`** | Multi-recipient `BatchFastTransfer` (`1..=8` outputs under one `3.4 KB` `ML-DSA-65` hybrid signature) | `xcr-primitives/src/transactions.rs`, `xcr-wire-protocol`, `xcr-node/src/mesh_node/fast_pay.rs`, `xcr-wallet/src/batch_fast_pay.rs` | New V1 `disc_tag = 2` | **Before Genesis** | **Active** |
 | **`IFR-14`** | Same-nonce `0`-output priority self-cancel (`cli_cancel_pending_nonce`) & `XCRHBS01` watch-only pre-signed `HeartbeatPing` schedule | `xcr-contracts/src/inheritance.rs`, `xcr-state-transition/src/inheritance.rs`, `xcr-wallet/src/{batch_fast_pay.rs, inheritance.rs}` | `disc_tag = 2` (`0` outputs) + existing `ProofOfLife` | **Before Genesis** | **Active** |
-| **`IFR-15`** | Headless `xcr-cli swap-maker` responder for 3-second non-custodial `XCR ↔ BTC (Lightning)` swaps | `xcr-cli`, `xcr-wallet/src/bolt11_swaps.rs`, `atomic_swap_offers.rs` | None (uses existing HTLC) | **Launch week** | Planned |
-| **`IFR-16`** | Multi-hour adversarial chaos soak (Bitcoin standby -> 25% loss -> `SIGKILL` WAL -> handover -> canary) | `xcr-testnet`, CI scripts | None | **Launch week** | Planned |
-| **`IFR-17`** | Multi-tier constant-product pools (`5 / 30 / 100 bps`) aggregated in `BestPriceSwap` | `xcr-contracts/src/amm_pools.rs`, `xcr-node` | Pool key extension | **Launch week** | Planned |
-| **`IFR-18`** | On-chain bounded pull subscriptions (`RecurringMandate` with refundable bond & undo window) | `xcr-contracts`, `xcr-node`, `xcr-wallet/src/subscriptions.rs` | New contract op | **Launch week** | Planned |
-| **`IFR-19`** | Watch-only & cold-treasury audit descriptors (`Account` + stealth viewing key, zero spend keys) | `xcr-wallet`, `xcr-console-wallet`, `xcr-cli` | Local file only | **Launch week** | Planned |
-| **`IFR-20`** | Salted `64-bit` short-ID sketch reconciliation for PoNC share & contract gossip (`-75..80%` bandwidth) | `xcr-p2p`, `xcr-node` | P2P relay frame | **Launch week** | Planned |
+| **`IFR-15`** | Headless `xcr-cli swap-maker` responder for 3-second non-custodial `XCR ↔ BTC (Lightning)` swaps | `xcr-cli`, `xcr-wallet/src/bolt11_swaps.rs`, `atomic_swap_offers.rs` | None (uses existing HTLC) | **Launch week** | **Active** |
+| **`IFR-16`** | Multi-hour adversarial chaos soak (Bitcoin standby -> 25% loss -> `SIGKILL` WAL -> handover -> canary) | `xcr-testnet/src/chaos_soak.rs`, `xcr-testnet/tests/chaos_soak.rs` | None | **Launch week** | **Active** |
+| **`IFR-17`** | Multi-tier constant-product pools (`5 / 30 / 100 bps`) aggregated in `BestPriceSwap` | `xcr-contracts/src/amm_pools.rs`, `xcr-node` | Pool key extension | **Launch week** | **Active** |
+| **`IFR-18`** | On-chain bounded pull subscriptions (`RecurringMandate` with refundable bond & undo window) | `xcr-contracts`, `xcr-node`, `xcr-wallet/src/subscriptions.rs`, `xcr-cli` (`mandate-*`) | New contract op | **Launch week** | **Active** |
+| **`IFR-19`** | Watch-only & cold-treasury audit descriptors (`xcrwatch1:` / `XCRWCH01`, zero spend keys) | `xcr-contracts/src/watch_uri.rs`, `xcr-wallet/src/watch_only.rs`, `xcr-console-wallet`, `xcr-cli` | Local file only | **Launch week** | **Active** |
+| **`IFR-20`** | Salted `64-bit` short-ID sketch reconciliation for PoNC share & contract gossip (`-75..80%` bandwidth) | `xcr-wire-protocol/src/discovery_wire.rs`, `xcr-p2p/src/sketch_reconcile.rs`, `xcr-node` | P2P relay frame | **Launch week** | **Active** |
 | **`IFR-21`** | Handle-first onboarding + auto-claim, multi-profile wallet login, owner-signed `@handle` reward/split policy & `ML-KEM-768` device pairing | `xcr-console-node/src/layout.rs`, `xcr-console-wallet/src/{profiles.rs, policy_and_pairing.rs}`, `xcr-node/src/mesh_node/identity.rs`, `xcr-sdk/src/device_pairing.rs` | Local policy + P2P pairing | **Integrate today** | **Active** |
