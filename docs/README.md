@@ -10,9 +10,10 @@ These are the protocol, economics, governance and security notes for Credits (`X
 | [Consensus](CONSENSUS_PONC.md) | Proof of Network Compute, the reward ledger, committees and settlement |
 | [Privacy and compliance](ZK_COMPLIANCE.md) | Stealth addresses, confidential amounts, the shielded pool, Proofs of Innocence and receipts |
 | [Security](SECURITY.md) | Memory safety, constant-time cryptography, the threat model and how to verify it |
+| [Coding standards and hardening](CODING_STANDARDS_AND_HARDENING.md) | Non-negotiable defensive Rust, cryptographic, OS-security, wiring, and boundary checklist |
 | [Upgrades](UPGRADES.md) | How the rules change after launch |
 | [Post-launch change boundaries](POST_LAUNCH_CHANGE_BOUNDARIES.md) | What freezes at launch across all 13 repositories, source-comment impact tags, and safe change paths |
-| [Key rotation plan](KEY_ROTATION_PLAN.md) | Key rotation built into every node, dormant until a signalled upgrade |
+| [Key rotation plan](KEY_ROTATION_PLAN.md) | Key rotation active from Mainnet genesis (`KeyRotationRules::DEPLOYMENT`), escape keys, and handler inventory |
 | [Release and operations](RELEASE_AND_OPERATIONS.md) | Multi-repository release order, CI invariants and the security runbook |
 | [Naming migration](NAMING_MIGRATION.md) | Repository, crate and identifier names across the organisation |
 | [Key ceremony](KEY_CEREMONY.md) | Making the 3-of-5 release keys offline, and pinning them afterwards |

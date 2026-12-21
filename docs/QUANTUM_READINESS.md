@@ -2,7 +2,7 @@
 
 # Quantum readiness
 
-**Status:** items 1–16 are done in code (`xcr-crypto`, `xcr-bulletproofs`, `xcr-stark`, `xcr-stark-circuits` and `xcr-contracts` live in `xcr-protocol`; `xcr-release`, `xcr-node`, `xcr-ledger-executor`, `xcr-self-update`, `xcr-sdk` and `xcr-wallet` live in `xcr-core`). Desktop and node update manifests (`DesktopUpdateManifest` V3, `NodeReleaseManifest`) require a hybrid Schnorr + ML-DSA-65 signature (or `k`-of-`n` `HybridMultisig` policy) alongside the pinned classical key; the 3-of-5 release authority is not yet pinned (item 15). The quantum-safe pool (item 14) and the `association_set_air` STARK proofs (`CleanOriginProof`) are live in the code and pass cheating-prover tests; on Mainnet the pool takes deposits only after an external audit (`shielded_pool_deposits`); `xcr-stark` and `xcr-stark-circuits` have not had an external audit. · **Last updated:** 6 December 2026 · **Mainnet launch:** 1 January 2027, 00:00 UTC, or earlier if the network is ready
+**Status:** items 1–16 are done in code (`xcr-crypto`, `xcr-bulletproofs`, `xcr-stark`, `xcr-stark-circuits` and `xcr-contracts` live in `xcr-protocol`; `xcr-release`, `xcr-node`, `xcr-ledger-executor`, `xcr-self-update`, `xcr-sdk` and `xcr-wallet` live in `xcr-core`). Desktop and node update manifests (`DesktopUpdateManifest` V3, `NodeReleaseManifest`) require a hybrid Schnorr + ML-DSA-65 signature (or `k`-of-`n` `HybridMultisig` policy) alongside the pinned classical key; pinning the release authority (`OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` in `xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs`, re-exported by `xcr-release`) is the remaining operator step (item 15). The quantum-safe pool (item 14, Suite `0x02` SHA3-384 STARKs, 60-bit range checks, native-only `asset_id == ZERO`, turnstile, and `CleanSet` `XCS3`) and `association_set_air` STARK proofs (`CleanOriginProof`) ship **enabled at Mainnet genesis (`shielded_pool_deposits: true`)**, alongside active key rotation (`KeyRotationRules::DEPLOYMENT`). Independent external audits have not yet been completed. · **Last updated:** 20 December 2026 · **Mainnet launch:** `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1_798_761_600`)
 
 This document records how quantum computing affects Credits (`XCR`), what we found when we
 checked the claims against the code, and the decisions we made, including *why* each one was
@@ -14,8 +14,10 @@ and stealth address combines classical cryptography with NIST's post-quantum sta
 the new standards. The shielded pool uses hash-based STARKs; the original RingCT pool, which
 was not quantum-safe, was removed before genesis (1 December 2026). Desktop and node update
 manifests require a hybrid Schnorr + ML-DSA-65 signature alongside the pinned classical release
-key; pinning the hybrid release key is the remaining operator step. Account keys cannot be
-rotated yet: rotation is built and dormant until a signalled upgrade (§8, item 9). Nothing here has been externally audited yet.
+key; pinning the hybrid release key is the remaining operator step. Account key rotation
+(§8, item 9) ships active from Mainnet genesis under `KeyRotationRules::DEPLOYMENT`, together
+with durable FORS escape keys, `ReplaceEscapeKey`, and stateless `SLH-DSA-256s` guardian keys.
+Nothing here has been externally audited yet.
 
 **Where to look:** the inventory of every component (§2), bugs found along the way (§3), the
 decisions and their reasons (§5), sizes (§7), accepted limitations (§8), and the status and
@@ -574,14 +576,14 @@ advance, and still favours those doing more work. Rewards stay with every miner.
 8. **Scanning costs one ML-KEM decapsulation per stealth output or pool note.** This is a
    choice: a cheaper, classical pre-filter would leak a little to a quantum attacker (§6.5).
    Wallets spread the work across cores and skip what they have already scanned.
-9. **Account keys cannot be rotated yet.** An account's address commits to one key bundle for
-   life (D4) until key rotation is switched on. Rotation is built into every node (the rule in
-   `xcr-contracts/src/key_rotation/`, the key record in the ledger, committed through
-   `AccountState::aux_commitment`, and the requests that run it), dormant until a signalled
-   upgrade; it is not available on any network until then
-   ([KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md)). Until it is switched on, the remedy for a leaked
-   account key is to move funds to a new wallet ([GETTING_STARTED.md](GETTING_STARTED.md)
-   §6 says how, and what the move reveals). Guardian keys do rotate (item 12).
+9. **Account key rotation ships active from Mainnet genesis (`KeyRotationRules::DEPLOYMENT`).**
+   Every node carries the rule in `xcr-contracts/src/key_rotation/`, the `KeyRecord` in the ledger
+   committed through `AccountState::aux_commitment`, durable hash-based FORS escape keys,
+   escape-signed `ReplaceEscapeKey`, stateless `SLH-DSA-256s` guardian keys, and active rotated-account
+   wallet support ([KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md)). Rotation cannot change a wallet's
+   stealth meta-address or outrun an attacker who already holds an unrestricted stolen seed, so for
+   a suspected seed compromise follow [GETTING_STARTED.md](GETTING_STARTED.md) §6. Guardian keys
+   also rotate (item 12).
 
 ---
 
@@ -602,7 +604,7 @@ advance, and still favours those doing more work. Rewards stay with every miner.
 | 11 | ~~Label the shielded pool "not quantum-safe" in the wallet and docs (§6.7)~~ | — | Not needed: the original RingCT pool was removed (2026-12-01) |
 | 12 | Guardian key rotation for wallets restored from seed (§3.1, §6.2) | No | Done |
 | 13 | Replace timestamp-derived secrets with OS cryptographic randomness, and move people off keys made before (§3.4) | **Required, urgent** | Done in code. Release key and validators’ mainnet wallets replaced on 30 November 2026 (§3.4) |
-| 14 | Quantum-safe STARK shielded pool with viewing keys (§6.7) | No | Built (stages 1-5) and live; not yet externally audited, so Mainnet deposits stay closed until an audit signs off |
+| 14 | Quantum-safe STARK shielded pool with viewing keys (§6.7) | No | Built (stages 1-5) and **active from Mainnet genesis** (`shielded_pool_deposits: true`, Suite `0x02` SHA3-384 STARKs, turnstile, `CleanSet` `XCS3`); independent external audit recommended |
 | 15 | Post-quantum (hybrid) desktop release-signing manifest (`XCR.DESKTOP.UPDATE_MANIFEST.V3`, §2) | No | Required by every updater (`xcr_release::ReleaseAuthority`); the release key must be pinned before the next release |
 | 16 | Air-gapped cold signing: hybrid-only `xcrsigned2_` reply carried as QR parts; `xcrsigned1_` retired | No | Done |
 
@@ -845,8 +847,8 @@ with no dependencies, for all three parameter sets (Credits uses ML-KEM-768).
   member order. It is valid only if there are at least k of them and every one verifies. It goes
   through the same `verify_account_spend` rule as any other account, so nodes needed no new
   spend logic. Mainnet accepts multisig accounts alongside hybrid ones (D1).
-- **Wallets:** `xcrmsig1_` shares the policy, and `xcrshare1_` carries one member's signature
-  over an `xcrunsigned1_` cold transfer. The CLI has `multisig-create --threshold k --members
+- **Wallets:** `xcrmsig1_` shares the policy, and `xcrmsigshare1_` carries one member's signature
+  over an `xcrunsigned1_` cold transfer (disambiguated from Shamir `xcrshare1_`). The CLI has `multisig-create --threshold k --members
   <66-hex keys>`, `multisig-sign --policy --unsigned` and `multisig-combine --policy
   --signatures --unsigned`, which gives the `xcrsigned2_` reply (item 16). The live gateway's card 10 signs as one member. The FROST code, its
   CLI commands and the gateway's `/api/frost/split` are removed.
@@ -1180,7 +1182,7 @@ verifier, the base of the quantum-safe shielded pool (§6.7).
   optional, that attacker only had to leave it out, or sign with a hybrid key of their own.
   Signed updates are the channel most nodes receive upgrades through, including protocol version
   and required-by-epoch metadata ([UPGRADES.md](UPGRADES.md)).
-- **Implemented (`xcr-release/src/release_authority.rs`, `desktop_update.rs`, `node_update.rs`):**
+- **Implemented (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs`, re-exported by `xcr-release/src/release_authority.rs`, `desktop_update.rs`, `node_update.rs`):**
   one `ReleaseAuthority` holds the classical key and one pinned quantum-safe key, either a single
   `HybridSchnorr25519MlDsa65` key or a `k`-of-`n` `HybridMultisig` policy. A desktop or node
   manifest verifies only if its classical signatures are valid **and** it carries a signature
@@ -1228,7 +1230,7 @@ nothing else, and it crosses the air gap as QR codes (`xcr-sdk/src/cold_sign.rs`
   passes `verify_account_spend`, the rule every node applies, with both halves checked against
   the bundle in the signature. A reply's first part starts with the transfer id, so a reply to
   another transfer is refused as soon as that part is read.
-- **Multisig:** member shares (`xcrshare1_`) were already full hybrid signatures and policies
+- **Multisig:** member shares (`xcrmsigshare1_`) were already full hybrid signatures and policies
   already refused Schnorr-only members (item 10). The combined signature now leaves as an
   `xcrsigned2_` reply like any other.
 - **CLI:** `cold-prepare` refuses a watch-only key that isn't hybrid or hybrid multisig.
@@ -1244,7 +1246,7 @@ nothing else, and it crosses the air gap as QR codes (`xcr-sdk/src/cold_sign.rs`
   broadcast against a real node for a first and a second spend, and shows a Schnorr-only account
   and reply refused on a devnet node that registers such accounts.
 - **Wire change:** wallets that show or scan the cold-signing reply must move to `xcrsigned2_`
-  and QR parts together; the request (`xcrunsigned1_`) and member shares (`xcrshare1_`) are
+  and QR parts together; the request (`xcrunsigned1_`) and member shares (`xcrmsigshare1_`) are
   unchanged.
 - **Checked recipient (`xcrunsigned2_`):** an `xcrunsigned1_` request names only a one-time
   address, so the offline device can't tell who it pays. `cold-prepare` now writes an

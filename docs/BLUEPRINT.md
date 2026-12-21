@@ -2,7 +2,7 @@
 
 # Credits (`XCR`) — Architecture Blueprint
 
-> **Version:** 0.5.8 (December 2026) · **Target Mainnet Launch:** 1 January 2027 at 00:00 UTC (`1,798,761,600`), or earlier once readiness gates pass *(current source holds freeze Wave D early-launch constants `2026-12-09T20:51:22Z` / BTC checkpoint `979_261` pending final launch lock)*
+> **Version:** 0.5.8 (December 2026) · **Mainnet Launch:** `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1_798_761_600`, chain ID `xcr-mainnet-2027`)
 
 This blueprint provides a high-level architectural overview of **Credits (`XCR`)**: its core design commitments, how it compares with existing payment rails, how its two-layer consensus separates Sybil-resistant participation from sub-second finality, and how the multi-repository codebase is organised.
 
@@ -12,7 +12,7 @@ Related specifications: [Whitepaper](WHITEPAPER.md) · [Consensus (`PoNC`)](CONS
 
 ## Core Design Commitments
 
-1. **Verifiable Fair Launch:** Zero premine, venture allocation, or founder reserve. Mainnet epoch 0 (`xcr-mainnet-2027`) anchors deterministically to the first Bitcoin block timestamped at or after genesis (`2027-01-01T00:00:00Z`, Unix `1,798,761,600`—or an earlier readiness timestamp) once buried under six subsequent Bitcoin confirmations.
+1. **Verifiable Fair Launch:** Zero premine, venture allocation, or founder reserve. Mainnet epoch 0 (`xcr-mainnet-2027`) anchors deterministically to the first Bitcoin block timestamped at or after genesis (`2027-01-01T00:00:00Z`, Unix `1,798,761,600`) once buried under six subsequent Bitcoin confirmations.
 2. **One issuance schedule:** From epoch 0, XCR is issued on a fixed, declining schedule with no price oracle, no basket, and no loan between people. Each seal publishes verified compute per credit. That rate is a measure. It does not move credits.
 3. **Participation from Everyday Hardware:** Consumer laptops and desktops participate from genesis via a memory-hard CPU workload, while GPUs and dedicated servers supply zero-knowledge proving capacity strictly when transaction demand requires it.
 4. **Post-Quantum Security from Genesis:** Accounts, validator votes, multisig, P2P transport encryption, and stealth addresses combine battle-tested classical primitives with NIST-standardised post-quantum cryptography (`ML-DSA-65` and `ML-KEM-768`).
@@ -77,10 +77,10 @@ flowchart TD
 
 - **Double-Bar V.** Combines `∀` (U+2200, "for all") and "V" ("verified value") with parallel currency bars. It can be written by hand in three strokes.
 - **Why `XCR`.** Under ISO 4217 conventions, an `X` prefix marks a currency not issued by a single state (`XAU`, `XAG`, `XDR`).
-- **Units (exact `u64` integers).**
-  - `1.000000 XCR` is one Credit (1,000,000 bits).
-  - `0.010000 XCR` is one Chip (10,000 bits).
-  - `0.000001 XCR` is one bit, the smallest unit.
+- **Units (exact 12-decimal `Amount(u128)` integers).**
+  - `1.000000000000 XCR` is one Credit (`1,000,000,000,000` bits = `10^12` bits).
+  - `0.010000000000 XCR` is one Chip (`10,000,000,000` bits = `10^10` bits).
+  - `0.000000000001 XCR` is one bit (`10^-12 XCR`), the smallest on-chain unit (with `10^-18 XCR` off-chain sub-bits in payment channels).
 
 ---
 
@@ -94,7 +94,7 @@ Credits is organised across [`github.com/xcr-org`](https://github.com/xcr-org) (
 - **`xcr-keys`**: Air-gapped phrase-derived key-ceremony utility (`crates/xcr-operator-keys`, providing `xcr-operator-keys` and `xcr-keys`, zero third-party Rust crates).
 - **`xcr-gateway`**, **`xcr-web-wallet`**, **`xcr-explorer`**, **`xcr-evm-swaps`**: Zero-dependency headless HTTP/JSON-RPC payment gateway workspace (5 crates: `xcr-http-kit`, `xcr-tx-broadcaster`, `xcr-merchant-pos`, `xcr-http402`, `xcr-gateway`), plus dedicated repositories for the loopback browser wallet (`xcr-web-wallet`), public status snapshotter (`xcr-explorer`), and immutable Solidity EVM atomic-swap contract (`xcr-evm-swaps/CreditAtomicSwap.sol`).
 - **`xcr-ui`**: Shared `#![forbid(unsafe_code)]` `egui` design system (`xcr-ui`) and unified feature-gated multi-chain library (`xcr-multichain`).
-- **`xcr-mobile`**: Unified mobile wallet engine (`xcr-mobile`) with native `android/` (`NativeActivity`, Hardware Keystore JNI, NDK Camera2 QR scanner, 16 KB ELF page alignment) and `ios/` (`UIKit`, Keychain + Face ID/Touch ID, AVFoundation QR scanner) apps, consolidating the retired standalone `xcr-android` and `xcr-ios` repositories.
+- **`xcr-mobile`**: Unified mobile wallet engine (`xcr-mobile`) with native `android/` (`NativeActivity`, Hardware Keystore JNI, NDK Camera2 QR scanner, 16 KB ELF page alignment) and `ios/` (`UIKit`, Keychain + Face ID/Touch ID, AVFoundation QR scanner) apps, consolidating the retired standalone Android and iOS mobile repositories.
 - **`xcr-desktop`**: Credits Desktop for Linux and Windows (published after the Day-1 `xcr-console` launch; macOS later), with `wgpu` prover, embedded background node, Safety Vault, built-in exchange, Bitcoin & Litecoin swaps, and signed updater.
 - **`xcr-websites`**: Static websites (`xcr-credits.com`, `.org`, `.dev`, `.net`), brand kit, and source-generated reference checkers (`scripts/dev-site.rs`).
 

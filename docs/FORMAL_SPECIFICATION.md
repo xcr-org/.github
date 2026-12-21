@@ -82,7 +82,7 @@ From a 32-byte master seed $S$ (carrying the V2 version mark $\text{domain\_hash
 
 ### 3.2 Hash-only escape key (`FORS-SHA256-32x8`)
 
-This key signs a key rotation when the account's ordinary signature algorithms can no longer be trusted (§8.5). Key rotation is built and dormant until a signalled upgrade switches it on, so no node accepts a signature of this kind today.
+This key signs a key rotation (or escape-key replacement via `ReplaceEscapeKey`) when the account's ordinary signature algorithms can no longer be trusted (§8.5). Key rotation ships active from Mainnet genesis under `ProtocolRules::key_rotation = KeyRotationRules::DEPLOYMENT`.
 
 - $K = 32$ binary Merkle trees of height $A = 8$ ($256$ leaves/tree).
 - Public seed $P_s = \text{domain\_hash}(\texttt{"XCR.FORS.PUB\_SEED.V1"}, [S])$.
@@ -169,7 +169,7 @@ The test [`crates/xcr-cli/tests/canonical_century_vectors.rs`](https://github.co
 
 ## 8. Contract rules added before genesis
 
-The rules in this section are written and tested in `xcr-contracts` (and, for wallet helpers, `xcr-sdk`), and their digests are pinned in `crates/xcr-sdk/tests/vectors/signing_digests.txt`. The node enforces all of them; key rotation (§8.5) is built into every node and dormant until a signalled upgrade switches it on. Each is a pure function of plain inputs: a handler passes it what the ledger holds and the time or epoch of the seal that runs the operation (`CONSENSUS_PONC.md` §4.2.1), never a node's own clock.
+The rules in this section are written and tested in `xcr-contracts` (and, for wallet helpers, `xcr-sdk`), and their digests are pinned in `crates/xcr-sdk/tests/vectors/signing_digests.txt`. The node enforces all of them, including key rotation (§8.5), which ships active from Mainnet genesis under `KeyRotationRules::DEPLOYMENT`. Each is a pure function of plain inputs: a handler passes it what the ledger holds and the time or epoch of the seal that runs the operation (`CONSENSUS_PONC.md` §4.2.1), never a node's own clock.
 
 ### 8.1 Lane payments with an earliest time, and subscriptions (`xcr_contracts::lanes`)
 
@@ -238,13 +238,13 @@ A payer streams value over a channel by signing a growing running total. There a
 
 $$\text{tick} = \text{chain\_domain\_hash}(\texttt{"XCR.PAYCHAN.TICK.V2"}, \text{chain}, [\text{channel}, \text{LE}_{64}(\text{bits})]) \qquad \text{subtick} = \text{chain\_domain\_hash}(\texttt{"XCR.PAYCHAN.SUBBIT\_TICK.V2"}, \text{chain}, [\text{channel}, \text{LE}_{128}(\text{pico})])$$
 
-The domains differ and so do the lengths of the amount part (8 and 16 bytes), and `domain_hash` frames both (§2.1), so the two digests differ for every channel and every pair of amounts. A signature over a sub-bit total of 5,000,000 pico-XCR (5 bits) can therefore never be presented as a whole-bit voucher for 5,000,000 bits (5 XCR), nor the reverse. Both digests are pinned.
+The domains differ and so do the lengths of the amount part, and `domain_hash` frames both (§2.1), so the two digests differ for every channel and every pair of amounts. With `1 XCR = 10^12 bits` (`Amount(u128)`) and `1 bit = 10^6 sub-bits` (`10^-18 XCR`), a signature over a sub-bit total of 5,000,000 sub-bits (5 bits) can therefore never be presented as a whole-bit voucher for 5,000,000 bits (`0.000005 XCR`), nor the reverse. Both digests are pinned.
 
 **The rule for either kind** is `ChannelCloseProof::{WholeBit, SubBit}` with one function, `settle_amount_bits(channel_id, payer_pubkey, deposit, already_settled)`, which returns the channel's new settled total in bits. Both closes, `ClosePayChannel` (request tag 20, whole-bit) and `ClosePayChannelSubBit` (tag 201), run it and then pay out alike (`crates/contracts/xcr-state-transition/src/paychan.rs`):
 
 1. The voucher names this channel, or it is refused.
-2. $C = \text{deposit} + \text{already\_settled}$ is everything the channel ever held (refused if it does not fit 64 bits).
-3. A whole-bit voucher for more than $C$ is refused. A sub-bit voucher is worth $\min(\lfloor \text{pico} / 10^6 \rfloor, C)$ bits: the fraction of a bit is never paid and stays with the payer, and a total above $C$ pays the payee everything the channel held and no more.
+2. $C = \text{deposit} + \text{already\_settled}$ is everything the channel ever held (refused if it overflows `u128`).
+3. A whole-bit voucher for more than $C$ is refused. A sub-bit voucher is worth $\min(\lfloor \text{sub\_bits} / 10^6 \rfloor, C)$ bits: the fraction of a bit is never paid and stays with the payer, and a total above $C$ pays the payee everything the channel held and no more.
 4. The signature is the stored payer key's, over the digest of the voucher's own kind. There is no close without a signed voucher.
 5. A voucher worth zero bits, or worth no more than `already_settled`, is refused, before expiry and after it. A close always pays the payee more than before.
 
@@ -286,7 +286,7 @@ and `check_copilot_cancel` accepts iff the presented key equals the send's `copi
 
 ### 8.5 Changing an account's key (`xcr_contracts::key_rotation`)
 
-**Status: built, dormant until a signalled upgrade; not available on any network until then.** Every node carries the rule below, the ledger record it writes and the requests that run it, and every handler asks the ledger who may act for an account. All of it is switched off by `ProtocolRules::key_rotation` (`KeyRotationRules::OFF` in every network's rule table), and a node refuses both requests with `xcr_state_transition::key_rotation::NOT_ACTIVE` until a signalled upgrade ([UPGRADES.md](UPGRADES.md) §3) adds a rule-table entry that switches it on. Until then no account has a key record, so the ledger, its state root and every message are byte for byte what they were before the feature was built: `aux_commitment` is zero on every Account. [KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md) gives the switch, the inventory and the questions still open.
+**Status: active from Mainnet genesis (`KeyRotationRules::DEPLOYMENT`).** Every node carries the rule below, the ledger record (`SetKeyRecord`) it writes, and the requests that run it (`RotateAccountKey`, `RegisterEscapeKey`, `GetKeyRecord`, `ReplaceEscapeKey`), and every handler asks the ledger who may act for an account. On Mainnet (`xcr-mainnet-2027`), `ProtocolRules::key_rotation` is set to `KeyRotationRules::DEPLOYMENT` from Epoch 0; on any schedule with `KeyRotationRules::OFF`, a node refuses rotation requests with `xcr_state_transition::key_rotation::NOT_ACTIVE` until a signalled upgrade ([UPGRADES.md](UPGRADES.md) §3) activates it. [KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md) gives the switch, escape-key rules, and handler inventory.
 
 An address is the hash of the key the account was opened with (`XCR.ACCOUNT.ADDR.V1`). A rotation keeps the address and changes the key, so "this key hashes to this address" stops being the test of who may act. Under the rule the ledger keeps, for an account that has rotated or registered an escape root,
 
@@ -421,9 +421,9 @@ A credit to an address that holds no Account at that seal (it may have been arch
 
 $$\text{id}_{\text{open}} = \text{chain\_domain\_hash}(\texttt{"XCR.POCKET.REGISTER.V1"}, \text{chain}, [a, \text{LE}_{64}(\text{daily\_limit}), \text{LE}_{64}(\text{grant})])$$
 
-(`xcr_contracts::account_registration`). The grant is clamped by the network (zero on Mainnet). Registering an Account that exists changes nothing. An Account opened while its owner claims money into it (a stealth output, a held payment, a drop, a cheque; each signed by the new owner) gets $\text{daily\_limit} = $ `DEFAULT_ACCOUNT_DAILY_LIMIT` $= 250 \cdot 10^6$ bits, as does a miner's reward Account opened by a seal. A cheque cashed to a payee with no Account is one `SettleCheck` record (WAL tag 8) that debits the drawer and carries the payee's new Account holding the amount.
+(`xcr_contracts::account_registration`). The grant is clamped by the network (zero on Mainnet). Registering an Account that exists changes nothing. An Account opened while its owner claims money into it (a stealth output, a held payment, a drop, a cheque; each signed by the new owner) gets $\text{daily\_limit} = $ `DEFAULT_ACCOUNT_DAILY_LIMIT` $= 250 \cdot 10^{12}$ bits (`250 XCR`), as does a miner's reward Account opened by a seal. A cheque cashed to a payee with no Account is one `SettleCheck` record (WAL tag 8) that debits the drawer and carries the payee's new Account holding the amount.
 
-**Free transfers.** A `FreeDailyTransfer` of $x$ from an Account of balance $b$ is accepted only if $b - x \ge 10^6$ bits (`FREE_TRANSFER_MIN_BALANCE_BITS`), at most three a day.
+**Free transfers.** A `FreeDailyTransfer` of $x$ from an Account of balance $b$ is accepted only if $b - x \ge 10^{12}$ bits (`1 XCR`, `FREE_TRANSFER_MIN_BALANCE_BITS`), at most three a day.
 
 **Daily limits for contract spends** (`xcr_state::account_spending`). A node writes `OpenSeal` $(E, t)$ (WAL tag 54) before the operations of the seal of epoch $E$ dated $t$; the seal's day is $d = \lfloor t / 86{,}400 \rfloor$. For every contract record and every Account $p$ whose balance it lowers from $b$ to $b' < b$, except an Account lowered by an `UpsertVaultState` of its own owner's vault, let $x = b - b'$. With $(s, d_p, L)$ the Account's daily spend, current day and daily limit: if $d > d_p$ then $s \leftarrow 0$, $d_p \leftarrow d$; the record is refused if $s + x > L$; otherwise $s \leftarrow s + x$. The same rule, applied when the record is read back from the log, gives the same $(s, d_p)$.
 

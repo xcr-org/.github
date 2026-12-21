@@ -2,7 +2,7 @@
 
 # Credits (`XCR`) testing specification
 
-**Applies to:** `core-0.5.8` (December 2026) · **Status:** active across all five layers · **Mainnet launch:** 1 January 2027, 00:00 UTC, or earlier if the network is ready
+**Applies to:** `core-0.5.8` (December 2026) · **Status:** active across all five layers · **Mainnet launch:** 1 January 2027 (`2027-01-01T00:00:00Z`)
 
 This specification sets out how Credits proves that its code does what its documents say. It exists because a review in December 2026 found documented protections that were written and unit-tested but never called by the running node. The aim is that no document can promise something that a test does not prove, and that every safeguard is tested in the running network, not only in isolation.
 

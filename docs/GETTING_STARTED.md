@@ -52,7 +52,7 @@ The first time you open Credits Desktop, three steps set up your wallet:
 
 **Restoring from a damaged backup.** When you restore a wallet, choose **Restore from a metal plate** to type the groups row by row, marking any you can't read, or **Some words are missing or hard to read** to rebuild a phrase from the words and letters you can still make out. With one word missing, the app offers the few phrases that fit, each with its address. With two words missing, it needs your wallet's address to find the right phrase. All of this is worked out on your own device; nothing is sent to the network. The apps cannot read a plate with the camera; type the groups in.
 
-**When mainnet starts.** Mainnet launches on 1 January 2027 at 00:00 UTC, or earlier if the network is ready. Until then, the app earns on the public practice network.
+**When mainnet starts.** Mainnet launches on 1 January 2027 (`2027-01-01T00:00:00Z`). Until then, the app earns on the public practice network.
 
 ---
 
@@ -116,7 +116,7 @@ We suggest keeping everyday spending money in your Account and moving larger sav
 If your 24 words, your wallet file and its passphrase, or a device that held them may have been seen by someone else, **move your money to a new wallet now**:
 
 1. Make a new wallet on a device you trust and write down its 24 new words.
-2. Pay your Account balance to the new wallet as a private payment—to its shielded address (`address/shielded:…`) where the shielded pool is open, or to its stealth address (`address/private:…`) while the pool is closed on Mainnet—which takes up to a minute. Do this first.
+2. Pay your Account balance to the new wallet as a private payment—to its shielded address (`address/shielded:…`, open on Mainnet from genesis) or stealth address (`address/private:…`)—which confirms in one round trip (or up to a minute for pool deposits). Do this first.
 3. Queue a Safety Vault withdrawal for everything at once. Watch **Withdrawals on their way** for the 24 hours and cancel any withdrawal you did not make. When yours arrives, pay it on to the new wallet the same way.
 4. Register a new `@handle` from the new wallet, and tell the people who pay you to stop using the old one.
 
