@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-label="Credits Fee Split and Network-Set Supply Line Taper">
+  <title>Credits Fee Split and Network-Set Supply Line Taper</title>
+  <defs>
+    <pattern id="fee-split-and-supply-line-dark-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#67707e" opacity="0.24"/>
+    </pattern>
+    <linearGradient id="fee-split-and-supply-line-dark-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="fee-split-and-supply-line-dark-brand-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <marker id="fee-split-and-supply-line-dark-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#4aa8de" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="fee-split-and-supply-line-dark-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#34d399" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="fee-split-and-supply-line-dark-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#67707e" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="fee-split-and-supply-line-dark-aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#fbbf24" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="298" rx="14" fill="#13161b" stroke="#262b33" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="298" rx="14" fill="url(#fee-split-and-supply-line-dark-grid)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="14" width="828" height="34" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <rect x="16" y="14" width="4" height="34" rx="2" fill="#4aa8de"/>
+    <text x="30" y="36" fill="#edf0f5" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Fee Split (70 / 15 / 15) &amp; Network-Set Supply Line Taper</text>
+    <text x="832" y="35" text-anchor="end" fill="#4aa8de" font-size="10.5" font-weight="700" letter-spacing="0.06em">MONETARY STABILITY</text>
+    <rect x="22" y="62" width="571" height="36" rx="6" fill="#3b96d4"/>
+    <rect x="595" y="62" width="120" height="36" rx="4" fill="#20a7c9"/>
+    <rect x="717" y="62" width="121" height="36" rx="6" fill="#7c8798"/>
+    <text x="307" y="84" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">70% Active Workers (CPU · GPU STARK · Edge Relay)</text>
+    <text x="654" y="84" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">15% Pool</text>
+    <text x="776" y="84" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">15% Burn</text>
+    <rect x="22" y="114" width="260" height="166" rx="10" fill="#1b1f26" stroke="#262b33" stroke-width="1.15"/>
+    <rect x="22" y="114" width="260" height="4" rx="2" fill="#4aa8de"/>
+    <text x="38" y="142" fill="#edf0f5" font-size="13.5" font-weight="700">Workers · 70%</text>
+    <text x="38" y="160" fill="#9da5b4" font-size="11">Paid every 60-second epoch seal</text>
+    <line x1="38" y1="172" x2="266" y2="172" stroke="#262b33" stroke-width="1"/>
+    <circle cx="44" cy="190" r="3" fill="#4aa8de"/>
+    <text x="55" y="194" fill="#edf0f5" font-size="11.2">Rewards real compute &amp; forwarding</text>
+    <circle cx="44" cy="218" r="3" fill="#4aa8de"/>
+    <text x="55" y="222" fill="#edf0f5" font-size="11.2">Self-spamming fees always loses ≥ 30%</text>
+    <circle cx="44" cy="246" r="3" fill="#4aa8de"/>
+    <text x="55" y="250" fill="#edf0f5" font-size="11.2">Zero premine, zero insider cut</text>
+    <rect x="298" y="114" width="260" height="166" rx="10" fill="#1b1f26" stroke="#262b33" stroke-width="1.15"/>
+    <rect x="298" y="114" width="260" height="4" rx="2" fill="#1888b8"/>
+    <text x="314" y="142" fill="#edf0f5" font-size="13.5" font-weight="700">Endurance Pool · 15%</text>
+    <text x="314" y="160" fill="#9da5b4" font-size="11">Drips 1 / 525,600 per epoch (1 yr)</text>
+    <line x1="314" y1="172" x2="542" y2="172" stroke="#262b33" stroke-width="1"/>
+    <circle cx="320" cy="190" r="3" fill="#1888b8"/>
+    <text x="331" y="194" fill="#edf0f5" font-size="11.2">Smooths security budget in quiet eras</text>
+    <circle cx="320" cy="218" r="3" fill="#1888b8"/>
+    <text x="331" y="222" fill="#edf0f5" font-size="11.2">Receives tapered burn when S ≤ L</text>
+    <circle cx="320" cy="246" r="3" fill="#1888b8"/>
+    <text x="331" y="250" fill="#edf0f5" font-size="11.2">Fully on-chain, no admin keys</text>
+    <rect x="574" y="114" width="264" height="166" rx="10" fill="#1b1f26" stroke="#262b33" stroke-width="1.15"/>
+    <rect x="574" y="114" width="264" height="4" rx="2" fill="#34d399"/>
+    <text x="590" y="142" fill="#edf0f5" font-size="13.5" font-weight="700">Supply Line Taper · 15%</text>
+    <text x="590" y="160" fill="#9da5b4" font-size="11">L = rolling 1-year fee sum</text>
+    <line x1="590" y1="172" x2="822" y2="172" stroke="#262b33" stroke-width="1"/>
+    <circle cx="596" cy="190" r="3" fill="#34d399"/>
+    <text x="607" y="194" fill="#edf0f5" font-size="11.2">Above line (S &gt; L): tapers smoothly</text>
+    <circle cx="596" cy="218" r="3" fill="#34d399"/>
+    <text x="607" y="222" fill="#edf0f5" font-size="11.2">At/below line (S ≤ L): burn ≤ issuance</text>
+    <circle cx="596" cy="246" r="3" fill="#34d399"/>
+    <text x="607" y="250" fill="#edf0f5" font-size="11.2">Monotonic approach · never oscillates</text>
+  </g>
+</svg>

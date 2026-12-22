@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" aria-label="Credits Four-Layer Protocol Architecture">
+  <title>Credits Four-Layer Protocol Architecture</title>
+  <defs>
+    <pattern id="layered-architecture-dark-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#67707e" opacity="0.24"/>
+    </pattern>
+    <linearGradient id="layered-architecture-dark-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="layered-architecture-dark-brand-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <marker id="layered-architecture-dark-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#4aa8de" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="layered-architecture-dark-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#34d399" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="layered-architecture-dark-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#67707e" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="layered-architecture-dark-aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#fbbf24" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="378" rx="14" fill="#13161b" stroke="#262b33" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="378" rx="14" fill="url(#layered-architecture-dark-grid)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="14" width="828" height="34" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <rect x="16" y="14" width="4" height="34" rx="2" fill="#4aa8de"/>
+    <text x="30" y="36" fill="#edf0f5" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Credits (XCR) — Four-Layer Protocol Architecture</text>
+    <text x="832" y="35" text-anchor="end" fill="#4aa8de" font-size="10.5" font-weight="700" letter-spacing="0.06em">SYSTEM OVERVIEW</text>
+    <rect x="18" y="60" width="824" height="70" rx="11" fill="#0f1217" stroke="#67707e" stroke-width="1.15" stroke-dasharray="5 4"/>
+    <text x="32" y="78" fill="#9da5b4" font-size="10" font-weight="700" letter-spacing="0.07em">LAYER 3 · APPLICATIONS, CUSTODY &amp; COMMERCE</text>
+    <rect x="30" y="85" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="126" y="101" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">Mobile &amp; Desktop</text>
+    <text x="126" y="115" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">Self-custody UX</text>
+    <rect x="232" y="85" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="328" y="101" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">24h Safety Vault</text>
+    <text x="328" y="115" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">Cancellable + Duress</text>
+    <rect x="434" y="85" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="530" y="101" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">Merchant Gateway</text>
+    <text x="530" y="115" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">HTTP 402 &amp; Invoices</text>
+    <rect x="636" y="85" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="732" y="101" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">CLI · Console · SDK</text>
+    <text x="732" y="115" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">40-FPS TUI &amp; Rust API</text>
+    <rect x="18" y="140" width="824" height="70" rx="11" fill="#0f1d2a" stroke="#2c6b96" stroke-width="1.15" stroke-dasharray="5 4"/>
+    <text x="32" y="158" fill="#4aa8de" font-size="10" font-weight="700" letter-spacing="0.07em">LAYER 2 · ROTATING BFT FAST-PAY &amp; DETERMINISTIC CONTRACTS</text>
+    <rect x="30" y="165" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="126" y="181" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">Fast-Pay Committee</text>
+    <text x="126" y="195" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">≤ 21 nodes · ~0.2 s</text>
+    <rect x="232" y="165" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="328" y="181" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">Native AMM &amp; Orders</text>
+    <text x="328" y="195" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">Deterministic clearing</text>
+    <rect x="434" y="165" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="530" y="181" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">Private Transfers</text>
+    <text x="530" y="195" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">Stealth &amp; ZK Pool</text>
+    <rect x="636" y="165" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="732" y="181" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">Atomic Swaps</text>
+    <text x="732" y="195" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">BTC · LTC · EVM HTLC</text>
+    <rect x="18" y="220" width="824" height="70" rx="11" fill="#0c1f19" stroke="#1f7a58" stroke-width="1.15" stroke-dasharray="5 4"/>
+    <text x="32" y="238" fill="#34d399" font-size="10" font-weight="700" letter-spacing="0.07em">LAYER 1 · PROOF OF NETWORK COMPUTE (60-SECOND EPOCH SHARE-DAG)</text>
+    <rect x="30" y="245" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="126" y="261" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">CPU-Fair PoNC VM</text>
+    <text x="126" y="275" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">Ordinary computers</text>
+    <rect x="232" y="245" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="328" y="261" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">GPU STARK Folding</text>
+    <text x="328" y="275" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">Recursive state proofs</text>
+    <rect x="434" y="245" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="530" y="261" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">Edge Relay Rewards</text>
+    <text x="530" y="275" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">Verified peer forwarding</text>
+    <rect x="636" y="245" width="192" height="36" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="732" y="261" text-anchor="middle" fill="#edf0f5" font-size="12" font-weight="650">Supply Line &amp; Split</text>
+    <text x="732" y="275" text-anchor="middle" fill="#9da5b4" font-size="10.2" font-weight="500">70 / 15 / 15 + taper</text>
+    <rect x="18" y="300" width="824" height="64" rx="11" fill="url(#layered-architecture-dark-brand-h)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+    <text x="34" y="320" fill="rgba(255,255,255,0.88)" font-size="10" font-weight="700" letter-spacing="0.07em">LAYER 0 · POST-QUANTUM CRYPTOGRAPHY &amp; DETERMINISTIC RULES (ZERO EXTERNAL CRATES)</text>
+    <rect x="30" y="329" width="192" height="24" rx="12" fill="rgba(6,20,38,0.38)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+    <text x="126" y="345" text-anchor="middle" fill="#ffffff" font-size="10.8" font-weight="600">Schnorr + ML-DSA-65 (FIPS 204)</text>
+    <rect x="232" y="329" width="192" height="24" rx="12" fill="rgba(6,20,38,0.38)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+    <text x="328" y="345" text-anchor="middle" fill="#ffffff" font-size="10.8" font-weight="600">SLH-DSA-256s (FIPS 205)</text>
+    <rect x="434" y="329" width="192" height="24" rx="12" fill="rgba(6,20,38,0.38)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+    <text x="530" y="345" text-anchor="middle" fill="#ffffff" font-size="10.8" font-weight="600">RPO-256 STARKs</text>
+    <rect x="636" y="329" width="192" height="24" rx="12" fill="rgba(6,20,38,0.38)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+    <text x="732" y="345" text-anchor="middle" fill="#ffffff" font-size="10.8" font-weight="600">Exact u128 (10¹² bits/XCR)</text>
+  </g>
+</svg>

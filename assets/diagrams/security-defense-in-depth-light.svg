@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 340" width="860" height="340" role="img" aria-label="Credits Security Defense-in-Depth">
+  <title>Credits Security Defense-in-Depth</title>
+  <defs>
+    <pattern id="security-defense-in-depth-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="security-defense-in-depth-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="security-defense-in-depth-light-brand-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <marker id="security-defense-in-depth-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="security-defense-in-depth-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="security-defense-in-depth-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="security-defense-in-depth-light-aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#994c00" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="338" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="338" rx="14" fill="url(#security-defense-in-depth-light-grid)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="14" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="14" width="4" height="34" rx="2" fill="#0b5eaa"/>
+    <text x="30" y="36" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">User Custody &amp; Wallet Defense-in-Depth</text>
+    <text x="832" y="35" text-anchor="end" fill="#0b5eaa" font-size="10.5" font-weight="700" letter-spacing="0.06em">SAFETY WITHOUT FEAR</text>
+    <rect x="20" y="62" width="264" height="114" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="62" width="264" height="4" rx="2" fill="#0b5eaa"/>
+    <text x="36" y="90" fill="#181d26" font-size="13" font-weight="700">24-Hour Safety Vault</text>
+    <text x="36" y="114" fill="#4a5363" font-size="11">Savings wait 24 hours before leaving;</text>
+    <text x="36" y="132" fill="#4a5363" font-size="11">cancel any unauthorized withdrawal</text>
+    <text x="36" y="150" fill="#4a5363" font-size="11">with one tap.</text>
+    <rect x="298" y="62" width="264" height="114" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="298" y="62" width="264" height="4" rx="2" fill="#0c7046"/>
+    <text x="314" y="90" fill="#181d26" font-size="13" font-weight="700">Cancellable Sends</text>
+    <text x="314" y="114" fill="#4a5363" font-size="11">Give payments to new recipients a</text>
+    <text x="314" y="132" fill="#4a5363" font-size="11">10-minute to 24-hour window in which</text>
+    <text x="314" y="150" fill="#4a5363" font-size="11">only you can cancel.</text>
+    <rect x="576" y="62" width="264" height="114" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="576" y="62" width="264" height="4" rx="2" fill="#994c00"/>
+    <text x="592" y="90" fill="#181d26" font-size="13" font-weight="700">Look-Alike Address Guard</text>
+    <text x="592" y="114" fill="#4a5363" font-size="11">Full grouped addresses + automatic</text>
+    <text x="592" y="132" fill="#4a5363" font-size="11">warning if a pasted address mimics a</text>
+    <text x="592" y="150" fill="#4a5363" font-size="11">known contact.</text>
+    <rect x="20" y="192" width="404" height="128" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="192" width="404" height="4" rx="2" fill="#bd2319"/>
+    <text x="36" y="220" fill="#181d26" font-size="13" font-weight="700">Silent Duress PIN &amp; Guardian Recovery</text>
+    <text x="36" y="244" fill="#4a5363" font-size="11">Two-slot Argon2id + ChaCha20-Poly1305 wallet (XCRENC06): a</text>
+    <text x="36" y="262" fill="#4a5363" font-size="11">duress PIN opens a plausible decoy wallet; a Guardian Key</text>
+    <text x="36" y="280" fill="#4a5363" font-size="11">protects vault recovery with 24h alerts.</text>
+    <rect x="436" y="192" width="404" height="128" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="436" y="192" width="404" height="4" rx="2" fill="#1888b8"/>
+    <text x="452" y="220" fill="#181d26" font-size="13" font-weight="700">Zero-Dependency Rust &amp; Hardened Runtime</text>
+    <text x="452" y="244" fill="#4a5363" font-size="11">Zero third-party crates across protocol, core, and</text>
+    <text x="452" y="262" fill="#4a5363" font-size="11">console; write-before-sign anti-equivocation journals;</text>
+    <text x="452" y="280" fill="#4a5363" font-size="11">loopback-only rotated admin cookie; owner-only ACLs.</text>
+  </g>
+</svg>
