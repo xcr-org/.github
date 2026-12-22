@@ -23,14 +23,14 @@ This document defines the mandatory engineering, boundary-isolation, wiring, def
 
 | Placement Rule | Required / Forbidden Contents |
 | :--- | :--- |
-| **MUST BE INSIDE `xcr-protocol` (100%, zero exceptions)** | • **ALL consensus-breaking rules & state transitions:** difficulty derivation & step caps, emission & fee/weight formulas (`weight_scaled_fee`, `required_min_fee_bits`, `operation_weight_units`), BFT DAG & Tendermint seal rules, unified seal-op selection/verification (`select_and_verify_seal_ops`), snapshot record serialization (`xcr-state::snapshot`), `state_merkle_root()`, and `check_frozen_mainnet_constitution_report`.<br>• **ALL wire codecs & magics:** P2P, RPC, transport (`XQ02`, `XQF2`/`XQF3`), discovery (including unified dual-stack sharded Mainline DHT `info_hash` derivation), alt-transport (`XAL1`, `XRF1`, `XDTN`, `XLB1`), encrypted stealth lookup (`b"\xfeXCRSL"`), Stealth V3 gossip (`GossipStealthOutputV3`), release manifests & detached signatures (`XCRSIG01`), and self-update CLI ABI (`update_abi.rs`).<br>• **ALL cryptographic primitives & domain-separation tags:** every `domain_hash(...)` string registered uniquely in `xcr-crypto/src/domain_inventory.rs` (`ACTIVE`), plus custodian KDFs (`operator_keys.rs`).<br>• **ALL custody, wallet, backup, sidecar, & URI byte codecs:** `XCRENC01`–`XCRENC06`, `XCRSCUR1`, `XCRSC02\0`, `XCRHBS01`, `XCRRPIN1`, `XCRHIST1`/`XCRHIST2`, `XCRSUBS1`, `XCRCOPL1`, `XCRGTAB1`, `XCRWAL02` & node persistence envelopes, `xcrpair1:`/`xcrpaired1:`, `xcrcash1_` (`XCR.CASH_LINK.*`), `xcrwatch1:`/`XCRWCH01`, `estate_seal`, `family_accounts`, `silent_sos`, `payment_receipts`, `ownership`, `stealth_outputs_v2`, and non-colliding `MultisigShare` / `ShamirShare` prefixes.<br>• **ALL 11 §3.4 Sans-I/O drivers, write-before-sign guards, and bit-exact backend parity gates.** |
+| **MUST BE INSIDE `xcr-protocol` (100%, zero exceptions)** | • **ALL consensus-breaking rules & state transitions:** difficulty derivation & step caps, emission & fee/weight formulas (`weight_scaled_fee`, `required_min_fee_bits`, `operation_weight_units`), BFT DAG & Tendermint seal rules, unified seal-op selection/verification (`select_and_verify_seal_ops`), snapshot record serialization (`xcr-state::snapshot`), `state_merkle_root()`, and `check_frozen_mainnet_constitution_report`.<br>• **ALL wire codecs & magics:** P2P, RPC, transport (`XQ02`, `XQF2`/`XQF3`), discovery (including unified dual-stack sharded Mainline DHT `info_hash` derivation), alt-transport (`XAL1`, `XRF1`, `XDTN`, `XLB1`), encrypted stealth lookup (`b"\xfeXCRSL"`), Stealth V3 gossip (`GossipStealthOutputV3`), `p2p/sync_envelopes.rs` (`XCRR` `SealHeader::extensions` TLV, `XCRRAA01`, `XCRCWW01`), release authority/manifests & detached signatures (`release_wire/authority.rs`, `XCRSIG01`), and self-update CLI ABI (`update_abi.rs`).<br>• **ALL cryptographic primitives & domain-separation tags:** every `domain_hash(...)` string registered uniquely in `xcr-crypto/src/domain_inventory.rs` (`ACTIVE`), plus custodian KDFs (`operator_keys.rs`).<br>• **ALL custody, wallet, backup, sidecar, & URI byte codecs:** `XCRENC01`–`XCRENC06`, `XCRSCUR1`, `XCRSC02\0`, `XCRHBS01`, `XCRRPIN1`, `XCRHIST1`/`XCRHIST2`, `XCRSUBS1`/`XCRSUBS2`, `XCRCOPL1`/`XCRCOPL2`, `XCRGTAB1`, `XCRABND1`, `XCRSPND1`, `XCRWAL02` & node persistence envelopes, `xcrpair2:`/`xcrpaired2:` (legacy `xcrpair1:`/`xcrpaired1:`), `xcrcash1_` (`XCR.CASH_LINK.*`), `xcrwatch1:`/`XCRWCH01`, `estate_seal`, `family_accounts`, `silent_sos`, `payment_receipts`, `ownership`, `stealth_outputs_v2`, and non-colliding `MultisigShare` / `ShamirShare` prefixes.<br>• **ALL 11 §3.4 Sans-I/O drivers, write-before-sign guards, and bit-exact backend parity gates.** |
 | **FORBIDDEN INSIDE `xcr-protocol`** | • **OS I/O & non-determinism:** `std::fs`, `std::net` sockets (`UdpSocket`, `TcpStream`, `TcpListener`, `ToSocketAddrs`), `std::time` (`SystemTime`, `Instant`), `std::thread` (outside listed deterministic `xcr-stark/src/par.rs` helpers), `std::env`, `std::process`, `HashMap`, `HashSet`, `RandomState`, floats (`f32`/`f64`) in consensus/wire paths.<br>• **Global mutable state & leaks:** `OnceLock<Mutex<...>>`, `LazyLock`, `Mutex`, `RwLock`, `Atomic*`, `thread_local!`, `Box::leak` (determinism firewall enforced by `firewall.rs`).<br>• **Mutable post-launch operational config:** post-launch Bitcoin genesis crossing block hints, mutable third-party DNS/DHT router hostnames, downstream crate semver pins (`XCR_SEMVER_VERSION` must never be coupled to `xcr-primitives`'s frozen `CARGO_PKG_VERSION`), and future testnet/practice-network run overrides (`PRACTICE_NETWORK_RUN`).<br>• **Unconditional test/probe leakage:** `release_probe()` code must stay behind `#[cfg(any(test, feature = "release-suite"))]`, and production builds of `xcr-node` must never unconditionally enable `release-suite`. |
 | **FORBIDDEN OUTSIDE `xcr-protocol`** | Re-implementing or duplicating ANY consensus formula, fee/weight formula, snapshot encoder, `XCRWAL02` parser, wire magic (`b"XCR..."`, `b"\xfeXCR..."`), `domain_hash(...)` tag, Argon2id/SHA-512 custodian KDF, or custody/sidecar envelope in `xcr-core`, `xcr-console`, or any client/service repo. Delegate 100% to `xcr-protocol`. |
 
 ### `#![no_std]` & Domain-Inventory Rules in `xcr-protocol`
 - All 14 `xcr-protocol` crates MUST compile under `#![cfg_attr(not(feature = "std"), no_std)]` with `extern crate alloc;` (tested via `--no-default-features` and `--all-features`).
 - Every new `domain_hash(...)` tag MUST be registered in `xcr-protocol/crates/crypto/xcr-crypto/src/domain_inventory.rs` (`ACTIVE`) with zero duplicates or collisions.
-- Every boundary-sensitive source file across the ecosystem MUST carry a `Post-Launch Change Impact` header using the six canonical tags defined in [POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md) §1.
+- Every boundary-sensitive source file across the ecosystem MUST carry a `Post-Launch Change Impact` header using the seven canonical tags defined in [POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md) §1.
 
 ---
 
@@ -41,17 +41,17 @@ A feature, consensus rule, RPC tag, P2P message tag, or Sans-I/O driver is **NOT
 1. **Full Vertical Wiring:** Implemented cleanly across every applicable layer (`xcr-protocol` → `xcr-ledger-executor` → `xcr-node` → `xcr-sdk`/`xcr-wallet` → `xcr-cli` → `xcr-console`). No dead RPC or P2P tags, no one-sided escrows (every deposit/lock/offer path ships with its accept, cancel, and expiry-refund sweep), and no unexposed recovery/approval UX (e.g., TOFU handle key-change approval, key rotation `ReplaceEscapeKey` + explicit rotated `account_address`, `ClaimStealthUtxoV3` across all wallet claim paths).
 2. **Non-Test Production Caller:** Every library rule, codec, and safety guard MUST have `>= 1` real non-test production caller. Code that only runs in `#[cfg(test)]` proves nothing about the running network ([TESTING.md](TESTING.md) §2).
 3. **Zero Unsealed Bypass APIs for §3.4 Sans-I/O Drivers:** All **11** Sans-I/O drivers and sealed capability guards in [POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md) §3.4 MUST be wired as the **sole** production execution path:
-   - `CryptoBackend` parity gate (`xcr-crypto-simd::install()` via `register_verified_crypto_backend` + `active_crypto_backend()` dispatch in `xcr-crypto`)
-   - `WotsLeafGuard` / `DurableWotsLeafSink` / `ReservedWotsLeaf`
+   - `CryptoBackend` parity gate (`xcr_crypto_simd::install_simd_backend()` / `SimdBackend::install()` via `register_verified_crypto_backend` + `active_crypto_backend()` dispatch in `xcr-crypto`)
+   - `WotsLeafGuard` / `DurableWotsLeafSink` / `ReservedWotsLeaf` and `ForsLeafGuard` / `DurableForsSink` (`FileForsLeafStore`)
    - `WalEngine` / `WalByteSink` / `WalSpendGuard`
-   - `DurableGuardSink` (`PersistedFastPayVote` / `PersistedPoolSpendVote`)
+   - `DurableGuardSink` (`PersistedFastPayVote` / `PersistedPoolSpendVote`, `XCRPGRD1`/`XCRPGRD2` + v2 `payment_guard_slots.bin` `XCRPGSL1`)
    - `apply_certified_fast_pay_into_wal`
    - `apply_sealed_pool_spends_into_wal`
    - `execute_contract_op_into_wal`
    - `DurableVoteJournal` (`PersistedSealVote` / `PersistedDagVote` / `PersistedDagVertex`) + `judge_proposed_seal_step` + `apply_verified_seal_step` + `verify_protocol_constitution_and_pins`
    - `PeerAdmissionTable` + `SessionNonceGuard` (`xcr_p2p::Session` with live `SessionCipher` rekey) + `GossipRetryQueue`
    - `WanSyncMachine` + `HandoverAggregator`
-   - `SwarmChunkAssembler` + `NoticePeriodAndRolloutGate` + `TrialConductGate` + sealed 5-gate `MaySwapBinary` (`ready_to_apply_authorized` / `swap_authorized_binary`)
+   - `SwarmChunkAssembler` + `NoticePeriodAndRolloutGate` + `TrialConductGate` + sealed 5-gate `MaySwapBinary` (`ready_to_apply_authorized` / `swap_authorized_binary` / `install_authorized_executable`)
    - **Never** leave an unsealed public bypass (such as public `stage_atomic_binary_swap`, fail-open `ready_to_apply`, or `reconcile_and_retry` bypassing `admit_and_persist_fast_pay_vote`) alongside a sealed driver.
 4. **End-to-End Integration & Regression Proof:** Every feature and every bug fix MUST include a focused test proving both the valid path and that the failure/attack case is rejected safely.
 
@@ -126,7 +126,7 @@ A feature, consensus rule, RPC tag, P2P message tag, or Sans-I/O driver is **NOT
 
 ## 7. Cross-Platform OS, Network & Terminal Security
 
-1. **Single Canonical `unix_o_nofollow()` in `xcr-secrets`:**
+1. **Single Canonical `unix_o_nofollow()` in `xcr-durable-fs` (re-exported by `xcr-secrets`):**
    - Linux/Android `arm`, `aarch64`, `powerpc`, and `powerpc64` MUST use `0x8000` (octal `0100000`), **NEVER** `0x10000` (`O_DIRECT` on ARM/ARM64, which fails non-sector-aligned I/O with `EINVAL`!) or `0x100000` (`__O_SYNC` on PowerPC!).
    - Never copy-paste `unix_o_nofollow()` into `stealth_store.rs` or other crates; call the single canonical helper enforced by `xcr-claims`.
 2. **Windows Hardening:**
@@ -141,11 +141,11 @@ A feature, consensus rule, RPC tag, P2P message tag, or Sans-I/O driver is **NOT
 4. **Self-Update, Rollback & Installer Security:**
    - Capture `std::env::current_exe()` **before** unlinking or replacing the running executable (on Linux, unlinking first causes `/proc/self/exe` to resolve to `"<path> (deleted)"` → `ENOENT` on re-exec).
    - Write `update_boot_guard.txt` **before** swapping `<exe>`, and permanently record failed builds in `rolled_back.txt` so an unhealthy binary cannot loop crash-rollback-reinstall indefinitely.
-   - Enforce exact channel/tag matching in all shell/PowerShell installers and workflows (never `*testnet*` substring or case-insensitive checks that weaken Mainnet fail-closed gates). Never run an unprivileged-user-owned binary as `root` or follow unverified symlinks in redeploy scripts.
+   - Enforce exact channel/tag matching in all shell/PowerShell installers and workflows, including explicit lowercase-only `refs/tags/v*` release-tag gating (never GitHub Actions' case-insensitive `startsWith()` or `*testnet*` substring checks that weaken Mainnet fail-closed gates). Never run an unprivileged-user-owned binary as `root` or follow unverified symlinks in redeploy scripts.
 5. **Network, Bootstrap & Swap Safety:**
    - Zero hardcoded public IPv4 literals in production source code (enforced by `xcr-claims`).
    - Use dual-stack IPv4 + IPv6 Mainline DHT querying `[utc_day, utc_day - 1]` (preventing UTC-midnight genesis partitions) with a mandatory shard-0 bootstrap bucket, backed by operator-overridable router/seed config in `xcr-p2p`.
-   - Keep DHT/LAN-discovered peers in `DiscoveredCandidatePool` (never mutate `cfg.seed_peers`).
+   - Keep DHT/LAN-discovered peers in `xcr_p2p::EclipseSafeCandidatePool` (never mutate `cfg.seed_peers`).
    - Maintain per-peer `next_fragment_id`, IP-keyed pre-auth/ban/reassembly quotas with real heap accounting, and total wall-clock deadlines + retries on Bitcoin genesis header fetches.
    - On BOLT-11 / atomic swaps: validate `bolt11.network` against active Credits network, enforce `invoice_expiry + safety_margin <= xcr_htlc_expiry` (or HOLD invoices), set explicit `cltv_limit` & `timeout_seconds` on LND pay calls, require `>= 30 min` claim margin, and enforce Bitcoin `MINIMALDATA` locktimes.
 6. **Terminal Sanitization & Secret-Free CLI Invocation:**
@@ -158,7 +158,7 @@ A feature, consensus rule, RPC tag, P2P message tag, or Sans-I/O driver is **NOT
 
 1. **`unsafe_code = "forbid"` Everywhere Outside the Exact Allowlist (`CLAIM-INV-06`):**
    - **`xcr-protocol` (13 of 14 forbid):** Only `xcr-csprng` may use `unsafe` (OS randomness & volatile wipe).
-   - **`xcr-core` (14 of 18 forbid):** Only `xcr-gpu-sys` (`allow`) and scoped `#[allow(unsafe_code)]` modules inside `unsafe_code = "deny"` crates: `xcr-crypto-simd` (2: `x86_64`, `aarch64`), `xcr-secrets` (1: `owner_only::windows_acl`), `xcr-net-socket` (3: Windows, Unix, and test dual-stack UDP FFI).
+   - **`xcr-core` (14 of 18 forbid):** Only `xcr-gpu-sys` (`allow`) and scoped `#[allow(unsafe_code)]` modules inside `unsafe_code = "deny"` crates: `xcr-crypto-simd` (2: `x86_64`, `aarch64`), `xcr-secrets` (1: `owner_only::windows_acl`), `xcr-net-socket` (3: Windows, Linux/Android, and Apple/FreeBSD dual-stack UDP FFI).
    - **`xcr-console` (5 of 6 forbid):** Only `xcr-console-sys` (Win32/POSIX terminal & process FFI behind safe wrappers).
    - **Never** add a new `unsafe` crate or relax `unsafe_code = "forbid"` without an approved security review and matching `xcr-claims` update.
 2. **Naming & Layout Invariants (enforced by `xcr-claims`):**
@@ -195,8 +195,8 @@ Keep the pinned Rust toolchain synchronized across all `rust-toolchain.toml` fil
 | **Layer DAG & Firewall** | `cargo test -p xcr-contracts --test layers --test firewall` | `xcr-protocol` |
 | **Domain inventory & crypto vectors** | `cargo test -p xcr-crypto --all-features` *(checks `domain_inventory`, FIPS 202/203/204, Wycheproof)* | `xcr-protocol` |
 | **Golden vectors** | `cargo test -p xcr-wire-protocol -p xcr-state` *(confirm `rpc_wire.txt`, `p2p_wire.txt`, `wal_records.txt`, `wal_leaf_hashes.txt` have zero unintended drift)* | `xcr-protocol` |
-| **Claims ledger & regression guards** | `cargo test -p xcr-claims` *(zero third-party deps, `unsafe_code` allowlist, naming, no public IPv4, `CLAIMS.md`, ARM64 `0x8000` `O_NOFOLLOW`, loopback/WAL/rollout guards)* | `xcr-core` |
-| **Release suite & pins** | `cargo test -p xcr-release` + `the_release_suite_matches_its_pins` *(verify on Medium-Integrity Windows & Linux)* | `xcr-core` |
+| **Claims ledger & regression guards** | `cargo test -p xcr-claims` + `cargo run -p xcr-claims -- report --require-launch` *(zero third-party deps, `unsafe_code` allowlist, naming, no public IPv4, `CLAIMS.md`, ARM64 `0x8000` `O_NOFOLLOW`, loopback/WAL/rollout guards)* | `xcr-core` |
+| **Release suite & pins** | `cargo test -p xcr-release` + `cargo test -p xcr-node the_release_suite_matches_its_pins` *(verify on Medium-Integrity Windows & Linux)* | `xcr-core` |
 | **Multi-node, attack & sim tests** | `cargo test -p xcr-testnet --test network -- --test-threads=1`, `--test attacks`, and `cargo test -p xcr-sim` | `xcr-core` |
 | **Console tests & ABI parity** | `cargo test --workspace` *(verifies headless ABI delegation, terminal sanitization, multi-profile layout, watch-only pagination)* | `xcr-console` |
 | **Regression tests for every fix** | Dedicated unit/integration test proving the old exploit/bug fails safely and the legitimate path succeeds | Every PR |

@@ -37,7 +37,7 @@ run.
   list is the founder at spot 0 and one key custodian, and both of them approve. More than half
   approve an updated version once the list is longer. When the
   group grows or shrinks, the next release key uses more than half of the new size. It is 66
-  hex characters starting `05`, and it is pinned in `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs`, re-exported by `crates/xcr-release/src/release_authority.rs`).
+  hex characters starting `05`, and it is pinned in `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire/authority.rs`, re-exported by `crates/xcr-release/src/release_authority.rs`).
 - **Succession shares.** For each of the six wallets, three Shamir shares, any two of which
   rebuild that wallet (`split-backup --threshold 2 --shares 3`). Each set is held by three people
   that the key custodian trusts. Each share holder holds shares of one key custodian only.
@@ -291,15 +291,15 @@ Git Bash. Plug in `PUBLIC`; it is called `/e` below, so use its real drive lette
    ```bash
    scripts/pin-release-authority.sh verifier vX.Y.Z-testnet --desktop ../xcr-desktop
    ```
-4. Test, then commit and push `xcr-protocol` (with the pinned key in `crates/messages/xcr-wire-protocol/src/release_wire.rs`) and `xcr-core` (with the updated scripts and pin):
+4. Test, then commit and push `xcr-protocol` (with the pinned key in `crates/messages/xcr-wire-protocol/src/release_wire/authority.rs`) and `xcr-core` (with the updated scripts and pin):
    ```bash
    cargo test -p xcr-release
    cargo test -p xcr-release --lib -- --ignored --exact release_authority::tests::official_release_authority_is_pinned
    git diff
-   # In xcr-protocol: commit crates/messages/xcr-wire-protocol/src/release_wire.rs (re-exported by xcr-release/src/release_authority.rs)
+   # In xcr-protocol: commit crates/messages/xcr-wire-protocol/src/release_wire/authority.rs (re-exported by xcr-release/src/release_authority.rs)
    # In xcr-core: pin the new xcr-protocol rev and commit scripts/install.sh scripts/install.ps1 scripts/redeploy-testnet-node.sh
    git commit -m "release: pin the release authority from the key ceremony" -- \
-     Cargo.toml Cargo.lock contrib/repro/xcr-protocol.rev scripts/install.sh scripts/install.ps1 scripts/redeploy-testnet-node.sh
+     Cargo.toml Cargo.lock contrib/repro/xcr-immutable.rev scripts/install.sh scripts/install.ps1 scripts/redeploy-testnet-node.sh
    git push origin HEAD:main
    ```
 5. Tag `xcr-core` for the apps, and make its first signed updated version. Follow
@@ -309,10 +309,10 @@ Git Bash. Plug in `PUBLIC`; it is called `/e` below, so use its real drive lette
    git tag core-X.Y.Z && git push origin core-X.Y.Z
    git tag vX.Y.Z-testnet && git push origin vX.Y.Z-testnet
    ```
-   - Create the `release-channels` branch once (§1, *Turning it on*).
-   - When `release.yml` has published the updated version, approve it as in §7:
+   - *(Optional / legacy)* The `release-channels` branch is deprecated for installers (which require immutable `^v[0-9].*` release tags and attach manifests directly to the GitHub Release; §1, *Turning it on*).
+   - When `release.yml` (or `xcr-console`'s `build.yml`) has published the updated version, approve it as in §7:
      ```bash
-     scripts/publish-node-release.sh vX.Y.Z-testnet --policy "$(sed -n 's/^Release policy (share with every member): //p' /e/policy.txt)" --wallet <KEY-C stick>/release-C.wallet
+     scripts/publish-node-release.sh [--core|--console] vX.Y.Z-testnet --policy "$(sed -n 's/^Release policy (share with every member): //p' /e/policy.txt)" --wallet <KEY-C stick>/release-C.wallet
      ```
 6. In `xcr-desktop`, set both `xcr-core` tags in `crates/xcr-desktop/Cargo.toml` to `core-X.Y.Z`,
    then:
@@ -337,23 +337,27 @@ Git Bash. Plug in `PUBLIC`; it is called `/e` below, so use its real drive lette
 The release key already exists. An updated version does not make it again. Three key custodians
 approve it, and so does the pinned authentication key.
 
-1. The publish script checks that three builders made the same files. It stops if they did not.
-   For the node and `xcr-cli`:
+1. The publish script checks that a fault-tolerant quorum `K(N) = min(3, floor((N + 1) / 2))` of listed builders in `contrib/repro/builders/allowed_signers` reproduced the same files (`1-of-1` at solo launch, scaling through `2-of-3`/`2-of-4` to `3-of-N` at `N >= 5`; any dissent halts unless explicitly excluded via `--ignore-dissent <builder>`, with a loudly logged `--emergency-single-builder` hotfix fallback still requiring at least one matching local rebuild). Pass `--core` (default, `xcr-core` CLI archives) or `--console` (`xcr-console` validator/TUI archives).
+   For a solo pinned launch key (`04...`, before custodians are enrolled), omit `--policy` and sign directly with `--wallet <launch-key wallet>`:
    ```bash
-   scripts/publish-node-release.sh <tag> --policy <xcrmsig1_…> --wallet <KEY-C>/release-C.wallet
+   scripts/publish-node-release.sh [--core|--console] <tag> --wallet <launch-key wallet>
+   ```
+   For a `k`-of-`n` custodian policy (`05...`), approve with the pinned authentication key first:
+   ```bash
+   scripts/publish-node-release.sh [--core|--console] <tag> --policy <xcrmsig1_…> --wallet <KEY-C>/release-C.wallet
    ```
    For Credits Desktop, after the draft exists:
    ```powershell
    scripts\publish-desktop-release.ps1 -ReleaseTag desktop-X.Y.N -Policy <xcrmsig1_…> -ClassicalWallet <KEY-C>\release-C.wallet
    ```
-2. You approve it with your authentication key. The script does that and writes the manifest.
-3. Send that file to three key custodians. Each one, on their own offline machine, reads the
+2. You approve it with your authentication key. The script does that and writes the manifest (or publishes directly under a solo launch key).
+3. Send that file to `k` key custodians (e.g. three for 3-of-5). Each one, on their own offline machine, reads the
    updated version, every file and every SHA-256, and runs the `release-cosign` line the script
    printed. If anything is not what they expected, they send nothing back. If it is, they send
-   you the line `Authorisation key (send to the combiner): xcrshare1_…`. It is not secret.
-4. You publish with those three lines. The same script puts them on the manifest and publishes:
+   you the line `Authorisation key (send to the combiner): xcrmsigshare1_…`. It is not secret.
+4. You publish with those `k` lines. The same script puts them on the manifest and attaches `credits-archives.manifest` plus `<archive>.hybrid-sig` to the GitHub Release:
    ```bash
-   scripts/publish-node-release.sh <tag> --policy <xcrmsig1_…> --manifest <file> --authorisation-keys <line,line,line>
+   scripts/publish-node-release.sh [--core|--console] <tag> --policy <xcrmsig1_…> --manifest <file> --authorisation-keys <line,line,line>
    ```
    ```powershell
    scripts\publish-desktop-release.ps1 -ReleaseTag desktop-X.Y.N -Policy <xcrmsig1_…> -AuthorisationKeys <line,line,line>
@@ -372,7 +376,7 @@ Add, remove, and update of a core maintainer use the same functions as an update
    xcr-cli release-key-remove --members <current keys> --key <old 66 hex> \
      --replaces <current authentication key>:<current release key> --out change.txt
    ```
-2. Send `change.txt` to the people who must sign. Each one, on their own offline machine, reads the old list and the new list and runs `release-cosign` on `change.txt`. If the change is not what they expected, they send nothing back. If it is, they send the line `Authorisation key (send to the combiner): xcrshare1_…`. It is not secret. That line is the key for this add, remove, or update.
+2. Send `change.txt` to the people who must sign. Each one, on their own offline machine, reads the old list and the new list and runs `release-cosign` on `change.txt`. If the change is not what they expected, they send nothing back. If it is, they send the line `Authorisation key (send to the combiner): xcrmsigshare1_…`. It is not secret. That line is the key for this add, remove, or update.
 3. Wait 30 days. A person who changes their mind is left out.
 4. Combine the lines that are still in. The same command that finishes an updated version finishes this change:
    ```bash

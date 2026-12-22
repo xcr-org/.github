@@ -38,13 +38,13 @@ Most digital currencies force a compromise: fast networks rely on central coordi
 * **Post-Quantum from Genesis:** Accounts, validator votes, multisig, stealth addresses, and P2P sessions combine classical primitives with NIST-standardised post-quantum cryptography (`ML-DSA-65` and `ML-KEM-768`).
 * **Auditable Zero-Dependency Core:** All **14** rules crates in `xcr-protocol`, **18** runtime/wallet/CLI crates in `xcr-core`, **6** terminal crates in `xcr-console`, **5** gateway crates in `xcr-gateway`, plus `xcr-keys`, `xcr-explorer`, and `xcr-web-wallet` compile with **zero third-party Rust crates** and permissive `Apache-2.0` licensing. (Windowed GUI and mobile apps—`xcr-desktop`, `xcr-ui`, and `xcr-mobile`—use OS/UI crates such as `egui`, `wgpu`, `winit`, and `rqrr`.)
 
-> **Pre-launch & Audit Disclosure:** No independent third-party security audit has yet been completed ([`docs/SECURITY.md` §4](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md#4-verifying-the-code)). Before a canonical Mainnet launch release can be published, three operator readiness gates remain: pinning `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` (currently an all-zero placeholder), locking the final Mainnet genesis timestamp and Bitcoin checkpoint in the launch release, and onboarding ≥3 independent reproducible builders ([`docs/RELEASE_AND_OPERATIONS.md` §5](https://github.com/xcr-org/.github/blob/main/docs/RELEASE_AND_OPERATIONS.md#steps-that-remain-before-mainnet-can-launch)).
+> **Pre-launch & Audit Disclosure:** No independent third-party security audit has yet been completed ([`docs/SECURITY.md` §4](https://github.com/xcr-org/.github/blob/main/docs/SECURITY.md#4-verifying-the-code)). Before a canonical Mainnet launch release can be published, two hard pre-launch pins remain: pinning `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` (currently empty `""`, accepting either a solo pinned hybrid launch key `04...` or a `k`-of-`n` policy `05...`) and pinning `MAINNET_BTC_GENESIS_CHECKPOINT` 12–72 hours before launch (`MAINNET_GENESIS_UNIX = 1_798_761_600` / `2027-01-01T00:00:00Z` is already locked in compiled source). Reproducible-builder signing uses the fault-tolerant quorum `K(N) = min(3, floor((N + 1) / 2))`, scaling automatically from `1-of-1` at solo launch (`octokeights`) to `3-of-N` at `N >= 5` as independent builders join ([`docs/RELEASE_AND_OPERATIONS.md` §5](https://github.com/xcr-org/.github/blob/main/docs/RELEASE_AND_OPERATIONS.md#steps-that-remain-before-mainnet-can-launch)).
 
 ---
 
 ## Start Here (Day-1 Launch Path)
 
-At launch, Credits publishes **Credits Console** (`xcr-console`, built from source on Linux and Windows, with prebuilt Linux server archives) and **`xcr-cli`**. Windowed **Credits Desktop** and **Credits Mobile** follow in subsequent staged releases.
+At launch, Credits publishes **Credits Console** (`xcr-console`, built from source alongside prebuilt archives for Linux `x86_64`/`aarch64`, Windows `x86_64`, and macOS `arm64`) and **`xcr-cli`**. Windowed **Credits Desktop** and **Credits Mobile** follow in subsequent staged releases.
 
 | What do you want to do? | Where to go |
 | :--- | :--- |

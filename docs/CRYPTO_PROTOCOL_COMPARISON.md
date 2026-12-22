@@ -62,7 +62,7 @@ This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructu
 | 39 | Concrete | Capital allocator | Ethereum (+4) | $1.04B | None |
 | 40 | Obol | Distributed validators | Ethereum | $1.02B | Not applicable |
 | 41 | Spark Savings | Yield | Ethereum (+7) | $1.00B | None |
-| 42 | Curve DEX | DEX (stable swaps) | Ethereum (+31) | $0.99B | **Built** (constant-product only) |
+| 42 | Curve DEX | DEX (stable swaps) | Ethereum (+31) | $0.99B | **Built** (constant-product + StableSwap) |
 | 43 | USDD | CDP | TRON, Ethereum, BNB | $0.97B | None. The vault idea is withdrawn |
 | 44 | Uniswap V4 | DEX | Ethereum (+22) | $0.97B | **Built** |
 | 45 | Jupiter Lend | Lending | Solana | $0.96B | None |
@@ -137,7 +137,7 @@ This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructu
 - **Disadvantages:** Liquidity providers lose money when prices move ("impermanent loss"). Front-running and sandwich attacks by bots. Regulatory pressure on the websites that front these protocols.
 - **Uniswap (#34 and #44):** **Advantage:** the dominant DEX by volume. **Disadvantage:** splitting liquidity across versions and chains.
 - **Curve (#42):** **Advantage:** best pricing for stablecoin swaps. **Disadvantage:** complex token incentives.
-- **Credits.** **Built.** Credits has a native constant-product AMM (0.05%, 0.30%, and 1.00% fee tiers), an on-chain limit order book, a best-price swap that splits across the active tiers and the book (`BestPriceSwap`), and trade-only restricted keys for market making, all in the base protocol with no separate token. Swaps and orders are contract operations: they confirm at the next epoch seal (within a minute), and every node runs them in the one order that seal lists, which its proposer takes from the order they arrived ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §4.2.1). Credits has no Curve-style stable-swap curve yet. **Regulatory note:** MiCA's exemption for "fully decentralised" services and FATF's "control or sufficient influence" test mean the project must never run a matching service, take a cut of trades, or control listings (see [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md), section 5).
+- **Credits.** **Built.** Credits has a native AMM supporting both constant-product pools (0.05%, 0.30%, and 1.00% fee tiers) and Curve-style StableSwap pools (`PoolCurve::StableSwap` via `UpsertLiquidityPoolV2` / `SwapStableSwap`), an on-chain limit order book, a best-price swap that splits across the active tiers and the book (`BestPriceSwap`), and trade-only restricted keys for market making, all in the base protocol with no separate token. Swaps and orders are contract operations: they confirm at the next epoch seal (within a minute), and every node runs them in certified BFT DAG fair order (`certified_bft_dag_ordering: true` at Mainnet Epoch 0) as committed by the epoch seal ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §4.2.1). **Regulatory note:** MiCA's exemption for "fully decentralised" services and FATF's "control or sufficient influence" test mean the project must never run a matching service, take a cut of trades, or control listings (see [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md), section 5).
 
 ### 3.7 Risk curators, capital allocators and yield
 **Sentora, Steakhouse Financial, Gauntlet, Veda, Concrete, Grove, Spark Liquidity Layer, Spark Savings**
@@ -171,8 +171,7 @@ This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructu
 **Gaps worth considering (each needs the legal checks in section 5 of the deep dive):**
 
 - An **XRPL atomic swap**, using XRPL's native escrow with SHA-256 conditions, which matches Credits' hashlocks.
-- A **stable-swap curve** for native assets meant to trade at par.
-- **Swap discovery** that keeps the project out of the middle. Signed offers (`xcroffer1_`) already pass between users as text or QR codes; publishing them peer to peer through the network, never matched or ranked by a project-run service, is not built.
+- **Off-chain P2P swap-offer gossip** that keeps the project out of the middle. On-chain swap-offer RPCs (`PostSwapOffer` / `GetSwapOffers`) and out-of-band signed offers (`xcroffer1_` as text or QR codes) are built; a separate off-chain peer-to-peer gossip relay, never matched or ranked by a project-run service, is not built.
 
 ---
 
@@ -182,6 +181,6 @@ This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructu
 - Chain TVL totals and lending rankings, late November 2026: <https://defillama.com/chains>, <https://defillama.com/protocols/lending>, <https://coinpaprika.com/education/top-defi-protocols>
 - FATF targeted report on decentralised finance, 2026: <https://www.fatf-gafi.org/en/publications/Virtualassets/targeted-report-decentralised-finance-2026.html>
 - AMLA response to the MiCA review, October 2026: <https://financialcrime.lu/2026/10/07/AMLA-AMLAs-Response-to-ECs-Targeted-Consultation-on-the-Review-of-MiCA/>
-- Credits' swap code: `crates/contracts/xcr-contracts/src/atomic_swap_offers.rs` and `crates/contracts/xcr-contracts/src/htlc.rs` (re-exported by `xcr-sdk`), `crates/xcr-sdk/src/bolt11_swap.rs`, and `CreditAtomicSwap.sol` in the `xcr-evm-swaps` repository
+- Credits' swap code: `xcr-protocol/crates/contracts/xcr-contracts/src/atomic_swap_offers.rs` and `xcr-protocol/crates/contracts/xcr-contracts/src/htlc.rs` (re-exported by `xcr-sdk`), `xcr-core/crates/xcr-sdk/src/bolt11_swap.rs`, and `CreditAtomicSwap.sol` in the `xcr-evm-swaps` repository
 
 Protocol descriptions draw on public documentation and general knowledge as of 2026. Verify current details before relying on them.

@@ -2,7 +2,7 @@
 
 # Imminent feature requirements (pre-launch & Day-1 integration)
 
-**Applies to:** `core-0.5.8` / `protocol-0.5.8` · **Last updated:** 8 December 2026 · **Living specification:** update §5 as each `IFR-*` item lands across `xcr-protocol`, `xcr-core`, `xcr-console` and `xcr-gateway`
+**Applies to:** `core-0.5.7` / `protocol-0.5.7` · **Last updated:** 20 December 2026 · **Living specification:** update §5 as each `IFR-*` item lands across `xcr-protocol`, `xcr-core`, `xcr-console` and `xcr-gateway`
 
 Credits (`XCR`) already enforces self-regulating difficulty, sliding-window committee continuity, resilient checkpoint handovers, priority safety lanes, ledger conservation checks and binary canary rollbacks ([SELF_REGULATION.md](SELF_REGULATION.md) `SR-01`..`SR-21`). Before Epoch `0` seals on Mainnet, two classes of work carry the highest leverage in the life of the protocol:
 
@@ -35,9 +35,9 @@ Every item in this section has bounded scope (`~40–250` lines of Rust), touche
   * When `create_wallet` or `restore_wallet` seals a wallet and `PAY_TO_FILE` does not yet exist, write `PAY_TO_FILE` automatically by default.
   * Add a one-action **Sweep node wallet** command in `xcr-console` and `xcr-cli` so any early epochs mined to `node.wallet` transfer cleanly into the user's passphrase-sealed wallet.
 
-### `IFR-03` — Dual-stack IPv6 (`[::]:9501`) & non-blocking periodic seed DNS in `xcr-console`
-* **Audited gap (`xcr-console-node/src/lifecycle.rs`):** `node_ops::prepare` binds IPv4-only `0.0.0.0:9501` (bypassing `xcr-net-socket/src/dual_stack_udp.rs`) and runs blocking `to_socket_addrs()` once at startup. If DNS is slow or a seed domain rotates IPs during Launch Night, startup either stalls on DNS timeouts or runs indefinitely with `seed_peers = []`.
-* **Requirement:** Bind dual-stack IPv6/IPv4 UDP (`[::]:9501` with automatic port fallback when running alongside another local service) and resolve seed hostnames asynchronously in the background with periodic re-resolution whenever connected peer count drops below target.
+### `IFR-03` — Dual-stack IPv6 (`[::]:9501`) & non-blocking zero-seed peer discovery in `xcr-console`
+* **Audited gap (`xcr-console-node/src/lifecycle.rs`):** `node_ops::prepare` originally bound IPv4-only `0.0.0.0:9501` (bypassing `xcr-net-socket/src/dual_stack_udp.rs`) and relied on blocking startup resolution. Under Credits' zero-seed architecture, there are zero hardcoded seed IPs or DNS hostnames; startup must never stall on network lookups and must continuously discover peers in the background.
+* **Requirement:** Bind dual-stack IPv6/IPv4 UDP (`[::]:9501` with automatic port fallback when running alongside another local service) and run non-blocking background peer discovery (`spawn_nonblocking_peer_discovery_refresh`) combining LAN UDP broadcast, dual-stack BEP-5/BEP-32 sharded BitTorrent Mainline DHT (persisting routers in `dht_routers.bin`), Kademlia DHT, `peers.txt`/`anchors.txt`, and optional operator-supplied `--seed` / `XCR_SEED_PEERS` whenever connected peer count drops below target.
 
 ### `IFR-04` — Launch-Night `readiness` pre-flight & dry-run `verify-backup` commands
 * **Audited gap (`xcr-console/src/`):** Operators preparing hours before Genesis have no single command to prove their setup end to end or test their written 24-word / `RS(44,36)` recovery card without overwriting their live wallet file.
@@ -51,7 +51,7 @@ Every item in this section has bounded scope (`~40–250` lines of Rust), touche
   2. `validate_handle_resolution_response` checks syntax and non-zero owner on `ResolveHandle`, but an untrusted remote RPC node can substitute its own valid `owner` and `StealthMetaAddress` for `@alice.xcr` unless the reply is anchored to a quorum-signed state root or corroborated across peers.
 * **Requirement:**
   * Persist the latest quorum-certified `SealCertificate` / `MobileLightClient` handover root beside the wallet and pass `Some(certified_state_root)` into `cli_verify_light_balance_against_root` whenever talking to a non-loopback RPC endpoint.
-  * Commit handle records under an authenticated state proof (or multi-peer quorum check across `--peers` / seed nodes) and enforce a **trust-on-first-use (`TOFU`) key-change warning** in `LocalHandleBook` whenever a previously paid `@handle.xcr` changes its `stealth_uri`.
+  * Commit handle records under an authenticated state proof (or multi-peer quorum check across `--peers` / discovered DHT peers / optional `--seed` peers) and enforce a **trust-on-first-use (`TOFU`) key-change warning** in `LocalHandleBook` whenever a previously paid `@handle.xcr` changes its `stealth_uri`.
 
 ### `IFR-06` — Zero-balance sponsored onboarding (`cover-fee`) in `xcr-wallet` & `xcr-console`
 * **Audited gap (`xcr-contracts/src/fee_sponsorship.rs`, `xcr-gateway`, `xcr-wallet`):** `fee_sponsorship.rs` (`covered_fee_digest`, `sign_covered_fee`) and `xcr-gateway`'s `/api/cover-fee` endpoint already exist, but `xcr-wallet` and `xcr-console` still require a new user to hold `XCR` before registering an `Account`, claiming a voucher/cash-link, or registering `@name.xcr`.
@@ -130,7 +130,7 @@ These six features build directly on contracts and cryptographic primitives alre
 
 ### `IFR-16` — Multi-hour adversarial launch & chaos soak (`xcr-testnet`)
 * **Foundation already in repo:** `xcr-sim` verifies 1,000-year deterministic control loops (`29.43B` epochs) and `xcr-testnet` spins up multi-node local meshes.
-* **Requirement (`xcr-testnet`, CI rehearsal script):** Add an automated multi-process chaos rehearsal (`xcr-testnet --chaos-launch-soak`) that drives real UDP sockets and WAL stores through: (1) Bitcoin Genesis standby -> Epoch-0 unlock, (2) 25% UDP packet drop / asymmetric peer blackhole, (3) `SIGKILL` mid-seal WAL crash + restart, (4) accelerated checkpoint handover + seal-chain pruning, and (5) staged self-update binary canary swap + automatic rollback—asserting zero quorum deadlocks and bit-exact supply conservation throughout.
+* **Requirement (`xcr-testnet`, CI rehearsal script):** Add an automated multi-process chaos rehearsal (`xcr-testnet-node --chaos-launch-soak`, plus integration suites `chaos_soak.rs`, `deep_chaos_soak.rs`, and `adversarial_launch_soak.rs`) that drives real UDP sockets and WAL stores through: (1) Bitcoin Genesis standby -> Epoch-0 unlock, (2) 25% UDP packet drop / asymmetric peer blackhole, (3) `SIGKILL` mid-seal WAL crash + restart, (4) accelerated checkpoint handover + seal-chain pruning, and (5) staged self-update binary canary swap + automatic rollback—asserting zero quorum deadlocks and bit-exact supply conservation throughout.
 
 ### `IFR-17` — Multi-tier constant-product pools (`5 / 30 / 100 bps`) in `BestPriceSwap`
 * **Foundation already in repo:** `amm_pools.rs` (`ConstantProductPool`) and `BestPriceSwap` already route deterministically across on-chain pools and orderbook offers at a fixed `30 bps` fee.
@@ -178,7 +178,7 @@ Immediately after Wave A landed, **Wave B (`IFR-09`..`IFR-14`)** was executed ac
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`IFR-01`** | Complete `xcr-console` receive short-code (`xcrsid1_`), stealth balance scan/claim & public-address routing | `xcr-console-wallet/src/ops.rs`, `xcr-wallet/src/private_default.rs` | None | **Integrate today** | **Active** |
 | **`IFR-02`** | Epoch-boundary hot-reload of `PAY_TO_FILE` / `pay_to.policy`, default first-wallet link & `node.wallet` reward sweep | `xcr-node/src/mesh_node/identity.rs`, `xcr-console-wallet/src/ops.rs` | None | **Integrate today** | **Active** |
-| **`IFR-03`** | Dual-stack IPv6 (`[::]:9501`) UDP bind + non-blocking periodic seed DNS re-resolution | `xcr-console-node/src/lifecycle.rs`, `xcr-node/src/mesh_node/peers.rs` | None | **Integrate today** | **Active** |
+| **`IFR-03`** | Dual-stack IPv6 (`[::]:9501`) UDP bind + zero-seed non-blocking peer discovery (`spawn_nonblocking_peer_discovery_refresh`, LAN broadcast, Mainline DHT `dht_routers.bin`, optional `--seed` / `XCR_SEED_PEERS`) | `xcr-console-node/src/lifecycle.rs`, `xcr-node/src/mesh_node/peers.rs` | None | **Integrate today** | **Active** |
 | **`IFR-04`** | `xcr-console readiness` pre-flight check & `xcr-console verify-backup` dry-run recovery proof | `xcr-console-node/src/readiness.rs`, `xcr-console-wallet/src/backup_verify.rs` | None | **Integrate today** | **Active** |
 | **`IFR-05`** | Monotonic AEAD root pinning (`<wallet>.rootpin`) + `@handle.xcr` peer corroboration & `TOFU` guard (`<wallet>.handlepins`) | `xcr-wallet/src/{node_rpc.rs, handles.rs, transfers.rs}` | None | **Integrate today** | **Active** |
 | **`IFR-06`** | Zero-balance sponsored first action (`SponsoredFeeVoucher`) & pending `@handle.xcr` onboarding | `xcr-wallet/src/handle_onboarding.rs`, `xcr-contracts/src/fee_sponsorship.rs` | Uses existing `fee_sponsorship` | **Integrate today** | **Active** |
@@ -191,7 +191,7 @@ Immediately after Wave A landed, **Wave B (`IFR-09`..`IFR-14`)** was executed ac
 | **`IFR-13`** | Multi-recipient `BatchFastTransfer` (`1..=8` outputs under one `3.4 KB` `ML-DSA-65` hybrid signature) | `xcr-primitives/src/transactions.rs`, `xcr-wire-protocol`, `xcr-node/src/mesh_node/fast_pay.rs`, `xcr-wallet/src/batch_fast_pay.rs` | New V1 `disc_tag = 2` | **Before Genesis** | **Active** |
 | **`IFR-14`** | Same-nonce `0`-output priority self-cancel (`cli_cancel_pending_nonce`) & `XCRHBS01` watch-only pre-signed `HeartbeatPing` schedule | `xcr-contracts/src/inheritance.rs`, `xcr-state-transition/src/inheritance.rs`, `xcr-wallet/src/{batch_fast_pay.rs, inheritance.rs}` | `disc_tag = 2` (`0` outputs) + existing `ProofOfLife` | **Before Genesis** | **Active** |
 | **`IFR-15`** | Headless `xcr-cli swap-maker` responder for 3-second non-custodial `XCR ↔ BTC (Lightning)` swaps | `xcr-cli`, `xcr-wallet/src/bolt11_swaps.rs`, `atomic_swap_offers.rs` | None (uses existing HTLC) | **Launch week** | **Active** |
-| **`IFR-16`** | Multi-hour adversarial chaos soak (Bitcoin standby -> 25% loss -> `SIGKILL` WAL -> handover -> canary) | `xcr-testnet/src/chaos_soak.rs`, `xcr-testnet/tests/chaos_soak.rs` | None | **Launch week** | **Active** |
+| **`IFR-16`** | Multi-hour adversarial chaos soak (`xcr-testnet-node --chaos-launch-soak`: Bitcoin standby -> 25% loss -> `SIGKILL` WAL -> handover -> canary) | `xcr-testnet/src/chaos_soak.rs`, `xcr-testnet/tests/{chaos_soak.rs, deep_chaos_soak.rs, adversarial_launch_soak.rs}` | None | **Launch week** | **Active** |
 | **`IFR-17`** | Multi-tier constant-product pools (`5 / 30 / 100 bps`) aggregated in `BestPriceSwap` | `xcr-contracts/src/amm_pools.rs`, `xcr-node` | Pool key extension | **Launch week** | **Active** |
 | **`IFR-18`** | On-chain bounded pull subscriptions (`RecurringMandate` with refundable bond & undo window) | `xcr-contracts`, `xcr-node`, `xcr-wallet/src/subscriptions.rs`, `xcr-cli` (`mandate-*`) | New contract op | **Launch week** | **Active** |
 | **`IFR-19`** | Watch-only & cold-treasury audit descriptors (`xcrwatch1:` / `XCRWCH01`, zero spend keys) | `xcr-contracts/src/watch_uri.rs`, `xcr-wallet/src/watch_only.rs`, `xcr-console-wallet`, `xcr-cli` | Local file only | **Launch week** | **Active** |

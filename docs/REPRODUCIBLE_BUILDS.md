@@ -2,7 +2,7 @@
 
 # Reproducible builds
 
-**Applies to:** `xcr-core` and Day-1 `xcr-console` (with `xcr-protocol` pinned via `contrib/repro/xcr-protocol.rev`) from December 2026 (and Credits Desktop, `xcr-desktop`, once published) · **Last updated:** 20 December 2026
+**Applies to:** `xcr-core` (pinning `xcr-protocol` via `xcr-core/contrib/repro/xcr-immutable.rev`) and Day-1 `xcr-console` (pinning upstream commits via `xcr-console/contrib/repro/xcr-protocol.rev` and `xcr-console/contrib/repro/xcr-core.rev`) from December 2026 (and Credits Desktop, `xcr-desktop`, once published) · **Last updated:** 20 December 2026
 
 A release is reproducible when anyone who builds its tag gets the same bytes as the release. Then
 nobody has to trust the machine that built it: several people build it on their own machines,
@@ -17,15 +17,17 @@ a builder, how to check a release as a user, and how the release process depends
 
 ## 1. What is reproduced
 
-For a release tag `vX.Y.Z`, `contrib/repro/build-inside.sh` produces:
+For a release tag `vX.Y.Z` of `xcr-core`, `xcr-core/contrib/repro/build-inside.sh` builds **two** binaries (`xcr-cli` and `xcr-release-verify`) across three targets:
 
 | File | What it is |
 |---|---|
-| `linux-x86_64/xcr-cli`, `xcr-release-verify`, `xcr-console` | Linux x86-64 CLI, verifier, and Day-1 unified console/node binaries |
-| `linux-aarch64/xcr-cli`, `xcr-release-verify`, `xcr-console` | Linux ARM64 CLI, verifier, and Day-1 unified console/node binaries |
-| `windows-x86_64/xcr-cli.exe`, `xcr-release-verify.exe`, `xcr-console.exe` | Windows x86-64 CLI, verifier, and Day-1 unified console/node binaries, before their Authenticode signature |
-| `credits-vX.Y.Z-linux-x86_64.tar.gz`, `credits-node-vX.Y.Z-linux-{x86_64,aarch64}.tar.gz` | the Linux downloads (CLI, `xcr-console` node/wallet, and docs) |
+| `linux-x86_64/xcr-cli`, `xcr-release-verify` | Linux x86-64 CLI and release verifier binaries |
+| `linux-aarch64/xcr-cli`, `xcr-release-verify` | Linux ARM64 CLI and release verifier binaries |
+| `windows-x86_64/xcr-cli.exe`, `xcr-release-verify.exe` | Windows x86-64 CLI and release verifier binaries (MinGW-w64), before their Authenticode signature |
+| `credits-vX.Y.Z-linux-x86_64.tar.gz` | the Linux `xcr-cli` download archive (with docs) |
 | `SHA256SUMS` | the SHA-256 of every file above, in `sha256sum` form |
+
+`xcr-console` is built in its own repository via `xcr-console/.github/workflows/build.yml` with deterministic flags (`RUST_TOOLCHAIN=1.100.0`, `CARGO_INCREMENTAL=0`, `TZ=UTC`, `LC_ALL=C.UTF-8`, pinned `contrib/repro/{xcr-protocol.rev,xcr-core.rev}`), producing prebuilt archives for `linux-x86_64` (`.tar.gz`), `linux-aarch64` (`.tar.gz`), `macos-arm64` (`.tar.gz`), and native MSVC `windows-x86_64` (`.zip`) alongside `SHA256SUMS`, `credits-archives.manifest.unsigned`, and GitHub build-provenance attestations.
 
 `SHA256SUMS` is what builders sign. The Linux archives are published exactly as built, so their
 hashes are the ones in the release's signed archive manifest.
@@ -77,9 +79,7 @@ comes from Debian like everything else here.
   that sorts before `/tmp` on one machine and after it on another gives different bytes.
 - `SOURCE_DATE_EPOCH` is the commit's time, and the Windows linker writes no timestamp
   (`--no-insert-timestamp`).
-- Cargo builds with `--locked`, no incremental state, and always the same three binaries
-  together, so features are unified the same way every time. The release profile already uses
-  one codegen unit.
+- Cargo builds with `--locked`, no incremental state, and always the same two binaries (`xcr-cli` and `xcr-release-verify`) together, so features are unified the same way every time. The release profile already uses one codegen unit.
 - Nothing from the caller's environment steers the compiler: `RUSTFLAGS`, wrappers and the
   version variables are cleared, and the version string's commit comes from the checkout.
 - Archives are packed in name order, with the commit's time, owner 0, fixed modes and `gzip -n`.
@@ -185,14 +185,7 @@ Windows and Linux with the `xcr-cli` it carries, and
 manifest. Desktop builders sign the same way, on the `build-attestations` branch of
 `xcr-org/xcr-desktop`.
 
-**Install rule, from epoch 0.** The keys still sign the release. There is no second phase.
-While a node's window is too small or too concentrated, compute cannot veto a signed release
-whose shadow run agreed. Once the window is full and no author holds more than 15%, a node
-installs it only when 85% of compute has signalled for that reproducible build hash
-([UPGRADES.md](UPGRADES.md) §11). A signal counts only when it names a source tree and a
-toolchain. `xcr-cli node-release-signal --built-binary <path>` refuses to sign unless that
-file is the binary the manifest names for this machine. The signal's `toolchain_digest` is the
-SHA-256 of `contrib/repro/Dockerfile` at the tag.
+**Install rule: Phase 1 (`Keyholders`) to keyholder-free Phase 2 (`Network`).** In Phase 1 (`ReleaseAuthorityPhase::Keyholders`), the release keys decide when an update can be sent: while a node's compute window is too small or too concentrated, compute cannot veto a signed release whose shadow run agreed; once the window is full and broad (no author above 15%, at least 7 authors to half compute), a node installs only when 85% of compute has signalled for that reproducible build hash plus grace (30 days normally, or `EMERGENCY_PATCH_GRACE_EPOCHS = 1_440` — 24 hours — for a unanimous `n`-of-`n`, `n >= 2`, emergency patch). Once ledger handover (`CLAIM-REL-02`) or 5 years of custodian inactivity (`CUSTODIAN_INACTIVITY_SUNSET_EPOCHS = 2,628,000` epochs) triggers permanent keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`), keyholder signatures retire permanently and installs require a full broad compute window with >= 85% reproducible-build signalling plus grace ([UPGRADES.md](UPGRADES.md) §11). A signal counts only when it names a source tree and a toolchain. `xcr-cli node-release-signal --built-binary <path>` refuses to sign unless that file is the binary the manifest names for this machine. The signal's `toolchain_digest` is the SHA-256 of `contrib/repro/Dockerfile` at the tag.
 
 ## 7. Changing the environment
 
