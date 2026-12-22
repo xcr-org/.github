@@ -2,19 +2,37 @@
 
 # Getting started with Credits
 
-Welcome to Credits. At launch the published apps are the node and a text wallet for Linux and Windows: make or restore a wallet, see the balance, send, receive, and talk to a node. You build them from source. This guide then walks through the windowed desktop, which is released after that, Linux first and then Windows, and through sending, receiving, trading, protecting your savings, and earning. Android follows the desktop apps. Mac, iPhone and iPad are last. Each of those releases waits until the one before it has been out long enough to see how people use it.
+Welcome to Credits. At launch, the published software is the unified node and terminal wallet (`xcr-console`) for Linux and Windows, built from source: create or restore a wallet, inspect balances, send and receive, and run a node. The windowed desktop app follows (Linux first, then Windows), then Android, and finally macOS, iPhone, and iPad — each waiting until the prior release has been tested in real use.
 
-Credits Desktop groups its screens in a sidebar: **Home**, **Activity**, **Pay**, **Trade**, **Grow**, **Other assets**, **Together**, **Ownership**, **Mining and proving**, **Node**, **Security and recovery**, **Settings** and **Advanced**. Credits Mobile (coming soon) has five tabs: **Home**, **Pay**, **Trade**, **Grow** and **You**. Some features are available only in the command-line wallet, `xcr-cli`; this guide says so where that is the case. Give `xcr-cli` the network with `--testnet` (or `--devnet` for a local development network); without one it uses mainnet's keys and signs for mainnet. Every signature names the network it was made for, so use the same network as the node you send to: a node refuses anything signed for another network.
+### Choose your path
 
-**`xcr-cli` and your wallet passphrase.** `xcr-cli` never takes a passphrase on the command line or from an environment variable, where other programs on the computer can read it. When a command opens an encrypted wallet it asks for the passphrase without showing what you type. For scripts, add `--password-stdin` and pipe it in: the first line of standard input is the `--wallet` file's passphrase (it also encrypts a wallet the command creates, such as `init-wallet` or `recover`), and a command that sets a new passphrase reads that from the second line. `xcr-cli encrypt-wallet` gives an unencrypted wallet a passphrase, or changes it (a duress PIN set in the apps stays as it was). `xcr-cli decrypt-wallet --out <new file>` writes an unencrypted copy to a new file and leaves the encrypted wallet as it is; anyone who can read that copy can spend, so delete it when you're done. Every encrypted wallet file, from the apps or `xcr-cli`, has the same two-slot shape (`XCRENC06`, Argon2id), so a file with a duress decoy looks like any other.
+| Who you are | Where to start | Key sections |
+| :--- | :--- | :--- |
+| **Everyday user** | Build `xcr-console` (§1), set up your wallet and backup (§2–§3), send/receive (§4) | [Safety Vault](#6-the-safety-vault) · [Duress PIN](#15-duress-pin) · [Look-alike protection](#16-look-alike-address-protection) · [Scam shield & co-pilot](#22-the-new-recipient-shield-and-a-co-pilot) · [Offline payments](#18-paying-without-a-connection) |
+| **Node & compute operator** | Build `xcr-console` (§1) and run `xcr-console --miner` or `xcr-console peer` | [Build Credits Console](#1-build-credits-console-terminal-wallet-miner-and-node) · [Earning and updates](#7-earning-and-updates) · [Phones don't mine](#14-phones-dont-mine) · [UPGRADES.md](UPGRADES.md) |
+| **Developer & merchant** | Use `xcr-cli`, `xcr-gateway`, pay buttons, receipts, and restricted keys | [Trading & restricted keys](#5-trading) · [More ways to pay](#11-more-ways-to-pay) · [Receipts, refunds & reserves](#12-receipts-refunds-and-reserves) · [Deeds & warranties](#9-deeds-and-endorsements) |
+
+### App navigation and CLI basics
+
+- **Credits Desktop (sidebar):** **Home**, **Activity**, **Pay**, **Trade**, **Grow**, **Other assets**, **Together**, **Ownership**, **Mining and proving**, **Node**, **Security and recovery**, **Settings**, and **Advanced**.
+- **Credits Mobile (coming soon, 5 tabs):** **Home**, **Pay**, **Trade**, **Grow**, and **You**.
+- **Command-line wallet (`xcr-cli`):** Some features are CLI-only (noted below). Pass `--testnet` (or `--devnet` for a local development network); without a flag, `xcr-cli` uses mainnet's keys and signs for mainnet. Every signature binds to its network, so match the network of the node you talk to — nodes refuse signatures made for another network.
+
+> [!TIP]
+> **`xcr-cli` passphrase safety:** `xcr-cli` never accepts a passphrase on the command line or via an environment variable, where other local processes could read it.
+> - **Interactive use:** `xcr-cli` prompts without echoing what you type.
+> - **Scripts:** Pass `--password-stdin` and pipe the passphrase on line 1 (also encrypts wallets created by `init-wallet` or `recover`); commands that set a new passphrase read it from line 2.
+> - **Encrypting / decrypting:** `xcr-cli encrypt-wallet` adds or changes a passphrase (preserving any duress PIN set in the apps). `xcr-cli decrypt-wallet --out <new file>` writes an unencrypted copy while leaving the encrypted wallet intact — delete that copy when finished. Every encrypted wallet from the apps or `xcr-cli` uses the same two-slot `XCRENC06` Argon2id format, so a file with a duress decoy looks identical to any other.
 
 ---
 
 ## 1. Build Credits Console (terminal wallet, miner and node)
 
-At launch you build **Credits Console** (`xcr-console`) from source — one unified terminal binary with zero third-party Rust dependencies that combines the interactive Wallet tab, Miner & Node tab, background node daemon, and full headless server mode (`xcr-console peer`). You need Rust 1.88 or later and [`xcr-org/xcr-console`](https://github.com/xcr-org/xcr-console) (plus sibling checkouts of [`xcr-protocol`](https://github.com/xcr-org/xcr-protocol) and [`xcr-core`](https://github.com/xcr-org/xcr-core) if building offline with `enable-local-patch`).
+At launch you build **Credits Console** (`xcr-console`) from source — one unified terminal binary with zero third-party Rust dependencies combining the interactive **Wallet** tab, **Miner & Node** tab, background node daemon, and full headless server mode (`xcr-console peer`).
 
-On Linux:
+**Prerequisites:** **Rust 1.100.0** (matching `rust-toolchain.toml`) and [`xcr-org/xcr-console`](https://github.com/xcr-org/xcr-console) (plus sibling checkouts of [`xcr-protocol`](https://github.com/xcr-org/xcr-protocol) and [`xcr-core`](https://github.com/xcr-org/xcr-core) if building offline with `enable-local-patch`).
+
+**On Linux:**
 
 ```bash
 git clone https://github.com/xcr-org/xcr-console.git
@@ -22,9 +40,9 @@ cd xcr-console
 sh install.sh
 ```
 
-`install.sh` builds `xcr-console` in release mode and copies it to `~/.local/bin` (for an offline build against sibling `../xcr-protocol` and `../xcr-core` checkouts, run `sh ../xcr-core/scripts/enable-local-patch.sh` first). Read the script before you run it. `sh install.sh --start` also starts the background node.
+`install.sh` builds `xcr-console` in release mode and copies it to `~/.local/bin` (for an offline build against sibling `../xcr-protocol` and `../xcr-core` checkouts, run `sh ../xcr-core/scripts/enable-local-patch.sh` first). Read the script before you run it. Pass `sh install.sh --start` to also start the background node.
 
-On Windows, in PowerShell:
+**On Windows (PowerShell):**
 
 ```powershell
 git clone https://github.com/xcr-org/xcr-console.git
@@ -32,11 +50,18 @@ cd xcr-console
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Read `install.ps1` before you run it. It builds `xcr-console.exe`, copies it to `%LOCALAPPDATA%\Credits\bin` and adds that directory to your user PATH. `-StartNode` starts the background node after the copy.
+Read `install.ps1` before you run it. It builds `xcr-console.exe`, copies it to `%LOCALAPPDATA%\Credits\bin`, and adds that directory to your user PATH. Pass `-StartNode` to start the background node after copying.
 
-Run `xcr-console` to open the live 40-FPS terminal interface (`[Tab]` switches between **Wallet** and **Miner & Node**; `xcr-console --miner` opens directly on the node view, and `xcr-console peer --testnet` runs headless on a server). `xcr-console` seals your wallet with a passphrase or **6-digit PIN** when you create or restore a wallet, and connects to the **practice network** by default until Mainnet opens (`XCR_NETWORK=mainnet` or `xcr-console peer --mainnet` for Mainnet). Choose **Pay this wallet** in the Wallet tab so node rewards go to your wallet instead of `node.wallet`.
+### Running `xcr-console`
 
-The windowed desktop, Android, and Mac, iPhone and iPad come later. Each waits until the one before it has been out long enough to see how people use it. The rest of this guide describes that windowed desktop. It is not a download.
+- **Interactive TUI:** Run `xcr-console` for the live 40-FPS terminal interface (`[Tab]` switches between **Wallet** and **Miner & Node**; `xcr-console --miner` opens directly on the node view).
+- **Headless server:** Run `xcr-console peer --testnet` (or `xcr-console peer --mainnet` for Mainnet standby).
+- **Wallet sealing & rewards:** `xcr-console` seals your wallet with a passphrase or **6-digit PIN** on create/restore. Choose **Pay this wallet** in the Wallet tab so node rewards go to your wallet instead of `node.wallet`.
+
+> [!NOTE]
+> **Automatic Mainnet cutover (`2027-01-01T00:00:00Z`):** `xcr-console` connects to the **practice network (`TestnetBeta`)** by default until Mainnet opens, then cuts over automatically from `TestnetBeta` to **Mainnet** at `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX`). Pass `--mainnet-data-dir <path>` to choose a separate Mainnet data directory, `--stay-on-testnet` / `xcr-console network testnet-pinned` to remain on testnet, or `XCR_NETWORK=mainnet` / `xcr-console peer --mainnet` to start directly in Mainnet standby.
+
+The windowed desktop, Android, and macOS/iPhone/iPad apps come later, each waiting until the prior release has been out long enough to see how people use it. The rest of this guide describes that windowed desktop (not yet a download).
 
 ---
 
@@ -44,15 +69,14 @@ The windowed desktop, Android, and Mac, iPhone and iPad come later. Each waits u
 
 The first time you open Credits Desktop, three steps set up your wallet:
 
-1. **Set up your wallet.** Choose **Create a new wallet** or **Restore from 24 words**. You can set a password, which encrypts the wallet file and locks spending on a shared computer. Earning carries on in the background while the wallet is locked. If you skip it, you can add or change the password later under **Security and recovery → Checkup → Password on this computer**.
+1. **Set up your wallet.** Choose **Create a new wallet** or **Restore from 24 words**. You can set a password, which encrypts the wallet file and locks spending on a shared computer (earning continues in the background while locked). If you skip it, add or change the password later under **Security and recovery → Checkup → Password on this computer**.
 2. **Save your recovery phrase.** Write the 24 words down on paper, or keep them in an offline password manager. Credits has no account server, so these words are the only way to restore your wallet on a new device. Never share them with anyone.
-3. **Start earning.** Leave **Earn in the background** on if you would like your computer to earn rewards, and **Move to mainnet when it opens** on if you would like earning to switch to mainnet by itself. You can enter a drop code from a friend here too.
+3. **Start earning.** Leave **Earn in the background** on to earn rewards, and **Move to mainnet when it opens** on to switch to mainnet automatically on 1 January 2027 (`2027-01-01T00:00:00Z`). You can enter a drop code from a friend here too.
 
-**A backup on metal.** Paper burns and fades. Both apps can show your recovery secret as a **metal plate backup**: the same secret as the 24 words, written as 44 three-digit groups in 11 rows, to stamp or engrave on steel or titanium. Either the words or the plate restores the wallet, and the wallet can still be rebuilt if up to 8 groups are scratched or worn away. Find it under **Security and recovery → Checkup** on the desktop, and under **You → Security → Metal plate backup** on Credits Mobile. The app shows the plate only when you ask, never saves it, and asks you to check three groups when you have finished. Anyone with the plate can take your money, so keep it as safe as your words.
-
-**Restoring from a damaged backup.** When you restore a wallet, choose **Restore from a metal plate** to type the groups row by row, marking any you can't read, or **Some words are missing or hard to read** to rebuild a phrase from the words and letters you can still make out. With one word missing, the app offers the few phrases that fit, each with its address. With two words missing, it needs your wallet's address to find the right phrase. All of this is worked out on your own device; nothing is sent to the network. The apps cannot read a plate with the camera; type the groups in.
-
-**When mainnet starts.** Mainnet launches on 1 January 2027 (`2027-01-01T00:00:00Z`). Until then, the app earns on the public practice network.
+> [!TIP]
+> **Metal plate backup & damaged-backup recovery:**
+> - **Backup on metal:** Paper burns and fades. Both apps can display your recovery secret as a **metal plate backup** — 44 three-digit groups in 11 rows to stamp or engrave on steel or titanium (**Security and recovery → Checkup** on desktop; **You → Security → Metal plate backup** on mobile). The wallet still rebuilds even if up to 8 groups are scratched away. The app shows the plate only on request, never saves it, and verifies three groups when finished; guard it like your 24 words.
+> - **Restoring damaged backups:** Choose **Restore from a metal plate** (marking unreadable groups; typed manually, not via camera) or **Some words are missing or hard to read**. With one word missing, the app lists matching phrases and addresses; with two words missing, it uses your wallet's address to locate the right phrase. Everything runs locally on your device.
 
 ---
 
@@ -60,17 +84,16 @@ The first time you open Credits Desktop, three steps set up your wallet:
 
 The **Home** screen shows what you hold:
 
-- **XCR**, split into what is **Available** to spend (your Account) and what is in your **Safety Vault**.
-- **Holdings**, which also lists other tokens issued on Credits and, under **Other assets**, Bitcoin and Litecoin held by the same recovery phrase. Other external coins are not available yet.
-- **Hide balances**, in the top bar of Credits Desktop (Ctrl+Shift+H) and under **Settings** in both apps, masks every amount in the app. This is useful in public or when you share your screen.
+- **XCR:** Split into **Available** to spend (your Account) and funds in your **Safety Vault**.
+- **Holdings:** Lists other tokens issued on Credits and, under **Other assets**, Bitcoin and Litecoin held by the same recovery phrase (other external coins are not available yet).
+- **Hide balances:** In the top bar of Credits Desktop (`Ctrl+Shift+H`) and under **Settings** in both apps — masks every amount for public use or screen sharing.
 
-**One set of words, one address per network.** Your 24 recovery words give your wallet a different address on the practice network and on mainnet, and every payment and signed request also names the network it was signed for, so practice payments can never be replayed with real money. Switching networks switches the address the app shows; the words stay the same.
+### Key wallet behaviors
 
-**Wallet files from other versions.** Every wallet file starts with its format version. When Credits opens a wallet file an earlier version wrote, it moves the file to the current format once your passphrase has opened it, and keeps the old file beside it as `<file>.v<old>.bak` (for example `wallet.dat.v03.bak`, readable only by you) until the wallet next opens. A wallet file written by a newer version of Credits is never opened or changed: you are asked to upgrade instead.
-
-**Tax report.** Under **Activity → Tax report** on the desktop, and **You → Advanced → Tax report** (or **Activity**) on the phone. It covers one calendar year (UTC) of XCR received, sent and paid in fees, valued in USD, EUR, AUD, GBP, NZD or CAD, with the gain or loss worked out by first in, first out or by average cost. It is worked out on your device and nothing is sent. The network keeps no price history, so the app records the price beside each payment only from this version on; you can price or correct any payment by hand. Moving money into or out of your own Safety Vault is not counted as income. You can save the report as a spreadsheet (CSV). It is a record to help you, not tax advice.
-
-**Move to a new wallet.** (If you think someone else has seen your key, see [If your wallet's key may have been exposed](#if-your-wallets-key-may-have-been-exposed): keys can't be changed yet.) Wallets made before 29 November 2026 got their key from the clock, so it could be worked out. If you see the **Move to a new wallet** card (on **Home** under **Needs you**, and under **Security and recovery**), follow its steps: make the new wallet, write down the 24 new words, and move your money. Your money goes to the new wallet in one private payment, which takes about a minute, and the old wallet file is kept in the app folder. Empty your Safety Vault first; the card tells you if anything is still in it. Until you move, the app does not use mainnet with the old wallet.
+- **One set of words, one address per network:** Your 24 recovery words derive a distinct address on the practice network and on mainnet, and every payment/request binds to its network so practice payments can never replay on mainnet. Switching networks switches the displayed address while your words stay the same.
+- **Wallet file version safety:** Every wallet file starts with its format version. Earlier formats auto-migrate to the current format once unlocked, keeping `<file>.v<old>.bak` (for example `wallet.dat.v03.bak`, owner-only) until the next open. Files from a newer version of Credits are never opened or altered; you are prompted to upgrade instead.
+- **Tax report:** Under **Activity → Tax report** (desktop) or **You → Advanced → Tax report** / **Activity** (phone). Covers one UTC calendar year of XCR received, sent, and fees in USD, EUR, AUD, GBP, NZD, or CAD using FIFO or average cost, computed entirely on your device and exportable as CSV. The network keeps no price history, so the app records prices from this version onward (editable by hand). Moves into or out of your own Safety Vault are not counted as income. This is a record to help you, not tax advice.
+- **Move to a new wallet (pre-29 Nov 2026 wallets):** Wallets created before 29 November 2026 derived their key from the clock. If you see the **Move to a new wallet** card (**Home → Needs you** and **Security and recovery**), empty your Safety Vault first, create a new wallet, write down the 24 new words, and move your balance in one private payment (about a minute; the old wallet file stays in the app folder). Until you move, the app will not use mainnet with the old wallet. *(If your key may have been exposed, see [If your wallet's key may have been exposed](#if-your-wallets-key-may-have-been-exposed): in-place `key-change` is active from Mainnet genesis, or sweep immediately to a brand-new wallet if your 24 words were exposed.)*
 
 ---
 
@@ -105,24 +128,34 @@ On the **Trade** screen you trade from your own wallet, without depositing funds
 
 We suggest keeping everyday spending money in your Account and moving larger savings into the **Safety Vault**, which is on the **Grow** screen in both apps:
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/security-defense-in-depth-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/security-defense-in-depth-light.svg" />
+    <img src="../assets/diagrams/security-defense-in-depth-dark.svg" alt="Credits (XCR) defense-in-depth security layers protecting self-custody wallets, Safety Vaults, and node operations" width="100%" />
+  </picture>
+</p>
+
 - Every Vault withdrawal waits **24 hours**. It is listed under **Withdrawals on their way**, and on **Home** under **Needs you**.
 - Vault funds are never used for exchange orders or automated trading.
 - If a withdrawal you did not make ever appears, choose **Cancel withdrawal** within the 24 hours. The withdrawal is cancelled and your Vault balance is restored.
 
 ### If your wallet's key may have been exposed
 
+> [!IMPORTANT]
 > **Key rotation is active from Mainnet genesis.** A wallet's address starts tied to the key it was made with, and Mainnet enables changing that key while keeping the address from genesis (`key-change`, `ProtocolRules::key_rotation = KeyRotationRules::DEPLOYMENT`; [KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md)). On networks where rotation is disabled, a node refuses a key change; and if an attacker already holds your active key without a separate escape key registered, the Safety Vault's 24-hour wait slows a thief down but whoever holds your key can still queue or cancel Vault withdrawals, so moving funds or rotating immediately remains essential.
 
 If your 24 words, your wallet file and its passphrase, or a device that held them may have been seen by someone else, **move your money to a new wallet now**:
 
-1. Make a new wallet on a device you trust and write down its 24 new words.
-2. Pay your Account balance to the new wallet as a private payment—to its shielded address (`address/shielded:…`, open on Mainnet from genesis) or stealth address (`address/private:…`)—which confirms in one round trip (or up to a minute for pool deposits). Do this first.
-3. Queue a Safety Vault withdrawal for everything at once. Watch **Withdrawals on their way** for the 24 hours and cancel any withdrawal you did not make. When yours arrives, pay it on to the new wallet the same way.
-4. Register a new `@handle` from the new wallet, and tell the people who pay you to stop using the old one.
+1. **Create a clean wallet:** Make a new wallet on a device you trust and write down its 24 new words.
+2. **Sweep your Account first:** Pay your Account balance to the new wallet as a private payment — to its shielded address (`address/shielded:…`, open on Mainnet from genesis) or stealth address (`address/private:…`) — which confirms in one round trip (or up to a minute for pool deposits).
+3. **Drain the Safety Vault:** Queue a Safety Vault withdrawal for everything at once. Watch **Withdrawals on their way** for the 24 hours and cancel any withdrawal you did not make. When yours arrives, pay it on to the new wallet the same way.
+4. **Update your `@handle`:** Register a new `@handle` from the new wallet, and tell the people who pay you to stop using the old one.
 
-**What moving tells other people.** The old Account emptying at that moment is public, and so is the Vault withdrawal. Anyone watching can see that you moved everything at once, which suggests something happened. A public payment would also show where the money went and how much. A private payment hides the new wallet and the amount, but the timing remains. If the new wallet then spends or publishes a similar amount soon after, an observer can link the two wallets. The same happens if you register the same `@handle` again.
-
-**How to reveal less.** Use private payments, never a public one. Leave the money in the new wallet for a while before spending it from a public Account, and spend it in amounts that don't match the old balance. Don't move several old wallets in the same minute. Choose a different `@handle` if linking the two wallets matters to you. Speed comes first, though: if the key is likely in someone else's hands, move at once and accept the link.
+> [!TIP]
+> **Minimizing on-chain linkability during an emergency move:**
+> - **What is visible:** The old Account emptying and the Vault withdrawal are public; a private payment hides the new wallet and amount, but timing remains visible if you spend a similar amount soon after or re-register the same `@handle`.
+> - **Best practices:** Always use private payments (never public). Leave funds in the new wallet for a while before spending from a public Account, spend in amounts that do not match the old balance, avoid moving several old wallets in the same minute, and pick a new `@handle` if linkability matters. **Speed comes first:** if your key is likely compromised, move at once and accept the timing link.
 
 ---
 
@@ -152,7 +185,7 @@ These are on the **Together** screen on the desktop (**Hold, pledge, burn**), an
   - If the project goes wrong, a backer taps **Veto** (it costs the smallest network fee), and **Withdraw my veto** takes it back. Once the backers who vetoed have pledged **more than half** of the pot, counted by what each pledged and not by head, the stages not yet paid are cancelled and that money goes back to all backers in proportion to what each pledged; a veto that has passed cannot be withdrawn. What was already paid to the receiver stays paid. A receiver who also pledges counts as a backer like any other, so look at who the backers are before trusting the veto to protect you.
   - On the command line: `xcr-cli milestone-pledge-create --to <receiver> --label "Bridge repair" --amount 500 --timelock-secs 2592000 --tranche 2500@funded --tranche 3500@+30d --tranche 4000@+90d` opens one with a goal of 500 XCR and a deadline in 30 days (at most a year away). Each `--tranche` is a share in basis points (adding up to exactly 10000) and when it is released: `funded` for the first, then times counted from the deadline (`+30d`, `+12h`, `+90s`) or a Unix time, each later than the one before and at most two years after the deadline. Backers pledge with `group-pledge-join --group-pledge-id <ID> --amount <XCR>`. `milestone-pledge-list`, `milestone-pledge-veto`, `milestone-pledge-unveto` and `milestone-pledge-show --group-pledge-id <ID>` list your milestone pledges, veto, withdraw a veto, and show the schedule, what has been released, how much weight has vetoed and what a veto would send back to you.
 - **Burn receipts.** Burning destroys XCR, or some of a token you hold, for good, with a public memo. Tick **I understand** first; the review says plainly that it can't be undone. You get an `xcrburn1_…` receipt to keep or share. Anyone can paste a receipt (or a bare burn ID) under **Check a receipt** to see whether that exact burn is on chain: a receipt with any detail changed won't match.
-- **Polls (practice network only).** Polls ask what people think. **A poll changes no rule, and its result is never applied**: Credits' rules change only through upgrades miners signal for ([how upgrades work](UPGRADES.md)). Polls appear only on networks whose rules allow them, so you won't see them on mainnet. You can open a poll, vote Yes, No or Abstain (weighted by your balance), or let someone you trust vote for you; they can't touch your money.
+- **Polls (practice network only).** Polls ask what people think. **A poll changes no rule, and its result is never applied**: Mainnet consensus rules freeze permanently at Epoch 0 (`xcr-protocol` read-only; non-Mainnet rule schedules change only through upgrades miners signal for, [how upgrades work](UPGRADES.md)). Polls appear only on networks whose rules allow them, so you won't see them on mainnet. You can open a poll, vote Yes, No or Abstain (weighted by your balance), or let someone you trust vote for you; they can't touch your money.
 
 ---
 
@@ -337,7 +370,7 @@ A group tab keeps track of who paid for what on a trip, in a flat or at a dinner
 - **Start a group and invite people.** **Start a group** with a name for it and your name in it, then **Invite** and send the invitation to your friends. Each friend chooses **Join with an invitation**, pastes it (or scans it on the phone) and sends back what their app gives them, which you add under **Add what others sent**, so the others learn of them. Anyone holding an invitation can join; being in a group never makes you owe anything. On the command line: `group-tab-create --name "Lisbon" --as Alice`, `group-tab-join --code <invitation> --as Bob` and `group-tab-import --code <code>`.
 - **Record what you paid for.** **Add a cost you paid** with the amount and what it was for, and choose who shares it: **Evenly** between the people you tick, or **Custom amounts**, which must add up to the amount exactly. Send the entry to everyone who shares the cost. On the command line: `group-tab-add --amount 9 --memo dinner [--split "Bob,Carol" | --split "Bob:1,Carol:2"]`.
 - **Nobody owes anything until they agree.** Each person who shares a cost checks the entry and taps **Agree** on their own device, and sends their agreement back to the payer, who adds it under **Add what others sent**. An entry counts only when the payer and everyone who owes a share of it have agreed. Nobody can put a debt on you without your signature, and a signed entry can't be altered. On the command line: `group-tab-sign --code <entry>`.
-- **Splits are exact.** Amounts are whole bits (millionths of an XCR). When an equal split leaves a few bits over, they go one each to members in turn, so the shares always add up to the amount and the turn moves on with each entry.
+- **Splits are exact.** Amounts are whole bits (trillionths of an XCR, `1 XCR = 10^12 bits`). When an equal split leaves a few bits over, they go one each to members in turn, so the shares always add up to the amount and the turn moves on with each entry.
 - **See where everyone stands.** Each group shows whether you owe, are owed or are settled up, **Who pays whom**, and entries still waiting for someone to agree. **Send everything** gives the members and every entry, to bring someone's device up to date. Every device with the same entries shows the same balances and the same payments. On the command line: `group-tab-balances`, `group-tab-export --out tab.txt` and `group-tab-import --code @tab.txt`.
 - **Settle up.** **Settle up** pays everything you owe in the group in one all-or-nothing payment: either everyone you owe is paid or nobody is. Each member pays their own share this way; one member's payment can't be held up by another's. For up to 16 people with something to settle, the payments shown are the fewest possible. Larger groups still settle, sometimes with a few more payments than the minimum, and the app says so. On the command line: `group-tab-settle`.
 - **A payment is confirmed by whoever received it.** Once the money has arrived, each person you paid taps **Confirm** on their device, and the debt leaves the tab. Before it signs, the receiver's wallet checks that the payment the entry names pays it exactly the amount the entry says, and asks the network that the payment went through; an entry that claims more than its payment paid is refused, and one whose payment isn't on chain yet is kept unsigned until it is (`group-tab-sign` says so). Until then, settling again only checks, so you can't pay the same debt twice by mistake.
