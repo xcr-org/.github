@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" role="img" aria-label="Credits 1,000-Year Sustainability Timeline">
+  <title>Credits 1,000-Year Sustainability Timeline</title>
+  <defs>
+    <pattern id="thousand-year-sustainability-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="thousand-year-sustainability-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="thousand-year-sustainability-light-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b5eaa"/>
+      <stop offset="35%" stop-color="#7c3aed"/>
+      <stop offset="70%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0c7046"/>
+    </linearGradient>
+    <marker id="thousand-year-sustainability-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="thousand-year-sustainability-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="thousand-year-sustainability-light-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#7c3aed" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="thousand-year-sustainability-light-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0d9488" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="thousand-year-sustainability-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="348" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="348" rx="14" fill="url(#thousand-year-sustainability-light-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#thousand-year-sustainability-light-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#994c00"/>
+    <text x="30" y="38" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">1,000-Year Sustainability Architecture — Automated Horizon Safeguards</text>
+    <text x="832" y="37" text-anchor="end" fill="#994c00" font-size="10.5" font-weight="700" letter-spacing="0.06em">LONG-TERM RESILIENCE</text>
+    <line x1="56" y1="112" x2="804" y2="112" stroke="#646f80" stroke-width="2.5"/>
+    <circle cx="115" cy="112" r="11" fill="#f1f3f6" stroke="#0b5eaa" stroke-width="3"/>
+    <circle cx="115" cy="112" r="4.5" fill="#0b5eaa"/>
+    <text x="115" y="86" text-anchor="middle" fill="#0b5eaa" font-size="10.2" font-weight="700" letter-spacing="0.05em">GENESIS (YR 0)</text>
+    <rect x="20" y="138" width="190" height="148" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="138" width="190" height="4" rx="2" fill="#0b5eaa"/>
+    <text x="115" y="166" text-anchor="middle" fill="#181d26" font-size="12.2" font-weight="700">Full Feature Set</text>
+    <text x="32" y="192" fill="#4a5363" font-size="10.8">Hybrid PQ, Shielded</text>
+    <text x="32" y="212" fill="#4a5363" font-size="10.8">Pool, Supply Line &amp; PoNC</text>
+    <text x="32" y="232" fill="#4a5363" font-size="10.8">live from Epoch 0.</text>
+    <circle cx="325" cy="112" r="11" fill="#f1f3f6" stroke="#994c00" stroke-width="3"/>
+    <circle cx="325" cy="112" r="4.5" fill="#994c00"/>
+    <text x="325" y="86" text-anchor="middle" fill="#994c00" font-size="10.2" font-weight="700" letter-spacing="0.05em">YR 5–10 SUNSETS</text>
+    <rect x="230" y="138" width="190" height="148" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="230" y="138" width="190" height="4" rx="2" fill="#994c00"/>
+    <text x="325" y="166" text-anchor="middle" fill="#181d26" font-size="12.2" font-weight="700">Zero Founder Lock-In</text>
+    <text x="242" y="192" fill="#4a5363" font-size="10.8">5-yr custodian dead-man</text>
+    <text x="242" y="212" fill="#4a5363" font-size="10.8">switch &amp; 10-yr hard</text>
+    <text x="242" y="232" fill="#4a5363" font-size="10.8">founder key sunset.</text>
+    <circle cx="535" cy="112" r="11" fill="#f1f3f6" stroke="#7c3aed" stroke-width="3"/>
+    <circle cx="535" cy="112" r="4.5" fill="#7c3aed"/>
+    <text x="535" y="86" text-anchor="middle" fill="#7c3aed" font-size="10.2" font-weight="700" letter-spacing="0.05em">25-YEAR ARCHIVAL</text>
+    <rect x="440" y="138" width="190" height="148" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="440" y="138" width="190" height="4" rx="2" fill="#7c3aed"/>
+    <text x="535" y="166" text-anchor="middle" fill="#181d26" font-size="12.2" font-weight="700">Bounded State &amp; Liquidity</text>
+    <text x="452" y="192" fill="#4a5363" font-size="10.8">Dormant accounts compact</text>
+    <text x="452" y="212" fill="#4a5363" font-size="10.8">to 20B stubs; tail</text>
+    <text x="452" y="232" fill="#4a5363" font-size="10.8">replenishes ~37M XCR.</text>
+    <circle cx="745" cy="112" r="11" fill="#f1f3f6" stroke="#0c7046" stroke-width="3"/>
+    <circle cx="745" cy="112" r="4.5" fill="#0c7046"/>
+    <text x="745" y="86" text-anchor="middle" fill="#0c7046" font-size="10.2" font-weight="700" letter-spacing="0.05em">500–1,000 YR HORIZON</text>
+    <rect x="650" y="138" width="190" height="148" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="650" y="138" width="190" height="4" rx="2" fill="#0c7046"/>
+    <text x="745" y="166" text-anchor="middle" fill="#181d26" font-size="12.2" font-weight="700">Century Backup &amp; Tail</text>
+    <text x="662" y="192" fill="#4a5363" font-size="10.8">RS(44,36) erasure-coded</text>
+    <text x="662" y="212" fill="#4a5363" font-size="10.8">seed backup + perpetual</text>
+    <text x="662" y="232" fill="#4a5363" font-size="10.8">5 XCR/min security.</text>
+    <rect x="20" y="300" width="820" height="34" rx="8" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="430" y="321" text-anchor="middle" fill="#181d26" font-size="11.2" font-weight="650">Verified across 525.6M simulated epochs in crates/xcr-sim: zero supply collapse, zero governance capture, revivable archived stubs.</text>
+  </g>
+</svg>

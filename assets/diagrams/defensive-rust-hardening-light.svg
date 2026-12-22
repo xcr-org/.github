@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" role="img" aria-label="Defensive Rust and Security Hardening Invariants">
+  <title>Defensive Rust and Security Hardening Invariants</title>
+  <defs>
+    <pattern id="defensive-rust-hardening-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="defensive-rust-hardening-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="defensive-rust-hardening-light-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b5eaa"/>
+      <stop offset="35%" stop-color="#7c3aed"/>
+      <stop offset="70%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0c7046"/>
+    </linearGradient>
+    <marker id="defensive-rust-hardening-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="defensive-rust-hardening-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="defensive-rust-hardening-light-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#7c3aed" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="defensive-rust-hardening-light-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0d9488" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="defensive-rust-hardening-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="348" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="348" rx="14" fill="url(#defensive-rust-hardening-light-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#defensive-rust-hardening-light-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#0b5eaa"/>
+    <text x="30" y="38" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Defensive Rust &amp; Security Hardening Invariants (38 Shipping Crates)</text>
+    <text x="832" y="37" text-anchor="end" fill="#0b5eaa" font-size="10.5" font-weight="700" letter-spacing="0.06em">ENGINEERING STANDARDS</text>
+    <rect x="20" y="64" width="260" height="124" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="64" width="260" height="4" rx="2" fill="#0b5eaa"/>
+    <text x="34" y="92" fill="#0b5eaa" font-size="12.2" font-weight="700">Zero 3rd-Party Crates</text>
+    <text x="34" y="116" fill="#4a5363" font-size="10.8">0 crates.io dependencies across</text>
+    <text x="34" y="134" fill="#4a5363" font-size="10.8">xcr-protocol (14), xcr-core (18),</text>
+    <text x="34" y="152" fill="#4a5363" font-size="10.8">and xcr-console (6). Enforced by</text>
+    <text x="34" y="170" fill="#4a5363" font-size="10.8">cargo deny.</text>
+    <rect x="300" y="64" width="260" height="124" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="300" y="64" width="260" height="4" rx="2" fill="#0c7046"/>
+    <text x="314" y="92" fill="#0c7046" font-size="12.2" font-weight="700">Scoped unsafe_code Policy</text>
+    <text x="314" y="116" fill="#4a5363" font-size="10.8">Forbid unsafe in 32 of 38 crates;</text>
+    <text x="314" y="134" fill="#4a5363" font-size="10.8">permitted only in OS FFI, SIMD,</text>
+    <text x="314" y="152" fill="#4a5363" font-size="10.8">CSPRNG, Windows ACLs, and</text>
+    <text x="314" y="170" fill="#4a5363" font-size="10.8">console-sys.</text>
+    <rect x="580" y="64" width="260" height="124" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="580" y="64" width="260" height="4" rx="2" fill="#7c3aed"/>
+    <text x="594" y="92" fill="#7c3aed" font-size="12.2" font-weight="700">Write-Before-Sign Durability</text>
+    <text x="594" y="116" fill="#4a5363" font-size="10.8">Validator votes &amp; WOTS+/FORS</text>
+    <text x="594" y="134" fill="#4a5363" font-size="10.8">one-time keys fsync + parent-dir</text>
+    <text x="594" y="152" fill="#4a5363" font-size="10.8">sync before signing; Clone/Copy</text>
+    <text x="594" y="170" fill="#4a5363" font-size="10.8">forbidden.</text>
+    <rect x="20" y="204" width="260" height="124" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="204" width="260" height="4" rx="2" fill="#994c00"/>
+    <text x="34" y="232" fill="#994c00" font-size="12.2" font-weight="700">Zero Panics on Untrusted Input</text>
+    <text x="34" y="256" fill="#4a5363" font-size="10.8">No .unwrap()/.expect() or</text>
+    <text x="34" y="274" fill="#4a5363" font-size="10.8">panicking indexing on network,</text>
+    <text x="34" y="292" fill="#4a5363" font-size="10.8">RPC, WAL, or CLI data; fail closed</text>
+    <text x="34" y="310" fill="#4a5363" font-size="10.8">on corruption.</text>
+    <rect x="300" y="204" width="260" height="124" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="300" y="204" width="260" height="4" rx="2" fill="#0d9488"/>
+    <text x="314" y="232" fill="#0d9488" font-size="12.2" font-weight="700">Constant-Time &amp; Zeroized Crypto</text>
+    <text x="314" y="256" fill="#4a5363" font-size="10.8">Named U256 arithmetic, canonical</text>
+    <text x="314" y="274" fill="#4a5363" font-size="10.8">X25519 checks, domain-namespaced</text>
+    <text x="314" y="292" fill="#4a5363" font-size="10.8">nullifiers, and zeroized secret</text>
+    <text x="314" y="310" fill="#4a5363" font-size="10.8">buffers.</text>
+    <rect x="580" y="204" width="260" height="124" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="580" y="204" width="260" height="4" rx="2" fill="#bd2319"/>
+    <text x="594" y="232" fill="#bd2319" font-size="12.2" font-weight="700">Cross-Platform OS Isolation</text>
+    <text x="594" y="256" fill="#4a5363" font-size="10.8">Canonical unix_o_nofollow()</text>
+    <text x="594" y="274" fill="#4a5363" font-size="10.8">(0x8000 ARM), Windows DACLs &amp;</text>
+    <text x="594" y="292" fill="#4a5363" font-size="10.8">SO_EXCLUSIVEADDRUSE, rotated</text>
+    <text x="594" y="310" fill="#4a5363" font-size="10.8">loopback admin.cookie.</text>
+  </g>
+</svg>

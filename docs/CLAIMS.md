@@ -4,6 +4,14 @@
 
 This ledger maps every protocol, security, and operational guarantee made across the Credits documentation to its current implementation state and the automated tests that verify it. Serving as **Layer 1** of the verification suite ([TESTING.md](TESTING.md) §1), it is enforced on every `cargo test --workspace` run by `crates/xcr-claims`—ensuring documentation can never promise behaviour that the test suite does not prove.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/verification-pyramid-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/verification-pyramid-light.svg" />
+    <img src="../assets/diagrams/verification-pyramid-dark.svg" alt="Credits (XCR) Five-Layer Verification Pyramid showing Layer 1 Claims Ledger tied to Wiring, Network, Attack, and Simulation proofs" width="100%" />
+  </picture>
+</p>
+
 **Entry Schema & Colour Legend**
 
 | Field | Colour-Coded Values | Meaning |

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" role="img" aria-label="Credits Mainnet Epoch 0 Complete Feature Matrix">
+  <title>Credits Mainnet Epoch 0 Complete Feature Matrix</title>
+  <defs>
+    <pattern id="epoch-zero-feature-matrix-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="epoch-zero-feature-matrix-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="epoch-zero-feature-matrix-light-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b5eaa"/>
+      <stop offset="35%" stop-color="#7c3aed"/>
+      <stop offset="70%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0c7046"/>
+    </linearGradient>
+    <marker id="epoch-zero-feature-matrix-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="epoch-zero-feature-matrix-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="epoch-zero-feature-matrix-light-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#7c3aed" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="epoch-zero-feature-matrix-light-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0d9488" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="epoch-zero-feature-matrix-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="348" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="348" rx="14" fill="url(#epoch-zero-feature-matrix-light-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#epoch-zero-feature-matrix-light-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#0d9488"/>
+    <text x="30" y="38" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Mainnet Epoch 0 (2027-01-01T00:00:00Z) — All Features Ship Enabled at Genesis</text>
+    <text x="832" y="37" text-anchor="end" fill="#0d9488" font-size="10.5" font-weight="700" letter-spacing="0.06em">ZERO FEATURE DE-SCOPING</text>
+    <rect x="20" y="64" width="190" height="118" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="64" width="190" height="4" rx="2" fill="#0b5eaa"/>
+    <text x="32" y="91" fill="#181d26" font-size="11.6" font-weight="700">Fast-Pay &amp; Certified DAG</text>
+    <text x="32" y="112" fill="#4a5363" font-size="10.2">Sub-second (~0.2s)</text>
+    <text x="32" y="128" fill="#4a5363" font-size="10.2">committee finality +</text>
+    <text x="32" y="144" fill="#4a5363" font-size="10.2">deterministic 60s epoch</text>
+    <text x="32" y="160" fill="#4a5363" font-size="10.2">seals.</text>
+    <rect x="230" y="64" width="190" height="118" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="230" y="64" width="190" height="4" rx="2" fill="#7c3aed"/>
+    <text x="242" y="91" fill="#181d26" font-size="11.6" font-weight="700">PQ ZK Shielded Pool</text>
+    <text x="242" y="112" fill="#4a5363" font-size="10.2">RPO-256 STARK private</text>
+    <text x="242" y="128" fill="#4a5363" font-size="10.2">transfers,</text>
+    <text x="242" y="144" fill="#4a5363" font-size="10.2">auto-shielding, &amp; Proof</text>
+    <text x="242" y="160" fill="#4a5363" font-size="10.2">of Innocence.</text>
+    <rect x="440" y="64" width="190" height="118" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="440" y="64" width="190" height="4" rx="2" fill="#0d9488"/>
+    <text x="452" y="91" fill="#181d26" font-size="11.6" font-weight="700">Recursive ZK Folding</text>
+    <text x="452" y="112" fill="#4a5363" font-size="10.2">GPU STARK state folding</text>
+    <text x="452" y="128" fill="#4a5363" font-size="10.2">compresses chain</text>
+    <text x="452" y="144" fill="#4a5363" font-size="10.2">verification for light</text>
+    <text x="452" y="160" fill="#4a5363" font-size="10.2">clients.</text>
+    <rect x="650" y="64" width="190" height="118" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="650" y="64" width="190" height="4" rx="2" fill="#0c7046"/>
+    <text x="662" y="91" fill="#181d26" font-size="11.6" font-weight="700">In-Place Key Rotation</text>
+    <text x="662" y="112" fill="#4a5363" font-size="10.2">Rotate classical/PQ keys</text>
+    <text x="662" y="128" fill="#4a5363" font-size="10.2">seamlessly without</text>
+    <text x="662" y="144" fill="#4a5363" font-size="10.2">changing address or</text>
+    <text x="662" y="160" fill="#4a5363" font-size="10.2">@handle.</text>
+    <rect x="20" y="196" width="190" height="118" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="196" width="190" height="4" rx="2" fill="#994c00"/>
+    <text x="32" y="223" fill="#181d26" font-size="11.6" font-weight="700">Supply Line &amp; Elastic Fees</text>
+    <text x="32" y="244" fill="#4a5363" font-size="10.2">Self-regulating burn</text>
+    <text x="32" y="260" fill="#4a5363" font-size="10.2">taper + per-lane elastic</text>
+    <text x="32" y="276" fill="#4a5363" font-size="10.2">fee rooms from block 0.</text>
+    <rect x="230" y="196" width="190" height="118" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="230" y="196" width="190" height="4" rx="2" fill="#0b5eaa"/>
+    <text x="242" y="223" fill="#181d26" font-size="11.6" font-weight="700">Edge Relay Rewards</text>
+    <text x="242" y="244" fill="#4a5363" font-size="10.2">Verified peer forwarding</text>
+    <text x="242" y="260" fill="#4a5363" font-size="10.2">payouts with automatic</text>
+    <text x="242" y="276" fill="#4a5363" font-size="10.2">confirmation thermostat.</text>
+    <rect x="440" y="196" width="190" height="118" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="440" y="196" width="190" height="4" rx="2" fill="#bd2319"/>
+    <text x="452" y="223" fill="#181d26" font-size="11.6" font-weight="700">Safety Vault &amp; Duress</text>
+    <text x="452" y="244" fill="#4a5363" font-size="10.2">24-hour withdrawal delay,</text>
+    <text x="452" y="260" fill="#4a5363" font-size="10.2">cancellable sends,</text>
+    <text x="452" y="276" fill="#4a5363" font-size="10.2">guardian key &amp; decoy PIN.</text>
+    <rect x="650" y="196" width="190" height="118" rx="10" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="650" y="196" width="190" height="4" rx="2" fill="#0c7046"/>
+    <text x="662" y="223" fill="#181d26" font-size="11.6" font-weight="700">Native Swaps &amp; Commerce</text>
+    <text x="662" y="244" fill="#4a5363" font-size="10.2">AMM pools, order book,</text>
+    <text x="662" y="260" fill="#4a5363" font-size="10.2">BTC/LTC/EVM HTLC swaps,</text>
+    <text x="662" y="276" fill="#4a5363" font-size="10.2">cheques, HTTP 402.</text>
+  </g>
+</svg>

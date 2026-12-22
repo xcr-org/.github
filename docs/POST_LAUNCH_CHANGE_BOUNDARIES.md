@@ -4,9 +4,23 @@
 
 **Applies to:** `core-0.5.7` (all 13 ecosystem repositories) · **Last updated:** 19 December 2026
 
+> [!IMPORTANT]
+> **Executive Summary — The Iron `xcr-protocol` Boundary**
+> - **Single read-only source of truth:** Once Mainnet launches (`2027-01-01T00:00:00Z`), `xcr-protocol` locks read-only as the sole home of all pure consensus rules (`1A`), P2P/upgrade wire codecs (`1B`), custody/storage byte formats (`1C`), and all **11** `#![no_std]` Sans-I/O drivers & write-before-sign safety guards (§3.1–§3.4).
+> - **Seven standardized impact tags:** Every boundary-sensitive file declares its blast radius via `[CONSENSUS-FROZEN]`, `[P2P-WIRE-FROZEN]`, `[UPGRADE-ABI-FROZEN]`, `[CUSTODY-STORAGE-FROZEN]`, `[INTEROP-FROZEN]`, `[OPERATIONAL-MUTABLE]`, or `[SAFE-LOCAL]` (§1).
+> - **Clean separation of mutable ops & OS shells:** Mutable operational config (post-launch Bitcoin crossing hints, downstream semver, practice-network overrides, third-party DHT router DNS lists) is evicted to `xcr-core` (§3.5), leaving only irreducible OS syscalls, bit-exact hardware backends, and platform shells outside `xcr-protocol` (§4).
+
 Once Credits (`XCR`) Mainnet launches, `xcr-protocol` is locked read-only as the single source of truth for **every pure breaking consensus rule, P2P/upgrade wire codec, and custody/storage byte format**. Changing the wrong file in the wrong way after launch can fork the chain, break live peer sync, strand running nodes on old binaries, or lock users out of their seeds and encrypted backups — even when a file is a thin OS or platform shell outside `xcr-protocol`. Conversely, many files inside `xcr-protocol` and across the runtime and client repositories remain safe to evolve locally or through built-in governed hooks.
 
 This document is the canonical cross-repository map of **what is consolidated and frozen inside `xcr-protocol`, what mutable operational surfaces and irreducible thin shells remain outside it, and what stays safe to change**. It pairs with [CODING_STANDARDS_AND_HARDENING.md](CODING_STANDARDS_AND_HARDENING.md) (mandatory engineering, wiring, and security standards), [UPGRADES.md](UPGRADES.md) (how consensus rules evolve via `RuleSchedule` and self-updates), and [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) (the multi-repository release order).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/change-boundaries-map-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/change-boundaries-map-light.svg" />
+    <img src="../assets/diagrams/change-boundaries-map-dark.svg" alt="Post-Launch Change Boundaries Map showing frozen consensus, wire, upgrade-ABI, and custody codecs inside xcr-protocol versus mutable operational config and thin OS shells outside" width="100%" />
+  </picture>
+</p>
 
 **In brief.**
 - Every boundary-sensitive source file carries a `Post-Launch Change Impact` header using one or more of **seven standardized tags** (§1).

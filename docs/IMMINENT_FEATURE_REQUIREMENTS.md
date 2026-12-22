@@ -4,6 +4,12 @@
 
 **Applies to:** `core-0.5.7` / `protocol-0.5.7` · **Last updated:** 20 December 2026 · **Living specification:** update §5 as each `IFR-*` item lands across `xcr-protocol`, `xcr-core`, `xcr-console` and `xcr-gateway`
 
+> [!IMPORTANT]
+> **Executive Summary**
+> - **All 21 Day-1 requirements (`IFR-01`..`IFR-21`) active for Mainnet Genesis:** Spans three pre-launch classes—same-day UX & node hardening (`IFR-01`..`IFR-08`, `IFR-21`), frozen V1 wire & Epoch-0 consensus defences (`IFR-09`..`IFR-14`), and launch-week liquidity, commerce & gossip scale multipliers (`IFR-15`..`IFR-20`).
+> - **Zero-friction Day-1 onboarding & operator safety:** Delivers handle-first `@name.xcr` onboarding, multi-profile local wallets with owner-signed `pay_to.policy`, hot-reloaded mining targets, dual-stack IPv6 (`[::]:9501`) zero-seed discovery, `readiness` / `verify-backup` pre-flights, quorum-root light verification with `TOFU` handle guards, and sponsored `0 XCR` onboarding.
+> - **Clean V1 wire & Epoch-0 security freeze:** Locks in the Epoch `0..60` cloud-Sybil shield, 1-RTT direct stealth spending, compact plaintext `FastTransfer` framing, mandatory `expires_epoch`, 1–8 output batching, non-custodial `XCR ↔ Lightning BTC` `swap-maker`, HTTP-402 paid-API proxying, and salted short-ID gossip reconciliation.
+
 Credits (`XCR`) already enforces self-regulating difficulty, sliding-window committee continuity, resilient checkpoint handovers, priority safety lanes, ledger conservation checks and binary canary rollbacks ([SELF_REGULATION.md](SELF_REGULATION.md) `SR-01`..`SR-21`). Before Epoch `0` seals on Mainnet, two classes of work carry the highest leverage in the life of the protocol:
 
 1. **Same-day launch polish (`IFR-01`..`IFR-08`, `IFR-21` — now Active):** surgical improvements in `xcr-console`, `xcr-wallet`, `xcr-sdk`, `xcr-node` and `xcr-gateway` that close real Day-1 operator traps, multi-user shared-node login dilemmas, remote-RPC trust gaps and user-onboarding friction without destabilising consensus.
@@ -11,6 +17,14 @@ Credits (`XCR`) already enforces self-regulating difficulty, sliding-window comm
 3. **Launch-week liquidity, utility and scale multipliers (`IFR-15`..`IFR-20` — now Active):** turnkey tools that give Credits immediate two-way liquidity, machine-to-machine HTTP payments, recurring commerce and low-bandwidth gossip from Day 1.
 
 All terminology in this document follows Credits-native naming ([NAMING_MIGRATION.md](NAMING_MIGRATION.md)): plain, general engineering terms with no borrowed slang from other chains.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/epoch-zero-feature-matrix-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/epoch-zero-feature-matrix-light.svg" />
+    <img src="../assets/diagrams/epoch-zero-feature-matrix-dark.svg" alt="Credits (XCR) Epoch-0 launch feature matrix across Day-1 UX, frozen V1 wire hardening, and launch-week liquidity and scale multipliers" width="100%" />
+  </picture>
+</p>
 
 ---
 

@@ -4,9 +4,23 @@
 
 **Applies to:** `core-0.5.7` · **Last updated:** 20 December 2026 · **Mainnet launch:** `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1_798_761_600`)
 
+> [!IMPORTANT]
+> **Executive Summary**
+> - **27 long-horizon safeguards across a 50–1,000 year span:** Audits Credits (`XCR`) against post-founder succession, fiat disappearance, quantum/lattice breaks, state bloat, IPv4 retirement, clock drift, supply deflation, and storage bit rot—with **23 active**, **1 by design** (item 12), **1 partly active** (item 26), and **2 planned** non-launch-blocking items (items 2 and 23).
+> - **Built to outlive toolchains and founders:** Enforces `Amount(u128)` monetary math, zero third-party `crates.io` dependencies across all shipping workspaces, 10-year founder-key and 5-year custodian-inactivity release sunsets, `GF(256)` `RS(44, 36)` century seed backups, and `WorkPerCreditEma` purchasing-power tracking.
+> - **Permanent Epoch-0 Mainnet freeze:** Every launch-required safeguard activates at Mainnet Genesis (`2027-01-01T00:00:00Z`), after which `xcr-protocol` Mainnet rules freeze permanently under `check_frozen_mainnet_constitution_report`.
+
 This document considers what happens to Credits (`XCR`) over 50 to 1,000 years after launch: after the founding developers are gone, today's networks and national currencies have changed or disappeared, computers are far faster, and holders have passed their wealth on to heirs.
 
 It lists 27 long-horizon risks found across the protocol and, for each, the safeguard written for it, where that code lives, and whether a node uses it today. Many safeguards are written and tested as library code in `xcr-core` but are not yet called by the node; they are marked **Library only** and would need a release (and, where they change consensus, a signalled upgrade) before they protect anyone. For the language-independent specification and pinned test vectors, see [FORMAL_SPECIFICATION.md](FORMAL_SPECIFICATION.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/thousand-year-sustainability-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/thousand-year-sustainability-light.svg" />
+    <img src="../assets/diagrams/thousand-year-sustainability-dark.svg" alt="Credits (XCR) 50-to-1,000-year sustainability architecture covering cryptography, economics, succession, networking, and state hygiene" width="100%" />
+  </picture>
+</p>
 
 **Status terms used below.** Each safeguard is also an entry in the claims ledger ([CLAIMS.md](CLAIMS.md)), which names the tests that prove the active ones; a safeguard is listed as active only when a test proves it ([TESTING.md](TESTING.md)).
 
