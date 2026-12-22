@@ -4,54 +4,79 @@
 
 **Applies to:** `core-0.5.7` · **Last updated:** 6 December 2026
 
-Credits keeps the whitepaper's money rules unchanged: the issuance curve (100 XCR an epoch, its bonus above a 5 XCR tail halving every 525,600 epochs) and the `70 / 15 / 15` fee split ([WHITEPAPER.md](WHITEPAPER.md) §5.1, [CONSENSUS_PONC.md](CONSENSUS_PONC.md) §5). This document specifies the one rule added on top of them, the **supply line**. The line stops the 15% fee burn from shrinking supply below one year of the fees the network actually pays. It replaces the earlier fixed supply floor (a share of everything ever issued), and it comes only from state every node agrees on at a seal. No person picks or tunes it.
+> [!IMPORTANT]
+> **Executive Summary**
+>
+> Credits preserves its whitepaper issuance curve (`100 XCR`/epoch decaying to a `5 XCR` tail) and `70 / 15 / 15` fee split unchanged, adding one self-regulating boundary: the **supply line (`L = A`)**. Measured strictly from one year of settled fees (`Y = 525,600` epochs), the supply line smoothly tapers the 15% fee burn above issuance into the Security Endurance Pool whenever live supply approaches a year of fee demand—preventing excessive fee burn from starving liquidity without introducing any tunable parameter, oracle, or governance switch.
 
-The rule is safeguard 16 in [LONG_TERM_SUSTAINABILITY.md](LONG_TERM_SUSTAINABILITY.md) and claim CLAIM-SAFE-16 in [CLAIMS.md](CLAIMS.md).
+### Supply Line At-a-Glance
+
+| Parameter / Property | Specification |
+| :--- | :--- |
+| **Underlying Monetary Rules** | `100 XCR`/epoch (bonus above `5 XCR` tail halves every `525,600` epochs) · `70%` workers / `15%` Endurance Pool / `15%` burn |
+| **Supply Line Definition** | `L = A`, the 1-year exponential moving sum of settled epoch fees (`Y = 525,600` epochs) |
+| **Activation & Tunability** | Active on Mainnet from Epoch 0 (`supply_line: bool`); Testnet from epoch `1,000,000` (`PRACTICE_RULES_V2_EPOCH`); zero tunable parameters |
+| **Conservation & Safety** | Bit-exact `u128` conservation (`U_w + U_p + (B − burned) + burned = U`); monotonic approach with zero self-oscillation |
+| **Reference & Claim** | Safeguard 16 in [LONG_TERM_SUSTAINABILITY.md](LONG_TERM_SUSTAINABILITY.md) · Claim `CLAIM-SAFE-16` in [CLAIMS.md](CLAIMS.md) |
+
+Credits keeps the whitepaper's money rules unchanged: the issuance curve (`100 XCR` an epoch, with its bonus above a `5 XCR` tail halving every `525,600` epochs) and the `70 / 15 / 15` fee split ([WHITEPAPER.md](WHITEPAPER.md) §5.1, [CONSENSUS_PONC.md](CONSENSUS_PONC.md) §5).
+
+This document specifies the **supply line**—the single rule added on top of them. It prevents the 15% fee burn from shrinking supply below one year of the fees the network actually pays, replacing the earlier fixed supply floor (a share of everything ever issued) with a quantity derived strictly from consensus state agreed at every seal. No person picks or tunes it.
 
 ## 1. The problem
 
-Every fee burns 15%. Issuance settles at a tail of 5 XCR an epoch. So once fees pass about 33.33 XCR an epoch, the burn outruns issuance and supply shrinks. Without a guard, the long-horizon simulator shows supply falling to about 2.7 M XCR within 30 years under 100 XCR of fees an epoch, with only about 33,000 XCR still circulating outside the Security Endurance Pool.
+Every fee burns 15%, while issuance settles at a tail of `5 XCR` an epoch. Once fees pass about `33.33 XCR` an epoch, the burn outruns issuance and supply shrinks. Without a guard, the long-horizon simulator shows supply falling to about `2.7 M XCR` within 30 years under `100 XCR` of fees an epoch, leaving only about `33,000 XCR` circulating outside the Security Endurance Pool.
 
-The guard that came before was a fixed floor: no burning while supply was below half of everything ever issued (`supply_floor_bps = 5,000`). Its level was a number someone picked, it did not depend on how the network is used, and it switched the burn off all at once.
+The previous guard was a fixed floor: halt burning whenever supply fell below half of everything ever issued (`supply_floor_bps = 5,000`). Its level was an arbitrary chosen constant, disconnected from network usage, that switched the burn off abruptly.
 
 ## 2. The rule
 
 A seal settles the fees `U` of its epoch. Every node that applies it agrees on three values:
-- `S`, the live supply the seal finds before its own operations run: circulating supply (everything issued less everything burned, with the pool and the unsettled fees included) minus unreplenished archived dormant balances (`SupplyBeforeSeal` in `xcr-epoch-kernel` and `unreplenished_archived_bits`, [SELF_REGULATION.md](SELF_REGULATION.md) §3.1 `SR-07`);
+- `S`, the live supply the seal finds before its own operations run: circulating supply (everything issued less everything burned, with the pool and unsettled fees included) minus unreplenished archived dormant balances (`SupplyBeforeSeal` in `xcr-epoch-kernel` and `unreplenished_archived_bits`, [SELF_REGULATION.md](SELF_REGULATION.md) §3.1 `SR-07`);
 - `M`, the seal's own issuance;
-- `A`, the fee year, which the ledger keeps.
+- `A`, the fee year, maintained in the ledger.
 
-The rule uses only these values.
+The rule uses only these three values:
 
-1. **The line is one year of fees.** The ledger keeps `A`, an exponential moving sum of the fees each seal settles, updated at every seal:
+1. **The line is one year of fees.** The ledger maintains `A`, an exponential moving sum of settled epoch fees updated at every seal:
 
    $$A' = A - \lfloor A / Y \rfloor + U, \qquad Y = 525{,}600 \text{ epochs}.$$
 
-   Under steady fees `f` an epoch, `A` settles at `f · Y`, the fees the network pays in a year. (When `U = 0`, the `[M-02]` zero-fee dust-stall fix `next_trailing_fee_ems_bits_no_stall` uses $A' = A - \lceil A / Y \rceil$ so residual balances below `Y` decay cleanly to zero instead of stalling.) The line is `L = A` as the seal finds it, before its own update. A new network starts with `A = 0`.
+   Under steady fees `f` an epoch, `A` settles at `f · Y` (the fees paid in a year). When `U = 0`, the `[M-02]` zero-fee dust-stall fix `next_trailing_fee_ems_bits_no_stall` uses $A' = A - \lceil A / Y \rceil$ so residual balances below `Y` decay cleanly to zero instead of stalling. The line is `L = A` as the seal finds it, before its own update; a new network starts with `A = 0`.
 
-2. **The burn tapers as supply nears the line** (`FeeSplit::compute_with_supply_line`, `crates/primitives/xcr-primitives/src/fees.rs` in `xcr-protocol`). The seal splits `U` by `FeeSplit::compute`: workers `U_w`, the pool `U_p`, and the burn share `B = U − U_w − U_p`. Workers always keep `U_w` (70%) and the pool always keeps `U_p` (15%). Of the burn share `B`:
-   - the part that offsets this epoch's issuance, `O = min(B, M)`, **always burns** when `unreplenished_archived_bits == 0` (including every spam scenario), and is relieved up to `min(O, unreplenished_archived_bits, floor(O · (L − S) / L))` into the Security Endurance Pool when `S < L` and archived dormant coins await replenishment ([SELF_REGULATION.md](SELF_REGULATION.md) §3.1);
+2. **The burn tapers as supply nears the line** (`FeeSplit::compute_with_supply_line`, `crates/primitives/xcr-primitives/src/fees.rs` in `xcr-protocol`). The seal splits `U` via `FeeSplit::compute` into workers `U_w` (70%), the pool `U_p` (15%), and the burn share `B = U − U_w − U_p`. Workers always keep `U_w` and the pool always keeps `U_p`. Of the burn share `B`:
+   - the part offsetting this epoch's issuance, `O = min(B, M)`, **always burns** when `unreplenished_archived_bits == 0` (including every spam scenario), and is relieved up to `min(O, unreplenished_archived_bits, floor(O · (L − S) / L))` into the Security Endurance Pool when `S < L` and archived dormant coins await replenishment ([SELF_REGULATION.md](SELF_REGULATION.md) §3.1);
    - above the line (`S > L`), the part beyond `O` burns in proportion to how far live supply stands above the line:
 
      $$\text{burned} = O + \left\lfloor \frac{(B - O)\cdot \max(0,\ S - L)}{S} \right\rfloor \quad (\text{and } O \text{ when } S = 0);$$
    - whatever does not burn, `B − burned`, goes to the Security Endurance Pool.
 
-   Far above the line (`S ≫ L`), the full 15% burns. At or below it, fees offset issuance and never shrink supply. In between, the burn changes continuously, with no switch.
+   Far above the line (`S ≫ L`), the full 15% burns. At or below it, fees offset issuance and never shrink supply. In between, the burn changes continuously with no abrupt switch.
 
-3. **Integer arithmetic.** `A` and the product `(B − O)·(S − L)` are `u128`. `A` peaks at a year of the largest possible fees: fees can't exceed what circulates, so with 12-decimal `Amount(u128)` (`1 XCR = 10^{12}` bits) over a millennium $A < S \cdot Y < 2^{92} \ll 2^{128}$, which fits easily. Money is conserved to the bit: `U_w + U_p + (B − burned) + burned = U`.
+3. **Integer arithmetic.** `A` and the product `(B − O)·(S − L)` are `u128`. Because fees cannot exceed circulating supply, with 12-decimal `Amount(u128)` (`1 XCR = 10^{12}` bits) over a millennium $A < S \cdot Y < 2^{92} \ll 2^{128}$, fitting with wide margin. Money is conserved to the bit: `U_w + U_p + (B − burned) + burned = U`.
 
-4. **Agreed at the seal.** The seal of epoch `E` commits to the fee year after it, `A'`. Its body digest appends `A'` as 16 little-endian bytes (`XCR.MESH.SEAL_BODY.V2`), so the seal's id and certificate commit to it. Every validator derives `A'` again from the `A` the seal before left and the fees this seal settles, and votes only for a seal that names the same value. A node applying the seal records `A'` in its ledger (`SetTrailingFeeEms`, WAL tag 58). A node that syncs a snapshot receives `A` with the contract state and checks it against the body of the seal the snapshot follows.
+4. **Agreed at the seal.** The seal of epoch `E` commits to the post-seal fee year `A'`, appending `A'` as 16 little-endian bytes to its body digest (`XCR.MESH.SEAL_BODY.V2`).
+   - Every validator re-derives `A'` from the prior seal's `A` and the epoch's settled fees, voting only for a seal naming the identical value.
+   - Applying the seal records `A'` in the ledger (`SetTrailingFeeEms`, WAL tag 58); nodes syncing a snapshot receive `A` with contract state and verify it against the seal body.
 
-5. **Where fees burn.** As with the floor before it, on a network with the line, fees burn at the seal, never when they are charged. Every handler and sealed operation charges a fee whole (`charge_split`, `crates/contracts/xcr-state-transition/src/lib.rs`), and the seal splits the epoch's fees with the line. So supply changes only at seals, and every node that has applied the same seals compares the same `S` with the same `L`.
+5. **Where fees burn.** On a network with the supply line, fees burn at the seal rather than when charged. Every handler and sealed operation charges a fee whole (`charge_split`, `crates/contracts/xcr-state-transition/src/lib.rs`), and the seal splits the epoch's fees with the line—ensuring supply changes only at seals and every node compares the exact same `S` and `L`.
 
-6. **Where it applies.** Mainnet from Epoch 0. The practice network from epoch 1,000,000 (`PRACTICE_RULES_V2_EPOCH`, its rule version 2); every practice node must run a release that knows it before then. The local development network burns the full 15% when fees are charged, as the whitepaper states. The rule table holds a flag for it (`supply_line: bool`) with no value to tune.
+6. **Where it applies.** Mainnet from Epoch 0; the practice network from epoch `1,000,000` (`PRACTICE_RULES_V2_EPOCH`, rule version 2); local development networks burn the full 15% when fees are charged, as stated in the whitepaper. The rule table holds a single flag (`supply_line: bool`) with no value to tune.
 
 ## 3. Why one year of fees, and why `Y`
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/fee-split-and-supply-line-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/fee-split-and-supply-line-light.svg" />
+    <img src="../assets/diagrams/fee-split-and-supply-line-dark.svg" alt="70/15/15 fee split, Security Endurance Pool drip, and the network-set 1-year fee supply line" width="100%" />
+  </picture>
+</p>
+
 - **A year of fees is what the network spends to use itself.** If supply fell below it, the whole money stock would turn over into fees within a year. A fee load of 1 a year is a dimensionless bound: it comes from the ratio of two agreed quantities, not from a chosen share.
-- **`Y` is the protocol's own clock, not a new number.** The issuance bonus halves every 525,600 epochs, and the Security Endurance Pool releases 1/525,600 of its balance each epoch (`ENDURANCE_DECAY_TIME_CONSTANT_EPOCHS`). Measuring the line over the same year keeps all three on one time constant.
-- **Settled fees are the agreed record of use.** Instant payments are final by committee certificate and aren't ordered by seals, so nodes don't agree on a count of payments, accounts or volume at a seal. A line built on those would split consensus. Every payment that counts pays a fee, and every node agrees on the fees a seal settles. Free transfers pay none, so they can't move the line.
-- **The pool is not an input.** It already receives everything the line keeps from burning. Making the line depend on the pool as well would add a second feedback loop and no protection.
+- **`Y` is the protocol's own clock, not a new number.** The issuance bonus halves every `525,600` epochs, and the Security Endurance Pool releases `1/525,600` of its balance each epoch (`ENDURANCE_DECAY_TIME_CONSTANT_EPOCHS`). Measuring the line over the same year keeps all three on one time constant.
+- **Settled fees are the agreed record of use.** Instant payments are final by committee certificate and are not ordered by seals, so nodes do not agree on a count of payments, accounts, or volume at a seal; a line built on those would split consensus. Every paid transaction pays a fee, and every node agrees on the fees a seal settles. Free transfers pay none and cannot move the line.
+- **The pool is not an input.** It already receives everything the line keeps from burning. Making the line depend on the pool as well would add a second feedback loop without extra protection.
 
 ## 4. Proofs
 
@@ -59,14 +84,18 @@ The rule uses only these values.
 
 $$S + M - O - (B - O)\frac{S - L}{S} \;\ge\; S - (S - L) = L,$$
 
-because `M ≥ O` and `B − O ≤ S` (fees never exceed what circulates). So supply approaches the line from above monotonically, like a first-order system, and never crosses it. At or below the line, the burn is at most `M`, so supply never falls. The line itself is a one-year moving sum and moves smoothly. Supply and line can swap sides only when demand changes (a surge lifts the line, a collapse lowers it), never back and forth on their own.
+because `M ≥ O` and `B − O ≤ S` (fees never exceed what circulates). Supply approaches the line from above monotonically, like a first-order system, and never crosses it.
 
-**It never oscillates on its own.** Under constant demand, the yearly change in supply keeps one sign for the whole run. Every sign change in the simulations below comes from demand switching, and the same changes happen with no guard at all.
+At or below the line, the burn is at most `M`, so supply never falls. Because the line is a one-year moving sum, it moves smoothly; supply and line can swap sides only when external demand shifts, never back and forth on their own.
 
-**Spam can't stop the burn.** Raising fees raises the line, but the most a higher line can do is stop the *net* shrinking of supply. The burn that offsets issuance, `min(B, M)`, burns whatever the line is, and every fee a spammer pays carries its own 15% burn share up to that offset. To lift the line by `X`, a spammer pays about `X` more in fees over a year, and at least 30% of that leaves the spammer even when they are the only worker: 15% to the pool, which drips to every worker over years, and 15% burned or pooled. Workers keep exactly 70%, so spamming your own fees never pays. Lowering the line to force a bigger burn would mean stopping other people from paying fees, which no one can do.
+**It never oscillates on its own.** Under constant demand, the yearly change in supply keeps one sign for the whole run. Every sign change in the simulations below comes from demand switching, and the same changes occur with no guard at all.
 
-The simulator checks every epoch, over 525.6 M epochs a run, that:
-- the burn is between `min(B, M)` and `B`;
+**Spam cannot stop the burn.** Raising fees raises the line, but a higher line can at most stop the *net* shrinking of supply—the issuance-offset burn `min(B, M)` still burns regardless of `L`.
+- To lift the line by `X`, a spammer must pay about `X` more in fees over a year, and at least 30% of that leaves the spammer even if they are the sole worker (15% to the pool, dripping to all workers over years, and 15% burned or pooled).
+- Workers keep exactly 70%, so self-spamming never pays. Lowering the line to force a bigger burn would require stopping other users from paying fees, which no participant can do.
+
+The simulator verifies every epoch across `525.6 M` epochs per run that:
+- the burn lies between `min(B, M)` and `B`;
 - supply never falls below `min(S, L)`;
 - money is conserved to the bit;
 - nothing overflows.
@@ -74,6 +103,14 @@ The simulator checks every epoch, over 525.6 M epochs a run, that:
 None of these checks failed in any scenario.
 
 ## 5. Simulation: 1,000 years under the line
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/emission-and-supply-curve-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/emission-and-supply-curve-light.svg" />
+    <img src="../assets/diagrams/emission-and-supply-curve-dark.svg" alt="Credits (XCR) emission schedule and long-horizon supply curve" width="100%" />
+  </picture>
+</p>
 
 `crates/xcr-sim` steps every epoch with the node's own functions (the issuance curve, `FeeSplit::compute_with_supply_line`, the pool's drip) and checks conservation every epoch. Supply is everything issued less everything burned, the pool included. The fixed floor (`50%`) it replaces is shown for comparison. All supply and line figures are in **millions of XCR (`M XCR`)**.
 
