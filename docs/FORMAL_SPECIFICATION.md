@@ -4,6 +4,12 @@
 
 **Version:** 1.0 (`core-0.5.7`, December 2026) · **Chain ID:** `xcr-mainnet-2027` · **Genesis time:** `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1,798,761,600`)
 
+> [!IMPORTANT]
+> **Executive Summary & Reader Guide**
+> - **Language-independent reference:** Defines the exact integer endianness, `Amount(u128)` monetary rules, domain-separated hashing (`domain_hash` / `chain_domain_hash`), Goldilocks/`RPO-256` field arithmetic, hybrid/FORS signatures, `PoNC` scratchpad & `Q8.8` share weights, `XCRWAL02` framing, `RadixMerkleSet` state root, `RS(44, 36)` backups, and contract rules required for an independent client to achieve bit-exact consensus parity.
+> - **Frozen Mainnet constitution:** Mainnet launches `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1,798,761,600`) anchored to the pinned Bitcoin checkpoint, after which `xcr-protocol` Mainnet rules freeze permanently (`check_frozen_mainnet_constitution_report`).
+> - **How to read this document:** **§1** units, issuance, and `FeeSplit` / supply line · **§2** `domain_hash`, `chain_domain_hash`, and Goldilocks/`RPO-256` · **§3** hybrid `Schnorr + ML-DSA-65` and `FORS-SHA256-32x8` escape keys · **§4** `PoNC` CPU VM and `Q8.8` weights · **§5** `XCRWAL02` framing and `RadixMerkleSet` state root · **§6** `GF(256)` `RS(44, 36)` recovery · **§7** pinned test vectors · **§8** contract rules.
+
 This specification defines the equations, byte layouts, finite fields, domain-separated hashes and pinned test vectors that a second implementation of a Credits (`XCR`) client needs in order to agree with this one. It does not depend on Rust or on any toolchain ([LONG_TERM_SUSTAINABILITY.md](LONG_TERM_SUSTAINABILITY.md), item 15). It is not yet complete: it covers the primitives in §1 to §7 and the contract rules in §8, and where it is silent the source code is the reference.
 
 The genesis time above (`2027-01-01T00:00:00Z`, `MAINNET_GENESIS_UNIX = 1,798,761,600`) is the permanently fixed Mainnet launch, paired with the pinned Bitcoin checkpoint ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §5). Once Mainnet launches at Epoch 0, `xcr-protocol` Mainnet rules freeze permanently: `check_frozen_mainnet_constitution_report` rejects post-launch `RuleSchedule` mutations and `PauseModule` entries on Mainnet, and `Activation::Fixed` is unconditionally forbidden on Mainnet (applicable only to testnet and devnet).
@@ -121,6 +127,14 @@ $$w(D, Q_{\min}) = \max\left( \left\lfloor \frac{25{,}600 \cdot 2^{z_{\text{rel}
 ---
 
 ## 5. Ledger framing (`XCRWAL02`) and the compressed radix Merkle state root
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/transaction-and-state-merkle-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/transaction-and-state-merkle-light.svg" />
+    <img src="../assets/diagrams/transaction-and-state-merkle-dark.svg" alt="Credits (XCR) transaction signing, domain-separated hashing, XCRWAL02 framing, and compressed RadixMerkleSet state root pipeline" width="100%" />
+  </picture>
+</p>
 
 1. **Write-ahead log (`XCRWAL02`).**
    - File header: 8 ASCII bytes `XCRWAL02`.

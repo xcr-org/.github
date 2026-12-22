@@ -4,7 +4,21 @@
 
 **Applies to:** `xcr-protocol 0.5.7` / `xcr-core 0.5.7` (December 2026) · **Chain ID:** `xcr-mainnet-2027` · **Genesis:** `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1_798_761_600`)
 
+> [!IMPORTANT]
+> **Executive Summary**
+> - **Frozen `#![no_std]` protocol core:** `xcr-protocol` (14 deterministic crates, zero third-party `crates.io` dependencies, `unsafe_code = "forbid"` in 13 of 14 crates) is the sole source of truth for consensus, cryptography, wire/WAL codecs, and 11 mandatory Sans-I/O drivers; Mainnet rules lock permanently at Epoch 0 (`check_frozen_mainnet_constitution_report`).
+> - **End-to-end post-quantum & fail-closed framing:** Ships hybrid `Schnorr + ML-DSA-65` accounts (`verify_hybrid`), `X25519 + ML-KEM-768` transport/stealth, Suite `0x02` SHA3-384 STARKs, injective `chain_domain_hash` network scoping, zero-panic `wire_table!` codecs, and write-before-sign disk barriers (`DurableVoteJournal`, `DurableGuardSink`, `WotsLeafGuard`).
+> - **Honest pre-launch audit posture:** All primitives are hand-rolled Rust verified by NIST KATs, Wycheproof, cross-library differential tests, `ct_timing`/Valgrind, fuzzing, Kani, and `xcr-sim`; no independent third-party audit has been completed prior to launch (planned post-launch).
+
 This document is a concise technical specification written for independent security auditors and protocol engineers reviewing Credits (`XCR`). It summarizes the architecture, canonical wire and storage layouts, domain-separation framing, cryptographic suites, consensus and state-root invariants, and threat model in one place. For equation-level derivations and pinned vectors see [FORMAL_SPECIFICATION.md](FORMAL_SPECIFICATION.md); for cross-repository freeze maps see [POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md); for defense-in-depth runtime mitigations and disclosure posture see [SECURITY.md](SECURITY.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/transaction-and-state-merkle-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/transaction-and-state-merkle-light.svg" />
+    <img src="../assets/diagrams/transaction-and-state-merkle-dark.svg" alt="Credits (XCR) transaction signing, domain-separated hashing, XCRWAL02 framing, and compressed RadixMerkleSet state root pipeline" width="100%" />
+  </picture>
+</p>
 
 ---
 

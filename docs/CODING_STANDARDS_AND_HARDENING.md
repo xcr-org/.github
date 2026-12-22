@@ -4,7 +4,21 @@
 
 **Applies to:** All 13 Credits ecosystem repositories (`xcr-protocol`, `xcr-core`, `xcr-console`, and sibling client/service repos) · **Last updated:** 22 December 2026
 
+> [!IMPORTANT]
+> **Executive Summary — Mandatory Defensive Rust & Protocol Hardening**
+> - **Zero-dependency, zero-de-scoping baseline:** All shipping workspaces (`xcr-protocol`, `xcr-core`, `xcr-console`) compile with zero external `crates.io` dependencies (`CLAIM-INV-05`), ship all Mainnet Genesis features enabled (`2027-01-01T00:00:00Z`), and forbid stubbing or silent error drops (§1, §4).
+> - **Strict boundary & wiring discipline:** Every pure consensus rule, wire codec, custody format, and §3.4 Sans-I/O driver lives exclusively inside read-only `xcr-protocol` with `>= 1` non-test production caller and zero unsealed bypasses (§2–§3).
+> - **Fail-closed safety & OS hardening:** Untrusted inputs must never panic; validator votes and WOTS+/FORS leaves require write-before-sign `fsync` durability; secrets redact `Debug` and compare via constant-time `ct_eq_slice`; and all 8 `unsafe`-override crates mirror the full workspace Clippy strictness table (§4–§7).
+
 This document defines the mandatory engineering, boundary-isolation, wiring, defensive-Rust, cryptographic, supply-chain, and cross-platform OS hardening standards for Credits (`XCR`). Every human contributor and AI coding agent must comply with these rules before writing or modifying code. It pairs with [PROTOCOL_SPEC.md](PROTOCOL_SPEC.md), [POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md), [TESTING.md](TESTING.md), [UPGRADES.md](UPGRADES.md), [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md), and [CODE_EFFICIENCY_AND_QUALITY.md](CODE_EFFICIENCY_AND_QUALITY.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/defensive-rust-hardening-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/defensive-rust-hardening-light.svg" />
+    <img src="../assets/diagrams/defensive-rust-hardening-dark.svg" alt="Credits (XCR) Defensive Rust and Security Hardening Architecture covering zero-dep builds, panic-freedom, write-before-sign durability, and scoped unsafe isolation" width="100%" />
+  </picture>
+</p>
 
 ---
 

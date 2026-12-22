@@ -4,9 +4,23 @@
 
 **Version:** 0.5.7 (December 2026) · **Scope:** the Credits ecosystem (`xcr-protocol`, `xcr-core`, `xcr-console`, `xcr-keys`, `xcr-gateway`, `xcr-web-wallet`, `xcr-explorer`, `xcr-evm-swaps`, `xcr-ui`, `xcr-mobile`, `xcr-desktop`, `xcr-websites`)
 
+> [!IMPORTANT]
+> **Executive Summary — Performance, Reliability & Code Quality**
+> - **Throughput & sync breakthroughs:** Parallel signature/Bulletproof verification, a dedicated UDP receive thread, and ChaCha20-Poly1305 raised 3-node local mesh throughput from ~339 to **800–850 payments/s** with zero stalls, while pinned 48 KB sync pages cut catch-up round trips by ~350× (§4.1–§4.2).
+> - **Post-quantum prover & scanner speedups:** Scoped-thread STARK proving (~3× faster, byte-identical), optimized RPO hashing (12.3 µs, 1.9× faster), incremental `NoteTree` caching, and parallel stealth scanning (9× faster on 16 cores) remove wallet and proving bottlenecks while staying quantum-safe (§4.3–§4.7).
+> - **Structural hardening & test depth:** All 6 oversized functions were decomposed, standalone `daemon.rs` was retired into the mesh node, wire codecs self-verify via `wire_table!`, and unit tests expanded to 287 in `xcr-node` and 159 in `xcr-wal-store` (§5).
+
 This review covers how fast the code runs, where it slows down as the network grows, and how easy it is to change safely. All measurements come from release builds on one 16-core Windows machine, including a three-node mesh on that machine. A real network over the internet will see longer round trips, so the network figures here are a best case.
 
 Each finding is listed with its status. The measured figures are those recorded at the time of each review or fix; they have not been re-measured since. This document is updated as items are fixed, in the same way as [QUANTUM_READINESS.md](QUANTUM_READINESS.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/defensive-rust-hardening-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/defensive-rust-hardening-light.svg" />
+    <img src="../assets/diagrams/defensive-rust-hardening-dark.svg" alt="Credits (XCR) Defensive Rust and Code Quality Hardening overview showing panic-free codecs, scoped unsafe boundaries, and parallel verification" width="100%" />
+  </picture>
+</p>
 
 ---
 
@@ -139,7 +153,10 @@ Sync sent at most 900 bytes per reply, and the joiner asked for the next page on
 
 On one machine, where a round trip costs well under a millisecond, both versions catch up 3,000 accounts in about 0.6 s, mostly node start-up.
 
-**A related bug, also fixed:** when a joiner synced more than once (for example, after hearing that a peer was ahead), the import rewrote its log without reward tallies or contract records but kept the old copies in memory. Memory and disk then disagreed: tallies were counted twice in memory, and lost on restart. The import now reloads the ledger from the log it has just written, and tallies are imported as the difference from what the joiner already has. The multi-epoch mesh test, which failed about one run in three after paging made repeat syncs more likely, passed 8 runs in a row.
+**A related bug, also fixed:**
+- When a joiner synced more than once (for example, after hearing a peer was ahead), the import rewrote its log without reward tallies or contract records while keeping stale copies in memory, causing tallies to double-count in memory and vanish on restart.
+- The import now reloads the ledger directly from the freshly written log and imports tallies as the delta from what the joiner already holds.
+- The multi-epoch mesh test, which previously failed ~1 in 3 runs after paging made repeat syncs more likely, passed 8 runs in a row.
 
 ### 4.3 Private-pool wallets slowed down as the pool grew (fixed)
 - **Tree rebuilds:** the wallet's `NoteTree` rebuilt the whole tree for every root and path: 246 ms per call with 10,000 notes, and building one spend made three or more calls.
@@ -147,7 +164,7 @@ On one machine, where a round trip costs well under a millisecond, both versions
 
 **Fixes:**
 - `NoteTree` caches its interior nodes and recomputes only the part above newly appended leaves. With 10,000 notes, the first root still costs one full build (261 ms, about 10,000 hashes; §4.7 makes each hash faster). After that, three paths and a root take **15 µs** instead of about a second, and appending a note costs 0.8 ms.
-- Wallets keep an encrypted scan cache beside the wallet file (`<wallet>.poolcache`), so a scan downloads only the notes published since the last one. The cache holds the note commitments and the wallet's own notes. Which notes are the wallet's is private, so the file is encrypted with ChaCha20-Poly1305 under a key derived from the incoming viewing key. Every scan still checks the rebuilt tree against the node's root, and starts again from nothing if they differ.
+- **Encrypted scan cache (`<wallet>.poolcache`):** Wallets store note commitments and their own notes beside the wallet file so scans only download newly published notes. Because note ownership is private, the file is encrypted with ChaCha20-Poly1305 using a key derived from the incoming viewing key; every scan still checks the rebuilt tree against the node's root and restarts cleanly if they differ.
 - Note pages hold up to 64 notes or 96 KB, instead of 24 notes.
 
 The first scan of a large pool still downloads and trial-decrypts every note; §4.4 covers that cost.
@@ -170,12 +187,18 @@ Each node mines on one thread per core by default. With three nodes on one machi
 ### 4.6 The STARK prover used one core (fixed)
 `xcr-stark` had no threading. Timing the prover's phases showed that grinding (the 20-bit proof of work) took over 60% of a spend proof, and the rest was split between extending the trace, evaluating constraints, committing rows, and the DEEP step.
 
-**Fix:** a small scoped-thread module (`xcr-stark/src/par.rs`) runs all of these on every core: grinding, the per-column extensions, row hashing, constraint evaluation and the DEEP step. Grinding searches in fixed blocks and takes the smallest valid nonce, so a proof from a given seed is **byte-identical** to the serial prover's: a fixed-seed proof hashed the same before and after the change, and the helpers are tested against the serial loops they replace. On 16 cores, the pool proof tests run in 0.33 s instead of 1.02 s, and a deposit proof takes 25 ms instead of 71 ms. Phones have fewer cores, so they gain less.
+**Fix:**
+- A small scoped-thread module (`xcr-stark/src/par.rs`) parallelizes grinding, per-column extensions, row hashing, constraint evaluation, and the DEEP step across all cores.
+- Grinding searches fixed blocks and selects the smallest valid nonce, keeping fixed-seed proofs **byte-identical** to the serial prover (verified by digest equality and helper-vs-serial tests).
+- On 16 cores, pool proof tests drop from 1.02 s to **0.33 s**, and deposit proofs drop from 71 ms to **25 ms** (phones have fewer cores, so they gain less).
 
 ### 4.7 The RPO hash did more work than needed (fixed)
 The MDS step reduced modulo the field prime 144 times per round where 12 would do, and the inverse S-box used generic exponentiation.
 
-**Fix:** the base-field MDS step accumulates each row in 128 bits and reduces once. The inverse S-box uses a fixed addition chain of 72 multiplications instead of 97, the same chain as miden-crypto. A test checks both against the generic definitions on 24,000 values, including the extremes, and the published RPO test vectors still pass. A permutation now takes **12.3 µs instead of 23 µs**, and building a 10,000-note tree takes 121 ms instead of 261 ms. At about 2 ns per field multiplication this is close to the limit without SIMD.
+**Fix:**
+- The base-field MDS step accumulates each row in 128 bits and reduces once, and the inverse S-box uses a fixed addition chain of 72 multiplications instead of 97 (the same chain as `miden-crypto`).
+- Both optimizations are verified against the generic definitions on 24,000 values (including extremes), and all published RPO test vectors pass.
+- A permutation now takes **12.3 µs** (down from 23 µs), and building a 10,000-note tree drops from 261 ms to **121 ms** (~2 ns per field multiplication, near the non-SIMD limit).
 
 ### 4.8 Daemon payments were checked and saved one at a time (fixed)
 The daemon checked each Bulletproof (1.84 ms) individually, and saved every payment to disk separately (630 µs). The daemon is now a one-node mesh (§5.3), which batches both: on the same machine it handles 392 payments a second, against 332 before.
@@ -188,7 +211,9 @@ Hybrid signatures are 3.4–5.4 KB, so votes and payments are much larger than w
 ## 5. Code quality
 
 ### 5.1 Very large functions (all six split)
-Functions this size were hard to review, and it was easy to change one branch without noticing an effect on another. Five were a single `match` with one arm per request or command, so they were split mechanically: each arm became its own function, which binds the same fields and runs the original body unchanged. The code that does the splitting understands Rust strings, raw strings, characters and comments, so braces inside them aren't miscounted. Every split compiled, and the tests passed unchanged.
+Functions this size were hard to review, and changing one branch risked unintended side effects elsewhere. Five were single `match` dispatchers with one arm per request or command, so they were split mechanically into per-arm functions binding the same fields and running the original bodies unchanged.
+
+The mechanical splitter parses Rust strings, raw strings, character literals, and comments so braces inside them are never miscounted; every split compiled cleanly and passed all tests unchanged.
 
 | Function | Before | After (dispatcher) | Largest piece now |
 | :--- | ---: | ---: | ---: |
@@ -201,7 +226,9 @@ Functions this size were hard to review, and it was easy to change one branch wi
 
 **The mesh event loop** needed one more step first, because it worked on 64 shared local variables (the ledger, sessions, committees, sync state and more):
 
-1. **Node state.** Those variables became fields of a `NodeState` struct, with types taken from the compiler rather than guessed. The loop body became `NodeState::step`: each variable became `self.field`, a top-level `continue` became "end this step", and shutdown became `Flow::Stop`. A `continue` inside an inner loop keeps its meaning. A first attempt got this wrong where a comment came before the inner loop's `while`, and turned the verifier drain's `continue` into "end the step"; the mesh tests caught it, and loops are now found by keyword rather than by the text before the brace.
+1. **Node state.**
+   - Those 64 local variables became fields of a `NodeState` struct using compiler-inferred types, and the loop body became `NodeState::step` (`self.field` access, top-level `continue` returning from the step, shutdown returning `Flow::Stop`).
+   - Inner-loop `continue` statements retain their original meaning; an initial attempt misclassified an inner `while` loop preceded by a comment (caught by the mesh tests), so loops are now matched by keyword rather than pre-brace text.
 2. **Sections.** `step` now calls `drain_verified_work`, `flush_log`, `maintenance` (itself five methods: `dial_peers`, `drive_sync`, `mine_and_seal`, `gossip_peers`, `reconcile_and_retry`), `sign_votes`, then one of `on_handshake`, `on_mesh_frame` or `on_client_rpc`.
 3. **Handlers.** The peer-message and client-request matches were split as above, into 21 `on_*` and 14 `rpc_*` methods.
 
@@ -219,21 +246,27 @@ CI runs the tests in debug mode, so it runs these checks too. The whole suite pa
 `daemon.rs` and `mesh_node.rs` (now `mesh_node.rs` and the `mesh_node/` folder) each handled the RPC requests in their own way, and had already diverged (§3.1). `run_node_daemon` (`xcr-console daemon`) now runs a mesh node with no seed peers and a quorum of one, and `daemon.rs` (about 600 lines) is gone. It passes the attack audit and the daemon tests, and reports measured finality times.
 
 ### 5.4 Thin unit tests where the risk is highest (improved)
-At the review, `xcr-node` had 13 unit tests and `xcr-wal-store` 7. The fixes above came with their own: `xcr-node` then had 25 (paged sync, snapshot pinning, gossip retries and duplicates, epoch-state files, tally imports, stealth paging, mining defaults, the starting-grant cap), and `xcr-wal-store` had 8 (catch-up import keeping every nullifier across a restart). Both have grown since: at `core-0.5.7` there are 287 `#[test]` functions under `crates/xcr-node/src` and 159 under `crates/xcr-wal-store/src` (up from 138 and 67 at `core-0.5.5`). `xcr-stark` and `xcr-stark-circuits` gained tests for the parallel helpers, the incremental note tree and the fast RPO round. The debug codec checks (§5.2) also act as a round-trip test for every message the suite sends. Contract handlers are still mostly covered by their end-to-end tests.
+- **Initial baseline & fix tests:** At the original review, `xcr-node` had 13 unit tests and `xcr-wal-store` had 7. Adding tests for the fixes above raised them to 25 (paged sync, snapshot pinning, gossip retries/duplicates, epoch-state files, tally imports, stealth paging, mining defaults, starting-grant cap) and 8 (catch-up import preserving nullifiers across restarts).
+- **Current coverage (`core-0.5.7`):** Unit tests have grown to **287** `#[test]` functions under `crates/xcr-node/src` and **159** under `crates/xcr-wal-store/src` (up from 138 and 67 at `core-0.5.5`).
+- **Proofs & codecs:** `xcr-stark` and `xcr-stark-circuits` gained tests for parallel helpers, the incremental note tree, and fast RPO rounds; debug codec checks (§5.2) also round-trip every message sent by the suite. Contract handlers remain mostly covered by end-to-end tests.
 
 ### 5.5 An unreliable test, which was finding two real bugs (fixed)
 `quantum_safe_pool_across_a_mesh` (`xcr-cli/tests/pq_pool_mesh.rs`) timed out at different steps, and eventually in every run. The test was right: it was catching two real faults.
 
-1. **Lost gossip was never repaired.** Account registrations, contract operations (including private-pool transactions) and stealth announcements were gossiped once, with no acknowledgement. A pool transaction is about 50 KB, or 45 datagrams. If any datagram was lost, the whole message was lost, and no peer ever received it. Tracing showed fragments really are lost on one busy machine. **Fix:** this state gossip is now reliable. Each copy carries an id, the receiver acknowledges it and drops duplicates, and the sender sends it again every 400 ms, up to six attempts. Each attempt is sealed afresh, so the session cipher's replay window never rejects a retransmission (`GossipOutbox`, `P2pMessage::ReliableGossip` and `GossipAck`).
-2. **Catch-up import dropped spent nullifiers.** The import rewrote the log with each nullifier attached to a payment record. When a node had more nullifiers than payments (private-pool spends have no payment record), the rest were silently left out of the file. Memory still held them, so nothing showed until a restart, after which the joiner would accept a double spend of those notes. **Fix:** leftover nullifiers are written in a new `RecordSpentNullifiers` log record, and a storage test checks that 2,100 nullifiers survive an import and a restart.
+1. **Lost gossip was never repaired.**
+   - Account registrations, contract operations (including ~50 KB / 45-datagram private-pool transactions), and stealth announcements were gossiped once with no acknowledgement; losing any single datagram dropped the entire message.
+   - **Fix:** State gossip is now reliable (`GossipOutbox`, `P2pMessage::ReliableGossip`, `GossipAck`): each item carries an ID, receivers acknowledge and deduplicate, and senders retry every 400 ms (up to 6 attempts), re-sealing each attempt so the session cipher's replay window never rejects retransmissions.
+2. **Catch-up import dropped spent nullifiers.**
+   - Import rewrote the log with each nullifier attached to a payment record, silently omitting leftover nullifiers (e.g., private-pool spends without a payment record) from disk; after a restart, a joiner could accept double spends of those notes.
+   - **Fix:** Leftover nullifiers are written in a new `RecordSpentNullifiers` log record, and a storage test verifies that 2,100 nullifiers survive import and restart.
 
 The test now passes 8 runs out of 8, where before the fixes it failed 5 out of 5.
 
 ### 5.6 Smaller points
 - **Misleading metric (fixed).** Receipts from the standalone daemon reported the committee's configured round-trip estimate as `finality_latency_ms`, a constant 180 ms. Every node is now a mesh node, which measures the real time from request to quorum (3 ms median on one machine). The consensus certificate's estimate is renamed `estimated_latency_ms` so it can't be mistaken for a measurement.
 - **Module names (fixed).** `wave9_contracts` and `wave11_contracts` were renamed to `exchange_and_polls` (later split into `exchange/`, `polls.rs` and `deposit_filter.rs` in `xcr-ledger-executor`) and `pools_and_onboarding`, named for what they do.
-- **Errors as strings (fixed for payments).** Payment validation, where callers most need to tell reasons apart, now returns a `PaymentRejection` enum (duplicate, fee too low, equivocation lock, unknown sender, bad signature, missing key bundle, account error, bad Bulletproof and so on). Its `Display` gives exactly the text clients have always seen in receipts, and a test pins those texts. Contract handlers still describe rejections in their receipt text, which is what clients read.
-- **`unwrap` and `expect` (fixed where it matters).** The ten lock calls in the node now recover a poisoned lock (`lock_or_recover`) rather than spreading one thread's panic to the whole node. In the contract handlers, every arithmetic `unwrap` on amounts from network requests now rejects the request instead. The checks before them already made each one unreachable, so this is defence in depth, not a fix for a live crash. The `unwrap`s left are on constants and on values just checked.
+- **Errors as strings (fixed for payments).** Payment validation now returns a typed `PaymentRejection` enum (duplicate, fee too low, equivocation lock, unknown sender, bad signature, missing key bundle, account error, bad Bulletproof, etc.). Its `Display` preserves the exact receipt text clients expect (pinned by tests), while contract handlers still report rejections in receipt text.
+- **`unwrap` and `expect` (fixed where it matters).** All ten node lock calls now recover poisoned locks (`lock_or_recover`) rather than cascading a thread panic across the node. Contract handlers reject requests instead of panicking on arithmetic `unwrap`s over network-supplied amounts (defence in depth; remaining `unwrap`s are on constants or just-checked values).
 
 ---
 
@@ -244,7 +277,8 @@ The test now passes 8 runs out of 8, where before the fixes it failed 5 out of 5
 - Bulletproofs are checked in batches across threads on the mesh.
 - Both apps cache their QR codes.
 - Every node in every mesh run finished with an identical state root.
-- `xcr-protocol`, `xcr-core`, and `xcr-console` forbid `unsafe` code (`unsafe_code = "forbid"` in their root `Cargo.toml`) outside `xcr-csprng` (in `xcr-protocol`), `xcr-gpu-sys` (in `xcr-core`), `xcr-console-sys` (in `xcr-console`), and scoped modules under `unsafe_code = "deny"` in `xcr-core`: `xcr-crypto-simd` (2 architecture modules: `x86_64`, `aarch64`), `xcr-net-socket` (3 dual-stack UDP socket modules), and `xcr-secrets` (1 Windows module: `owner_only::windows_acl`). The iOS and Android shells allow it only in scoped blocks at the operating-system boundary.
+- **Scoped `unsafe` isolation:** `xcr-protocol`, `xcr-core`, and `xcr-console` set `unsafe_code = "forbid"` in their root `Cargo.toml` outside `xcr-csprng` (`xcr-protocol`), `xcr-gpu-sys` (`xcr-core`), and `xcr-console-sys` (`xcr-console`), plus scoped `unsafe_code = "deny"` modules in `xcr-core`:
+  - `xcr-crypto-simd` (2 architecture modules: `x86_64`, `aarch64`), `xcr-net-socket` (3 dual-stack UDP socket modules), and `xcr-secrets` (1 Windows module: `owner_only::windows_acl`), with iOS and Android shells permitting `unsafe` only in scoped OS-boundary blocks.
 
 ---
 
@@ -252,4 +286,4 @@ The test now passes 8 runs out of 8, where before the fixes it failed 5 out of 5
 
 1. SIMD for RPO, if `unsafe` code or a nightly compiler becomes acceptable in `xcr-stark` (§4.7) *(ChaCha20, SHA-256, and Keccak-f[1600] now run via `xcr-crypto-simd`'s bit-exact verified `install_simd_backend()`, §4.1)*.
 2. Spread vote signing and commit relays off the main loop, if throughput needs to grow beyond about 850 payments a second on three local nodes (§4.1).
-3. Replace the Polygon Miden RPO reference files in `xcr-protocol/crates/proofs/xcr-stark/tests/vectors/rpo/` with our own. Our RPO implementation (`xcr-protocol/crates/proofs/xcr-stark/src/rpo.rs`) is already written from scratch. What's copied is the upstream source the tests check it against: its round constants, MDS matrix and expected digests (MIT or Apache-2.0). Derive the constants and MDS matrix independently from the RPO paper's specification, produce our own test vectors, and drop the copied files. Until then they need Miden's copyright and licence text alongside them.
+3. **Replace copied Miden RPO test vectors:** Our RPO implementation (`xcr-protocol/crates/proofs/xcr-stark/src/rpo.rs`) is written from scratch, but `xcr-protocol/crates/proofs/xcr-stark/tests/vectors/rpo/` still uses upstream Polygon Miden round constants, MDS matrix, and expected digests (MIT/Apache-2.0). Derive the constants, MDS matrix, and vectors independently from the RPO paper so the copied files and Miden licence text can be dropped.
