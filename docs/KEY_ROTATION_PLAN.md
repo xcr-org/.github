@@ -2,15 +2,37 @@
 
 **Applies to:** `core-0.5.7` · **Last updated:** 20 December 2026
 
+> [!IMPORTANT]
+> **Executive Summary:** In-place account key rotation ships **active from Mainnet Epoch 0** (`ProtocolRules::key_rotation = KeyRotationRules::DEPLOYMENT`).
+> Account owners can rotate spend keys, register durable FORS escape keys (`--escape-only`), replace escape roots (`ReplaceEscapeKey`), and register stateless `SLH-DSA-256s` guardian keys without changing their address. Every node handler queries `may_act` / `_in` ledger-aware helpers, enforced by a source-scanning inventory test.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/key-hierarchy-and-rotation-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/key-hierarchy-and-rotation-light.svg" />
+    <img src="../assets/diagrams/key-hierarchy-and-rotation-dark.svg" alt="Credits (XCR) account key hierarchy, FORS escape root, SLH-DSA-256s guardian keys, and in-place key rotation lifecycle" width="100%" />
+  </picture>
+</p>
+
 ## Status
 
-**Key rotation is active from Mainnet genesis (`KeyRotationRules::DEPLOYMENT`).** Every node carries the full feature: the rule, the ledger record (`SetKeyRecord`), the RPC requests (`RotateAccountKey`, `RegisterEscapeKey`, `GetKeyRecord`, `ReplaceEscapeKey`), stateless `SLH-DSA-256s` guardian keys, durable FORS escape keys, active rotated-account wallet support, and the handler inventory in §2. On Mainnet (`xcr-mainnet-2027`), key rotation is active from Epoch 0 under `ProtocolRules::key_rotation = KeyRotationRules::DEPLOYMENT`. On any schedule where `ProtocolRules::key_rotation == KeyRotationRules::OFF` (such as practice or custom test schedules prior to activation), a node refuses key changes with `xcr_state_transition::key_rotation::NOT_ACTIVE`, `aux_commitment` stays zero, and every check answers "the key hashes to the address".
+**Key rotation is active from Mainnet genesis.** (`KeyRotationRules::DEPLOYMENT`). Every node carries the full feature set:
+- **Ledger & RPC:** `SetKeyRecord` (WAL tag 57), `RotateAccountKey` (213), `RegisterEscapeKey` (214), `GetKeyRecord` (215), and `ReplaceEscapeKey` (216).
+- **Custody & recovery keys:** Stateless `SLH-DSA-256s` guardian keys, durable FORS escape keys, active rotated-account wallet support, and the complete handler inventory in §2.
+- **Schedule gating:** Mainnet (`xcr-mainnet-2027`) enables `ProtocolRules::key_rotation = KeyRotationRules::DEPLOYMENT` from Epoch 0. On any schedule where `ProtocolRules::key_rotation == KeyRotationRules::OFF` (such as practice or custom test schedules prior to activation), a node refuses key changes with `xcr_state_transition::key_rotation::NOT_ACTIVE`, `aux_commitment` stays zero, and every check answers "the key hashes to the address".
 
-**If a key or seed may have been exposed:** on Mainnet, an account owner can rotate to a fresh spend key (or use a pre-registered hash-based FORS escape key) in one seal without changing the account address, and can also register stateless `SLH-DSA-256s` guardian keys for vault cancellations and inheritance vetoes. If an entire seed was compromised—or on a schedule where rotation is disabled—follow the emergency steps in [GETTING_STARTED.md](GETTING_STARTED.md) §6 (for users) and [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §4, item 5 (for node, gateway and release operators) to rotate or sweep funds and republish a new stealth meta-address.
+> [!WARNING]
+> **If a key or seed may have been exposed:**
+> - **Mainnet spend-key exposure:** Rotate to a fresh spend key (or invoke a pre-registered hash-based FORS escape key) in one seal without changing the account address. You can also register stateless `SLH-DSA-256s` guardian keys for vault cancellations and inheritance vetoes.
+> - **Full seed compromise (or `OFF` schedules):** Follow the emergency steps in [GETTING_STARTED.md](GETTING_STARTED.md) §6 (for users) and [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §4, item 5 (for node, gateway and release operators) to rotate or sweep funds and republish a new stealth meta-address.
 
 ### The switch
 
-**Key rotation is active from Mainnet genesis.** `ProtocolRules::key_rotation: KeyRotationRules` (`crates/consensus/xcr-consensus/src/rules.rs`) is set to `KeyRotationRules::DEPLOYMENT` at Mainnet genesis under the permanently frozen Mainnet `RuleSchedule` (per-account `--escape-only` / `KeyRecord::escape_signed_only` is also active from genesis). Practice and local development networks start with `KeyRotationRules::OFF` and can activate it via a signalled deployment at 85% (`key_rotation_is_enabled_on_mainnet_and_signallable_on_devnet`). On non-Mainnet schedules with `KeyRotationRules::OFF`, activation is a release that adds a `RuleEntry` with `Activation::Signalled { bit, start_epoch, window_epochs, grace_epochs }` and `key_rotation: KeyRotationRules::DEPLOYMENT` ([UPGRADES.md](UPGRADES.md) §3); once 85% of compute signals the bit within the window, the rules switch at the end of the grace period, on every node at the same epoch. Nothing else changes: the ledger format, the write-ahead-log record and the messages are already in place.
+`ProtocolRules::key_rotation: KeyRotationRules` (`crates/consensus/xcr-consensus/src/rules.rs`) is set to `KeyRotationRules::DEPLOYMENT` at Mainnet genesis under the permanently frozen Mainnet `RuleSchedule` (per-account `--escape-only` / `KeyRecord::escape_signed_only` is also active from genesis).
+
+Practice and local development networks start with `KeyRotationRules::OFF` and can activate rotation via an 85% signalled deployment (`key_rotation_is_enabled_on_mainnet_and_signallable_on_devnet`). On non-Mainnet schedules with `KeyRotationRules::OFF`:
+- Activation is a release adding a `RuleEntry` with `Activation::Signalled { bit, start_epoch, window_epochs, grace_epochs }` and `key_rotation: KeyRotationRules::DEPLOYMENT` ([UPGRADES.md](UPGRADES.md) §3).
+- Once 85% of compute signals the bit within the window, the rules switch at the end of the grace period on every node at the same epoch. Nothing else changes: the ledger format, WAL record, and wire messages are already in place.
 
 - `KeyRotationRules::DEPLOYMENT`: key changes signed by the outgoing key or by the escape key (or escape-key-only on any account that registers `--escape-only` / `KeyRecord::escape_signed_only`); a certificate runs from 60 epochs (one hour) before the epoch it names to 1,440 epochs (one day) after it.
 - `KeyRotationRules::ESCAPE_SIGNED_ONLY`: the same, but refuses outgoing-key rotations network-wide (problem 7). Because Mainnet's `RuleSchedule` is permanently frozen at Epoch 0, Mainnet accounts harden individually via per-account `--escape-only` (`KeyRecord::escape_signed_only`), while a signalled `ESCAPE_SIGNED_ONLY` entry applies only to non-Mainnet test schedules.
@@ -41,13 +63,23 @@ This document lists every place that decides "may this key act for this address"
 
 Places are given as a file and a function name. Paths under `xcr-contracts/`, `xcr-node/`, `xcr-state-transition/`, `xcr-wal-store/` and `xcr-sdk/` are relative to `crates/`.
 
-## 1. The rule in one paragraph
+## 1. The rule in brief
 
-Under the rule, the ledger keeps `KeyRecord { generation, active_pubkey, escape_root, escape_signed_only }` for an account that has rotated or registered an escape root, and the account's Account commits to it in its reserved slot (`aux_commitment = key_record_commitment(account, record)`, zero with no record). Every handler replaces its hash comparison with `authorised_spend_key(account, key_record, presented_pubkey)`: true iff there is no record and the key hashes to the account, or there is a record and the key is its active key. `verify_account_sig(account, key_record, pubkey, digest, sig)` is that predicate plus the signature check, a drop-in for the `verify_*_sig(pubkey, actor, digest, sig)` helpers below. `check_key_rotation` gives the record to store when a `KeyRotationCert` runs in a seal. A node asks through its ledger: `may_act(ledger, account, key)` and the `_in` form of each helper.
+- **Ledger record & commitment:** The ledger stores `KeyRecord { generation, active_pubkey, escape_root, escape_signed_only }` for any account that has rotated or registered an escape root. The Account commits to it in its reserved slot (`aux_commitment = key_record_commitment(account, record)`, zero with no record).
+- **Spend authorization predicate:** Every handler replaces its hash comparison with `authorised_spend_key(account, key_record, presented_pubkey)` — true iff there is no record and the key hashes to the account, or there is a record and the key is its active key.
+- **Drop-in verification:** `verify_account_sig(account, key_record, pubkey, digest, sig)` combines that predicate with the signature check, replacing the stateless `verify_*_sig(pubkey, actor, digest, sig)` helpers below. `check_key_rotation` returns the record to store when a `KeyRotationCert` runs in a seal, and a node queries its ledger via `may_act(ledger, account, key)` and the `_in` form of each helper.
 
 ## 2. Inventory: where a key was matched to an address
 
-**Done.** Every place below now asks the ledger: the helpers in §2.1 have `_in` forms that take the ledger's key records, and every handler calls them or `may_act`. `no_node_handler_matches_an_account_to_a_key_by_hashing_the_key` (`xcr-node/src/key_rotation_inventory_tests.rs`) scans the non-test sources of `xcr-state-transition`, `xcr-node`, `xcr-ledger-executor`, `xcr-state` and `xcr-wal-store` and fails on any `to_address()`, any stateless helper from §2.1, or any raw signature check by an actor's key without `may_act` next to it, outside a listed exception with its reason. The exceptions are opening an account (an address is born from its first key; `account_ops::register` asks `may_act` too, which is the same thing for an account with no record), delegated keys (limited, restricted and trade keys, co-pilots, stored and looked up under their own hash), and node identities (share authors, validator key bundles, reward keys). The tables below are the inventory as it stood before the change.
+**Done.** Every place below now asks the ledger: the helpers in §2.1 have `_in` forms that take the ledger's key records, and every handler calls them or `may_act`.
+
+- **Automated guardrail:** `no_node_handler_matches_an_account_to_a_key_by_hashing_the_key` (`xcr-node/src/key_rotation_inventory_tests.rs`) scans the non-test sources of `xcr-state-transition`, `xcr-node`, `xcr-ledger-executor`, `xcr-state`, and `xcr-wal-store`. It fails on any `to_address()`, stateless §2.1 helper, or raw signature check without `may_act` outside a listed exception.
+- **Explicit exceptions:**
+  - Opening an account (an address is born from its first key; `account_ops::register` also asks `may_act`, which is equivalent when no record exists).
+  - Delegated keys (limited, restricted, and trade keys; co-pilots), which are stored and looked up under their own hash.
+  - Node identities (share authors, validator key bundles, reward keys).
+
+The tables below record the inventory as it stood before the migration.
 
 ### 2.1 The helpers in `xcr-contracts` that hide the comparison
 
@@ -180,45 +212,52 @@ Not account keys, and not affected: miner and validator identity (a share's auth
 | **Deeds, endorsements, tokens issued** | Owned by address | **No.** | They belong to the address. |
 | **Mining rewards** | The reward address is the hash of the reward key | **No change to crediting.** | Rewards are credits. See problem 6 for the one trap. |
 
-**As built.** The table is implemented as stated. A key change runs in a seal that reserves the Account; the payment path reads the current key (`SenderKey::of`) and old-key payments not yet final are dropped (problem 3). Pre-signed instruments, cheques, swap offers and limited-key grants signed by the old key stop verifying, because the node checks them through the ledger. Pay channels, offline allowances (checked against the key stored on the allowance), restricted keys, co-pilots and guardian keys are unchanged. Vault, plan, cancellable-send and handle operations take the new key. The key change rewrites `owner_pubkey` on the account's handles, and counts as a sign of life for its inheritance plan, as a heartbeat does. The old key bundle is removed (problem 5). The stealth meta-address is the wallet's to republish (question 5 above).
+> [!NOTE]
+> **As built:** The table above is implemented as stated.
+> - **Immediate cutoff:** A key change runs in a seal that reserves the Account; `SenderKey::of` reads the current key, old-key payments not yet final are dropped (problem 3), and the old key bundle is removed (problem 5).
+> - **Invalidated instruments:** Pre-signed instruments, cheques, swap offers, and limited-key grants signed by the old key stop verifying because the node checks them through the ledger.
+> - **Preserved state:** Pay channels, offline allowances (checked against the key stored on the allowance), restricted keys, co-pilots, and guardian keys remain unchanged.
+> - **Migrated state:** Vault, inheritance plan (rotation counts as a heartbeat sign of life), cancellable-send, and handle operations move to the new key, and rotation rewrites `owner_pubkey` on the account's handles. The stealth meta-address remains the wallet's responsibility to republish (item 5 above).
 
 ## 4. Design problems found
 
 Each problem is followed by what was built for it.
 
-1. **Anything that checks "the key hashes to the address" without the ledger breaks or lies after a rotation.** The stateless `verify()` methods in §2.1 are used by wallets and merchants before or without the chain: a merchant checking a `DigitalCheque`, a counterparty checking an `AtomicSwapOffer`, `LimitedKeyGrant::verify_grant`, `OfflinePayment::verify_signature` (offline by design), ownership proofs (`verify_ownership`, `xcr-sdk/src/ownership.rs`) and cold signing (`xcr-sdk/src/cold_sign.rs`). After a rotation they (a) refuse instruments honestly signed by the new key, and (b) still accept instruments signed by the old key, which the chain will refuse. (b) matters most offline: a thief with a rotated-away key can still hand a merchant an offline payment or a cheque that verifies on the merchant's device. A stateless check can only be made right by giving the verifier the account's `KeyRecord` with a proof against a state root it trusts. That needs the record to be committed in the state root and `MobileLightClient` to carry inclusion proofs for it (`verify_my_account` in `xcr-sdk/src/light_client.rs` verifies balance and nonce only). Until then, stateless verifiers must say "valid if the account has not rotated".
-
-    **Built:** every stateless form now says "valid if the account has not rotated" and has a ledger-aware `_in` twin, which every node handler uses. `xcr_state::StateLeaf` (`XCR.LIGHT.ACCOUNT_LEAF.V4`) carries `key_record_commitment` (Account `aux_commitment`), and `LightAccountProof` / `InspectResult` return and prove it for light clients (item 7 above).
-2. **State sync refuses rotated accounts** (`on_sync_chunk_response`). It must check each synced Account through the key record instead, and the record must be part of what is synced and of the state root. The Account leaf has a reserved slot for a commitment (`aux_commitment`), and sync already carries it, but nothing is committed there yet.
-
-    **Built:** the record is in the ledger, in the write-ahead log (`SetKeyRecord`) and in catch-up sync, and the Account's slot commits to it. Sync checks each synced Account with `authorised_spend_key` against the synced records, and its slot against `key_record_commitment`.
-3. **The payment path copies the key out of the ledger** (`SenderKey::of`) on the assumption that it never changes. A rotation is a contract operation that runs at a seal, so the seal must reserve the Account ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §4.2.2) so that no payment signed by the old key is voted on across the rotation, and votes already given for old-key payments at or after the reserved number must not be completed.
-
-    **Built:** a key change writes a record that spends from the Account (`debited_accounts_of`), so the seal reserves it. `SenderKey::of` takes the key from the record. Votes locked on payments that no longer verify under the account's current key are dropped with their non-equivocation locks (`forget_applied_payment_votes`).
-4. **Archiving loses the rotation unless the record goes with the Account.** `archive_accounts` stores the Account's key in the leaf and `revive_archived_account` requires that key to hash to the address. A rotated account could not be revived at all; and if the key record were dropped at archiving, the revived Account would answer to its first key again. The archived leaf already carries the Account's `aux_commitment`. It must also carry, or be able to prove, the `KeyRecord` (generation, active key, escape root), and the revival check must use it.
-
-    **Built:** the key record stays in the ledger when the Account is archived. Revival checks a rotated leaf's bundle against the record's key instead of the address, and the revived Account answers to the record's key and slot, never to its first key.
-5. **One key bundle per address, recorded once** (`PublishKeyBundle` in `ledger_apply/`, `key_bundle_fits` in `ledger_queries.rs`). The first hybrid payment publishes the 5 kB bundle and later ones rely on it. A rotation must remove the old bundle so the new key can publish its own; otherwise the new key's first payment is checked against the old bundle.
-
-    **Built:** applying `SetKeyRecord` drops a bundle that is not the new key's; the new key publishes its own on its first payment.
-6. **An Account created later under the first key.** Reward crediting at a seal, offline claims (`offline_allowance::claim` in `xcr-state-transition`) and Account registration (`register_account` in `account_ops.rs`) create an Account from a key when the address has none. If a rotated account's Account ever stops existing while its key record is gone too (archiving, problem 4), any of these would re-create it under the first key. The key record must outlive the Account.
-
-    **Built:** the record outlives the Account (problem 4), applying any Account record keeps the record's key and slot, reward crediting uses the record's key, and registration and offline claims ask `may_act`.
-7. **In the scenario the escape root exists for, the ordinary rotation path is the attack.** If hybrid signatures can be forged, a forger makes a routine certificate (outgoing-key signature and proof of possession both forged) before the owner uses the escape key. The escape root only helps if the network can switch routine rotation off (a rule-table flag that makes `RotationAuth::OutgoingSpendKey` invalid from an epoch on), or if owners can opt into "escape-signed rotations only". Neither exists. The pure rule is ready for it: the handler would refuse the `OutgoingSpendKey` form when the flag is set.
-
-    **Built:** both. Per-account opt-in `KeyRecord::escape_signed_only` (set when the escape key is registered with `--escape-only`, signed under its own digest) is active from Mainnet genesis under the frozen Mainnet `RuleSchedule`, and `KeyRotationRules::escape_signed_only` (`KeyRotationRules::ESCAPE_SIGNED_ONLY`) is also available for non-Mainnet signalled test schedules. Either one refuses the `OutgoingSpendKey` form (`OutgoingKeyNotAccepted`).
-8. **The escape root must not be replaceable by the ordinary key** (`check_escape_root_registration` refuses a second active-key registration). The reason is problem 7: if the ordinary key could replace the root, a forger would replace it first. FORS is a few-time signature (each use reveals 32 of 8,192 secrets). Replacement is escape-signed only (`ReplaceEscapeKey` / `check_escape_root_replacement`), consuming a FORS budget slot under the old root.
-
-    **Built and active on Mainnet from genesis:** escape-signed replacement (`ReplaceEscapeKey` / `check_escape_root_replacement`) with durable FORS leaf persistence + light-client `key_record_commitment` (`XCR.LIGHT.ACCOUNT_LEAF.V4`) ship enabled under `KeyRotationRules::DEPLOYMENT`.
-9. **The escape key comes from the same seed as the account key** (`escape_keypair`). It protects against broken algorithms, not against a stolen seed. For a stolen seed the only protection is rotating first, to a key from a new seed; the thief can do the same, and whoever's certificate reaches a seal first keeps the account. Rotation is not a recovery mechanism against a thief who is watching.
-
-    **Unchanged:** a property of the design. The escape key is a defence against a broken algorithm, not against a stolen seed.
-10. **`effective_epoch` names a window, not a moment.** `KeyRotationCert` has one epoch field and the rule applies the rotation in the seal that runs it, within `[effective_epoch - max_future, effective_epoch + max_age]`. A rotation scheduled for a later date is not supported; it would need a pending record like the guardian key's.
-
-    **Kept:** no scheduled rotations. A change takes effect in the seal that runs it.
-11. **Certificates do not name the network.** Other signed messages rely on per-network keys (`network_seed`) for that. A wallet that derives keys the standard way is safe. A key imported from outside and used on two networks could have a rotation replayed from one to the other when account, generation and both keys coincide.
-
-    **Already resolved:** the certificate's digest is `chain_domain_hash("XCR.ACCOUNT.KEY_ROTATION.V2", chain, …)`, which binds the network's `ChainDomain`, like every other signed message.
-12. **Multisig accounts.** A k-of-n account's address is the hash of its policy key (`xcr-sdk/src/multisig.rs`). Rotating it means changing the policy; the certificate's "outgoing key signed" is then a threshold signature. Not examined further here.
-
-    **Built:** refused. A multisig account (`HybridMultisig` key) can neither change its key nor register an escape key (question 6).
+1. **Anything that checks "the key hashes to the address" without the ledger breaks or lies after a rotation.**
+   - Stateless `verify()` methods in §2.1 are used by wallets and merchants without the chain: `DigitalCheque`, `AtomicSwapOffer`, `LimitedKeyGrant::verify_grant`, `OfflinePayment::verify_signature`, ownership proofs (`verify_ownership`, `xcr-sdk/src/ownership.rs`), and cold signing (`xcr-sdk/src/cold_sign.rs`).
+   - After rotation, stateless checks (a) refuse instruments honestly signed by the new key, and (b) still accept instruments signed by the old key, which the chain will refuse—especially dangerous offline, where a thief with a rotated-away key could present a cheque or offline payment that verifies locally.
+   - Fixing stateless checks requires supplying the account's `KeyRecord` with a proof against a trusted state root (beyond `verify_my_account` in `xcr-sdk/src/light_client.rs`, which originally verified balance and nonce only). Until proved, stateless verifiers must state "valid if the account has not rotated".
+   - **Built:** Every stateless form now states "valid if the account has not rotated" and has a ledger-aware `_in` twin used by every node handler. `xcr_state::StateLeaf` (`XCR.LIGHT.ACCOUNT_LEAF.V4`) carries `key_record_commitment` (Account `aux_commitment`), and `LightAccountProof` / `InspectResult` return and prove it for light clients (item 7 above).
+2. **State sync refuses rotated accounts** (`on_sync_chunk_response`).
+   - Sync must verify each Account against its key record, and the record must be part of synced state and the state root (committed via the Account leaf's `aux_commitment` slot).
+   - **Built:** The record lives in the ledger, the write-ahead log (`SetKeyRecord`), and catch-up sync, with `aux_commitment` committing to it. Sync checks each Account with `authorised_spend_key` against synced records and verifies its slot against `key_record_commitment`.
+3. **The payment path copies the key out of the ledger** (`SenderKey::of`) on the assumption that it never changes.
+   - Because rotation runs as a contract operation at a seal, the seal must reserve the Account ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §4.2.2) so no old-key payment is voted on across the rotation and pending old-key votes at or after the reserved number cannot complete.
+   - **Built:** A key change writes a record that spends from the Account (`debited_accounts_of`), so the seal reserves it. `SenderKey::of` reads the key from the record, and votes locked on payments that no longer verify under the current key are dropped with their non-equivocation locks (`forget_applied_payment_votes`).
+4. **Archiving loses the rotation unless the record goes with the Account.**
+   - `archive_accounts` stores the Account's key in the leaf and `revive_archived_account` required that key to hash to the address. Without preserving `KeyRecord` (generation, active key, escape root) alongside `aux_commitment`, a rotated account could not be revived—or would revert to its first key.
+   - **Built:** The key record stays in the ledger when the Account is archived. Revival checks a rotated leaf's bundle against the record's key instead of the address, and the revived Account answers to the record's key and slot, never to its first key.
+5. **One key bundle per address, recorded once** (`PublishKeyBundle` in `ledger_apply/`, `key_bundle_fits` in `ledger_queries.rs`).
+   - The first hybrid payment publishes the 5 kB bundle and later ones rely on it; rotation must clear the old bundle so the new key can publish its own.
+   - **Built:** Applying `SetKeyRecord` drops any bundle that is not the new key's; the new key publishes its own on its first payment.
+6. **An Account created later under the first key.**
+   - Reward crediting at a seal, offline claims (`offline_allowance::claim` in `xcr-state-transition`), and Account registration (`register_account` in `account_ops.rs`) create an Account from a key when the address has none. If an Account stopped existing alongside its key record (archiving, problem 4), these paths would recreate it under the first key; therefore the key record must outlive the Account.
+   - **Built:** The record outlives the Account (problem 4), applying any Account record preserves the record's key and slot, reward crediting uses the record's key, and registration and offline claims query `may_act`.
+7. **In the scenario the escape root exists for, the ordinary rotation path is the attack.**
+   - If hybrid signatures can be forged, an attacker can forge a routine certificate (outgoing-key signature and proof of possession) before the owner uses the escape key. The escape root only defends against this if routine rotation can be switched off—either network-wide via a rule-table flag refusing `RotationAuth::OutgoingSpendKey`, or per-account via an opt-in to escape-signed rotations only.
+   - **Built:** Both. Per-account opt-in `KeyRecord::escape_signed_only` (set when registering the escape key with `--escape-only`, signed under its own digest) is active from Mainnet genesis under the frozen Mainnet `RuleSchedule`, and `KeyRotationRules::escape_signed_only` (`KeyRotationRules::ESCAPE_SIGNED_ONLY`) is available for non-Mainnet signalled test schedules. Either refuses `OutgoingSpendKey` (`OutgoingKeyNotAccepted`).
+8. **The escape root must not be replaceable by the ordinary key** (`check_escape_root_registration` refuses a second active-key registration).
+   - If the ordinary key could replace the root, a forger would replace it first (problem 7). Because FORS is a few-time signature (each use reveals 32 of 8,192 secrets), replacement is escape-signed only (`ReplaceEscapeKey` / `check_escape_root_replacement`), consuming a FORS budget slot under the old root.
+   - **Built and active on Mainnet from genesis:** Escape-signed replacement (`ReplaceEscapeKey` / `check_escape_root_replacement`) with durable FORS leaf persistence plus light-client `key_record_commitment` (`XCR.LIGHT.ACCOUNT_LEAF.V4`) ship enabled under `KeyRotationRules::DEPLOYMENT`.
+9. **The escape key comes from the same seed as the account key** (`escape_keypair`).
+   - It protects against broken algorithms, not against a stolen seed. Against a stolen seed, the only protection is rotating first to a key from a new seed—whoever's certificate reaches a seal first keeps the account.
+   - **Unchanged:** A property of the design. The escape key is a defence against a broken algorithm, not against a stolen seed.
+10. **`effective_epoch` names a window, not a moment.**
+    - `KeyRotationCert` carries one epoch field and applies in the seal that runs it, within `[effective_epoch - max_future, effective_epoch + max_age]`. Scheduled future rotations would require a pending record like the guardian key's.
+    - **Kept:** No scheduled rotations. A change takes effect in the seal that runs it.
+11. **Certificates do not name the network.**
+    - Standard wallets derive per-network keys (`network_seed`), but an externally imported key reused across two networks could otherwise suffer cross-network replay when account, generation, and both keys coincide.
+    - **Already resolved:** The certificate's digest is `chain_domain_hash("XCR.ACCOUNT.KEY_ROTATION.V2", chain, …)`, which binds the network's `ChainDomain`, like every other signed message.
+12. **Multisig accounts.**
+    - A `k`-of-`n` account's address is the hash of its policy key (`xcr-sdk/src/multisig.rs`); rotating it means changing the policy via a threshold signature.
+    - **Built:** Refused. A multisig account (`HybridMultisig` key) can neither change its key nor register an escape key (item 6).

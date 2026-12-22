@@ -4,6 +4,14 @@
 
 Welcome to Credits. At launch, the published software is the unified node and terminal wallet (`xcr-console`) for Linux and Windows, built from source: create or restore a wallet, inspect balances, send and receive, and run a node. The windowed desktop app follows (Linux first, then Windows), then Android, and finally macOS, iPhone, and iPad — each waiting until the prior release has been tested in real use.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/getting-started-journey-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/getting-started-journey-light.svg" />
+    <img src="../assets/diagrams/getting-started-journey-dark.svg" alt="Credits (XCR) 4-step getting-started roadmap: build xcr-console, secure your wallet and backup, send and receive, and run a node or vault" width="100%" />
+  </picture>
+</p>
+
 ### Choose your path
 
 | Who you are | Where to start | Key sections |

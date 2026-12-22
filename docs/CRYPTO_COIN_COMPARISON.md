@@ -4,9 +4,23 @@
 
 **Snapshot:** late November 2026 (market data); Credits column checked against the code on 4 December 2026 · **Status:** research notes, not investment advice
 
+> [!IMPORTANT]
+> **Executive Summary — Top 50 Landscape & Credits' Positioning**
+> - **Market structure (~$2.06T total):** Bitcoin holds >57% of market capitalisation; 12 of the top 50 are dollar or gold tokens (~$265B in dollar tokens alone, mostly issuer-freezable); and two privacy coins sit in the top 11 (`ZEC`, `XMR`) despite upcoming EU AMLR restrictions (**10 July 2027**).
+> - **Post-quantum gap:** None of the top 50 protects ordinary accounts with post-quantum signatures by default. Credits (`XCR`, Mainnet `2027-01-01T00:00:00Z`) ships hybrid Schnorr + `ML-DSA-65` accounts, `ML-KEM-768` transport/stealth addresses, and a hash-based STARK shielded pool from genesis.
+> - **Honest baseline:** Every incumbent below has a live market, liquidity, exchange listings, or years of adversarial testing. Credits' advantages—sub-second finality open to consumer laptops, dual-mode privacy + public Accounts, and a fair launch with zero premine—are design advantages until mainnet is running, independently audited, and adopted.
+
 This document compares Credits (`XCR`) with the 50 largest cryptocurrencies by market capitalisation: what each one does well, where it falls short, and how big it is next to Credits. It is meant for planning and positioning, not for deciding what to buy. Prices move daily, so treat every number as a snapshot.
 
 For protocols (DeFi, bridges, staking) see [CRYPTO_PROTOCOL_COMPARISON.md](CRYPTO_PROTOCOL_COMPARISON.md). For a closer look at Bitcoin, Ethereum and XRP, and how Credits can work with them legally, see [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/crypto-comparison-scorecard-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/crypto-comparison-scorecard-light.svg" />
+    <img src="../assets/diagrams/crypto-comparison-scorecard-dark.svg" alt="Protocol Capability Scorecard comparing Bitcoin, Ethereum, XRP, Monero, Solana, and Credits (XCR) across finality, L1 privacy, and post-quantum readiness" width="100%" />
+  </picture>
+</p>
 
 ---
 
@@ -35,7 +49,8 @@ For protocols (DeFi, bridges, staking) see [CRYPTO_PROTOCOL_COMPARISON.md](CRYPT
 | **Smart contracts** | A fixed set of built-in contract types (HTLCs, payment channels, vaults, AMM, order book, escrows, metered cheques, milestone pledges, native assets). There's no general-purpose virtual machine. |
 | **Maturity** | Pre-launch. The post-quantum cryptography and the STARK pool are written from scratch, checked against official test vectors, and **not yet externally audited**. Both `shielded_pool_deposits` and `fast_pool_spends` ship enabled at Mainnet Epoch 0, while an independent external audit of `xcr-stark` remains pending. |
 
-**Where the comparison is honest about Credits.** Every coin below has something Credits doesn't: a live market, liquidity, exchange listings, years of adversarial testing, or an ecosystem of developers and applications. Credits' advantages are design advantages, and they won't count until the network is running, audited and used.
+> [!NOTE]
+> **Where the comparison is honest about Credits:** Every coin below has something Credits doesn't: a live market, liquidity, exchange listings, years of adversarial testing, or an ecosystem of developers and applications. Credits' advantages are design advantages, and they won't count until the network is running, audited and used.
 
 ---
 
@@ -378,7 +393,8 @@ Each entry gives the main advantages, the main disadvantages, and how Credits co
 4. **No general-purpose smart contracts,** so it can't host arbitrary DeFi the way Ethereum or Solana can.
 5. **Distribution.** Telegram (GRAM), PayPal (PYUSD) and the exchanges (BNB, OKB, CRO) show that being built into products people already use often matters more than technology.
 
-**The opportunity.** Stablecoins are the market's biggest use and are controlled by issuers. Privacy coins are in demand but face delisting. Most large chains will spend years migrating to post-quantum cryptography. A fast, private, quantum-resistant bearer currency that swaps directly with these assets, without becoming an exchange or custodian, fills a gap none of the 50 fills. [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md) sets out how.
+> [!TIP]
+> **The opportunity:** Stablecoins are the market's biggest use and are controlled by issuers. Privacy coins are in demand but face delisting. Most large chains will spend years migrating to post-quantum cryptography. A fast, private, quantum-resistant bearer currency that swaps directly with these assets, without becoming an exchange or custodian, fills a gap none of the 50 fills. [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md) sets out how.
 
 ---
 

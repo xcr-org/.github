@@ -4,7 +4,23 @@
 
 **Snapshot:** 30 November 2026 (DefiLlama live data); Credits column checked against the code on 4 December 2026 · **Status:** research notes, not investment advice
 
-This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructure protocols by **total value locked (TVL)**: lending markets, liquid staking, bridges, exchanges and the rest. For each one it covers what it does, its advantages and disadvantages, how big it is, and whether Credits has an equivalent. The companion documents are [CRYPTO_COIN_COMPARISON.md](CRYPTO_COIN_COMPARISON.md) (the coins themselves) and [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md).
+> [!IMPORTANT]
+> **Executive Summary — Top 50 DeFi Protocols & Credits' Architectural Boundaries**
+> - **Where TVL concentrates:** The top 50 protocols hold about **$160B** (with ~$67.4B in net DeFi TVL across all chains), dominated by **bridges (~29%, $47B)** and **staking/restaking (~29%, $46B)**—mostly on Ethereum and its rollups.
+> - **Deliberate omissions by design:** Credits (`XCR`, Mainnet `2027-01-01T00:00:00Z`) has no Proof-of-Stake base (so no liquid-staking concentration), no custodial bridges or wrapped tokens (crypto's most-hacked category), and no pooled-deposit lending or yield vaults (which trigger asset-management and banking rules).
+> - **Enshrined native equivalents:** Credits ships a base-layer AMM (constant-product + StableSwap), an on-chain limit order book with `BestPriceSwap`, 2-of-3 `CredScript` escrows, native assets, and non-custodial HTLC atomic swaps—all without a separate governance token.
+
+This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructure protocols by **total value locked (TVL)**: lending markets, liquid staking, bridges, exchanges, and related infrastructure.
+
+For each protocol category, it covers what it does, its advantages and disadvantages, how big it is, and whether Credits has an equivalent. The companion documents are [CRYPTO_COIN_COMPARISON.md](CRYPTO_COIN_COMPARISON.md) (the coins themselves) and [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/protocol-tradeoff-quadrant-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/protocol-tradeoff-quadrant-light.svg" />
+    <img src="../assets/diagrams/protocol-tradeoff-quadrant-dark.svg" alt="Architecture trade-off quadrant and settlement finality comparison across Credits (XCR), Solana, XRP Ledger, Ethereum, Monero, and Bitcoin" width="100%" />
+  </picture>
+</p>
 
 ---
 
@@ -111,7 +127,10 @@ This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructu
 - **Disadvantages:** Bridges are the largest single source of crypto hacks. A custodial wrapper is exactly as trustworthy as its custodian, which can freeze or lose the reserves. Messaging bridges depend on the honesty of their verifiers. Operating a custodial bridge is a regulated custody and transfer business.
 - **WBTC (#5):** **Advantage:** the original and largest Bitcoin-on-Ethereum token. **Disadvantage:** custody changes since 2024 raised trust questions.
 - **Coinbase Bridge (#7):** **Advantage:** backed by a listed, regulated firm. **Disadvantage:** fully custodial.
-- **Credits.** **By design: no custodial bridges or wrapped tokens.** Running one would make the project a custodian. Credits instead offers **atomic swaps**: hash time-locked contracts (HTLCs) that trade XCR for BTC (on-chain or Lightning), ETH or ERC-20 tokens, and potentially XRP. The trade settles on both chains or on neither, and nobody holds anyone's coins in between. **Built:** Credits HTLCs, Bitcoin P2WSH HTLC scripts, Lightning BOLT-11 swaps and the `CreditAtomicSwap.sol` EVM contract (in the `xcr-evm-swaps` repository; not yet independently audited). **Trade-off:** swaps need a counterparty willing to take the other side, and BTC can't sit on Credits to be used in contracts. See [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md).
+- **Credits.** **By design: no custodial bridges or wrapped tokens.**
+  - **Policy & mechanism:** Running a custodial bridge would make the project a custodian. Credits instead offers **atomic swaps**—hash time-locked contracts (HTLCs) that trade XCR for BTC (on-chain or Lightning), ETH or ERC-20 tokens, and potentially XRP. The trade settles on both chains or on neither, and nobody holds anyone's coins in between.
+  - **Built:** Credits HTLCs, Bitcoin P2WSH HTLC scripts, Lightning BOLT-11 swaps, and the `CreditAtomicSwap.sol` EVM contract (in the `xcr-evm-swaps` repository; not yet independently audited).
+  - **Trade-off:** Swaps need a counterparty willing to take the other side, and BTC cannot sit on Credits to be used in contracts. See [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md).
 
 ### 3.4 Restaking
 **EigenCloud, Babylon**
@@ -137,7 +156,10 @@ This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructu
 - **Disadvantages:** Liquidity providers lose money when prices move ("impermanent loss"). Front-running and sandwich attacks by bots. Regulatory pressure on the websites that front these protocols.
 - **Uniswap (#34 and #44):** **Advantage:** the dominant DEX by volume. **Disadvantage:** splitting liquidity across versions and chains.
 - **Curve (#42):** **Advantage:** best pricing for stablecoin swaps. **Disadvantage:** complex token incentives.
-- **Credits.** **Built.** Credits has a native AMM supporting both constant-product pools (0.05%, 0.30%, and 1.00% fee tiers) and Curve-style StableSwap pools (`PoolCurve::StableSwap` via `UpsertLiquidityPoolV2` / `SwapStableSwap`), an on-chain limit order book, a best-price swap that splits across the active tiers and the book (`BestPriceSwap`), and trade-only restricted keys for market making, all in the base protocol with no separate token. Swaps and orders are contract operations: they confirm at the next epoch seal (within a minute), and every node runs them in certified BFT DAG fair order (`certified_bft_dag_ordering: true` at Mainnet Epoch 0) as committed by the epoch seal ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §4.2.1). **Regulatory note:** MiCA's exemption for "fully decentralised" services and FATF's "control or sufficient influence" test mean the project must never run a matching service, take a cut of trades, or control listings (see [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md), section 5).
+- **Credits.** **Built.**
+  - **Native exchange primitives:** Credits ships a base-layer AMM supporting constant-product pools (0.05%, 0.30%, and 1.00% fee tiers) and Curve-style StableSwap pools (`PoolCurve::StableSwap` via `UpsertLiquidityPoolV2` / `SwapStableSwap`). It also includes an on-chain limit order book, `BestPriceSwap` (splitting across active tiers and the book), and trade-only restricted keys for market making—all with no separate token.
+  - **Finality & fair ordering:** Swaps and orders are contract operations that confirm at the next epoch seal (within a minute), and every node executes them in certified BFT DAG fair order (`certified_bft_dag_ordering: true` at Mainnet Epoch 0) as committed by the epoch seal ([CONSENSUS_PONC.md](CONSENSUS_PONC.md) §4.2.1).
+  - **Regulatory note:** MiCA's exemption for "fully decentralised" services and FATF's "control or sufficient influence" test mean the project must never run a matching service, take a cut of trades, or control listings (see [BITCOIN_ETHEREUM_XRP.md](BITCOIN_ETHEREUM_XRP.md), section 5).
 
 ### 3.7 Risk curators, capital allocators and yield
 **Sentora, Steakhouse Financial, Gauntlet, Veda, Concrete, Grove, Spark Liquidity Layer, Spark Savings**
@@ -168,10 +190,10 @@ This document compares Credits (`XCR`) with the 50 largest DeFi and infrastructu
 - **Native assets**, with the option to pay a transfer's fee in the asset (`sign_token_fee_transfer`).
 - **Payment instruments in the protocol and wallets:** payment channels, metered cheques, milestone crowdfunding pledges, PIN-protected cash links and group tabs.
 
-**Gaps worth considering (each needs the legal checks in section 5 of the deep dive):**
-
-- An **XRPL atomic swap**, using XRPL's native escrow with SHA-256 conditions, which matches Credits' hashlocks.
-- **Off-chain P2P swap-offer gossip** that keeps the project out of the middle. On-chain swap-offer RPCs (`PostSwapOffer` / `GetSwapOffers`) and out-of-band signed offers (`xcroffer1_` as text or QR codes) are built; a separate off-chain peer-to-peer gossip relay, never matched or ranked by a project-run service, is not built.
+> [!TIP]
+> **Gaps worth considering (each requires the legal checks in [BITCOIN_ETHEREUM_XRP.md §5](BITCOIN_ETHEREUM_XRP.md#5-interoperating-with-btc-eth-and-xrp-without-becoming-an-exchange)):**
+> - **XRPL atomic swap:** Uses XRPL's native escrow with `SHA-256` conditions, matching Credits' hashlocks with zero custom XRPL code.
+> - **Off-chain P2P swap-offer gossip:** Keeps the project out of the middle. On-chain swap-offer RPCs (`PostSwapOffer` / `GetSwapOffers`) and out-of-band signed offers (`xcroffer1_` as text or QR codes) are built; a separate off-chain peer-to-peer gossip relay, never matched or ranked by a project-run service, is not yet built.
 
 ---
 

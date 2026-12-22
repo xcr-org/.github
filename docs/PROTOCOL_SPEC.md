@@ -78,7 +78,7 @@ To stop thin OS shells in `xcr-core` from reordering consensus steps, emitting u
 
 Every non-trivial hash, commitment, nullifier, Merkle node, signature digest, and Fiat-Shamir challenge uses injective length-prefixed framing (`xcr-crypto/src/domain_hash.rs`):
 
-$$\text{domain\_hash}_H(D, [P_0, \dots, P_{n-1}]) = H\Big(\text{LE}_{32}(|D|) \,\|\, D \,\|\, \text{LE}_{32}(n) \,\|\, \text{LE}_{64}(|P_0|) \,\|\, P_0 \,\|\, \cdots \,\|\, \text{LE}_{64}(|P_{n-1}|) \,\|\, P_{n-1}\Big)$$
+$$\text{domain\textunderscore{}hash}_H(D, [P_0, \dots, P_{n-1}]) = H\Big(\text{LE}_{32}(|D|) \,\|\, D \,\|\, \text{LE}_{32}(n) \,\|\, \text{LE}_{64}(|P_0|) \,\|\, P_0 \,\|\, \cdots \,\|\, \text{LE}_{64}(|P_{n-1}|) \,\|\, P_{n-1}\Big)$$
 
 where $H \in \{\text{SHA-256},\; \text{SHA3-384},\; \text{SHA3-512},\; \text{SHAKE256}\}$. Because both the domain string length, part count, and every part length are encoded unambiguously in little-endian, distinct $(D, [P_i])$ tuples cannot collide without breaking $H$.
 

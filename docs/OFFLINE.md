@@ -5,16 +5,30 @@
 **Status:** active across all networks from Epoch 0 (`max_offline_allowance_bits = 100 XCR`); independent external audit pending ·
 **Last updated:** 4 December 2026
 
+> [!IMPORTANT]
+> **Executive Summary:** Credits supports two zero-connectivity payment modes from Epoch 0: **Offline payments** (bounded, pre-locked allowances up to `100 XCR` exchanged phone-to-phone via numbered QR codes with crash-safe counter persistence and proportional double-spend settlement) and **Relayed payments** (pre-signed lane payments forwarded by any nearby phone or SMS/HTTP Credits gateway). Neither requires trusted hardware, and the network never pays out more than a locked allowance.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/offline-payment-lifecycle-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/offline-payment-lifecycle-light.svg" />
+    <img src="../assets/diagrams/offline-payment-lifecycle-dark.svg" alt="Credits (XCR) offline payment allowance lifecycle and relayed payment store-and-forward flow" width="100%" />
+  </picture>
+</p>
+
+### At a glance: Offline vs. Relayed payments
+
+| Mode | Connectivity needed | Cap & privacy | Transport & code format | Settlement |
+| :--- | :--- | :--- | :--- | :--- |
+| **Offline payments** | **None** at payment time (payer locks allowance beforehand while online) | Up to `100 XCR` per allowance (30-day window + 7-day claim window); public on-chain claim | ~10 numbered QR codes (`xcrpart1_…` / `xcroffline1_…`, ~5.5 KB hybrid sig) | Settled within 1 epoch (~60 s) once either side reconnects |
+| **Relayed payments** | **None** for sender; any relay or gateway submits when online | Standard account balance; public payment on a fresh random payment lane | Nearby phone (`xcrrelay1_…`) or SMS/HTTP `POST /api/relay` (~57 SMS parts) | Settled on-chain when forwarded; cancellable until settled |
+
 Two features for people with little or no internet:
 
-1. **Offline payments.** Two people pay each other in person, phone to phone, with no internet
-   at all, like handing over cash. The payer sets money aside beforehand, while online.
-2. **Relayed payments.** A wallet with a poor connection signs a complete payment and hands it
-   to anyone who can reach the network: a nearby phone running Credits, or a Credits gateway
-   reached by text message or any other store-and-forward channel.
+1. **Offline payments.** Two people pay each other in person, phone to phone, with no internet at all, like handing over cash. The payer sets money aside beforehand, while online.
+2. **Relayed payments.** A wallet with a poor connection signs a complete payment and hands it to anyone who can reach the network: a nearby phone running Credits, or a Credits gateway reached by text message or any other store-and-forward channel.
 
-This page states what each feature guarantees and what it does not. For how to use them, see
-[Getting started, section 18](GETTING_STARTED.md#18-paying-without-a-connection).
+This page states what each feature guarantees and what it does not. For how to use them, see [Getting started, section 18](GETTING_STARTED.md#18-paying-without-a-connection).
 
 ---
 
@@ -58,18 +72,10 @@ This page states what each feature guarantees and what it does not. For how to u
 | The allowance's last day hasn't passed (allowing 10 minutes of clock difference) | A payment against an allowance that has run out of time |
 | It doesn't reuse a counter or slice of a payment this phone already holds from the same allowance | The payer paying the same receiver twice with the same money |
 
-What the receiver **cannot** check offline:
-
-- **That the allowance was really funded.** The allowance's terms and the payer's signature
-  travel with the payment, but proof that the network accepted it would need either a
-  connection or a certificate signed by the network's current validators, which change every
-  minute and can't be checked offline. A payment against an allowance that was never set
-  aside is refused when it's handed in, and the receiver gets nothing.
-- **That the payer hasn't given the same slice to someone else.** Without trusted hardware no
-  offline scheme can prevent this: two receivers who never meet can't compare notes. The
-  network detects it afterwards (below).
-
-The apps say both of these on the review screen, every time, before the receiver accepts.
+> [!WARNING]
+> **What the receiver cannot check offline** (shown on every review screen before acceptance):
+> - **That the allowance was really funded.** The allowance's terms and the payer's signature travel with the payment, but proof that the network accepted it would need either a connection or a certificate signed by the network's current validators, which change every minute and can't be checked offline. A payment against an allowance that was never set aside is refused when it's handed in, and the receiver gets nothing.
+> - **That the payer hasn't given the same slice to someone else.** Without trusted hardware no offline scheme can prevent this: two receivers who never meet can't compare notes. The network detects it afterwards (below).
 
 ### What the network guarantees
 
