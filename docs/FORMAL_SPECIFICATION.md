@@ -105,7 +105,7 @@ Given epoch seed $E \in \{0,1\}^{256}$, worker address $W \in \{0,1\}^{256}$, no
    - $\text{pad}[j] \leftarrow s_0 \oplus s_2$
 4. Set $a = s_0 \oplus \nu$, $b = s_1 + \nu$. For $r = 0 \dots R-1$:
    - $i_a = a \bmod M$, $m_a = \text{pad}[i_a]$
-   - $\Delta = \text{rotl}_{64}(b, 13) \cdot \texttt{0x94d049bb133111eb}$ if $(m_a \mathbin{\&} 5) = 5$, else $b + (m_a \oplus r)$
+   - $\Delta = \text{rotl}_{64}(b, 13) \cdot \texttt{0x94d049bb133111eb}$ if $`(m_a \mathbin{\&} 5) = 5`$, else $b + (m_a \oplus r)$
    - $a \leftarrow \text{rotl}_{64}(a \cdot (m_a \mid 1), 23) \oplus \Delta$
    - $i_b = \text{rotr}_{64}(a, 11) \bmod M$, $m_b = \text{pad}[i_b]$
    - $b \leftarrow (b + m_b) \oplus a$; $\text{pad}[i_b] \leftarrow m_b + a$; $\text{pad}[i_a] \leftarrow m_a \oplus b$
@@ -385,7 +385,7 @@ where $\text{schedule}$ is one byte $n$ followed by $\text{LE}_{16}(s_i) \,\|\, 
 
 **Tranche amounts** (`tranche_amounts`). With integer division rounding down,
 
-$$a_i = \left\lfloor \frac{P \cdot s_i}{10{,}000} \right\rfloor \ (i < n), \qquad a_n = P - \sum_{i<n} a_i$$
+$$a_i = \left\lfloor \frac{P \cdot s_i}{10{,}000} \right\rfloor \, (i \lt n), \qquad a_n = P - \sum_{i \lt n} a_i$$
 
 so $\sum_i a_i = P$ to the bit. At a seal of time $t$ a funded pledge's tranche 1 is due, and tranche $i \ge 2$ is due iff $u_i \le t$ (`tranches_due`).
 
