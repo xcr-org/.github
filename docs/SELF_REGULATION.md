@@ -103,7 +103,7 @@ The network-set supply line ([SUPPLY_MANAGEMENT.md](SUPPLY_MANAGEMENT.md)) holds
 
 2. **Bounded archival replenishment (`unreplenished_archived`).** When 25-year dormant accounts are archived into 20-byte stubs (`archive_accounts`), comparing `L` against live non-archived supply $S_{\text{live}} = S - \text{archived}$ is necessary *but not sufficient* (`P4-naive`), because `O = min(B, M)` still burns all `5 XCR` of tail issuance at the line (`net_mint = 0`), leaving live circulation to decay by `94.4%` (`39.4 M -> 2.2 M`) under `0.30%/yr` permanent key loss. Tracking `unreplenished_archived` in the ledger (incremented when dormant balances archive, decremented when relieved or revived) and tapering `O` only when both `S_live < L` and `unreplenished_archived > 0`:
 
-   $$\text{relief} = \min\!\left(O,\ \text{unreplenished\_archived},\ \left\lfloor \frac{O \cdot (L - S_{\text{live}})}{L} \right\rfloor\right), \qquad \text{burned} = O - \text{relief},$$
+   $$\text{relief} = \min\!\left(O,\ \text{unreplenished\textunderscore{}archived},\ \left\lfloor \frac{O \cdot (L - S_{\text{live}})}{L} \right\rfloor\right), \qquad \text{burned} = O - \text{relief},$$
 
    routes `relief` into the `SecurityEndurancePool` (keeping the `70%` worker share and `30%` anti-self-spam haircut strictly unchanged!). When `unreplenished_archived == 0`—including every spam scenario—`burned >= O` holds bit-for-bit as proven in [SUPPLY_MANAGEMENT.md](SUPPLY_MANAGEMENT.md) §4. Under `100 XCR/epoch` demand and `0.30%/yr` permanent key loss across 1,000 years, live spendable circulation holds at **`37.0 M XCR`** instead of collapsing to `1.9 M XCR` (`19.5×` higher liquidity).
 
