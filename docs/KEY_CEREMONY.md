@@ -1,23 +1,32 @@
 # The release key ceremony
 
-This is the step-by-step script and checklist for making a `k`-of-`n` release authority's keys. It
-assumes you have never held a key ceremony before. The smallest multi-custodian list is the founder and one
-key custodian: both approve every updated version, and both approve every add, remove, and
-update. The steps below are written for five key custodians; stop after the people you have.
-*(Note: compiled `ReleaseAuthority::is_mainnet_ready()` accepts either a single pinned hybrid launch
-key starting `04` or a `k`-of-`n` policy starting `05`—refusing the all-zero placeholder—until
-custodians are enrolled into a `k`-of-`n` policy; see [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §1.
-Deciding whether Mainnet launches on the single pinned launch key or directly on a ceremony-built
-`k`-of-`n` policy is a pending pre-launch operator gate.)*
-The rule is in
-[UPGRADES.md](UPGRADES.md) §11, *Making the keys*. The keys are made
-on a computer that is never online. The full list of what the ceremony must produce, and where
-each value is pinned, is in [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §1, *Turning
-it on*.
+> [!IMPORTANT]
+> **Executive Summary:** This runbook is the air-gapped script and checklist for generating a `k`-of-`n` post-quantum release authority (`HybridMultisig`, 66 hex starting `05`) alongside the founder's pinned classical authentication key (`KEY-C`, 64 hex) and 2-of-3 Shamir succession shares. Everything runs in RAM on an offline Debian 13 Live machine using verified `xcr-cli` binaries; every command is exercised on every CI run by `scripts/test-install-scripts.sh` (with 2-of-3 test keys).
 
-Every command here exists in `xcr-cli` or in this repository's `scripts/`.
-`scripts/test-install-scripts.sh` runs the same commands, with 2 of 3 test keys, on every CI
-run.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/key-hierarchy-and-rotation-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/key-hierarchy-and-rotation-light.svg" />
+    <img src="../assets/diagrams/key-hierarchy-and-rotation-dark.svg" alt="Credits (XCR) cryptographic key hierarchy, custody tiers, and release authority structure" width="100%" />
+  </picture>
+</p>
+
+### At a glance
+
+| Ceremony artifact | Format & threshold | Storage & pinning |
+| :--- | :--- | :--- |
+| **Custodian authentication keys** (`KEY-1`–`KEY-5`) | `HybridSchnorr25519MlDsa65` (`04…`, 66 hex) | Encrypted with each custodian's passphrase on individual USB sticks; no person or place holds 3 keys |
+| **Founder's launch key** (`KEY-C`) | Curve25519 Schnorr (`595bf972…cff9`, 64 hex) | Already pinned in `OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX`; cannot publish alone |
+| **Release authority key** | `HybridMultisig` (`05…`, 66 hex; majority `k = floor(n/2) + 1`, e.g. 3-of-5) | Pinned in `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` (`release_wire/authority.rs`) |
+| **Succession shares** | 2-of-3 Shamir URIs (`xcrshare1_2of3_…`) per wallet | Handwritten on paper cards in tamper-evident envelopes; each holder holds shares for one custodian only |
+| **Public record** (`PUBLIC`) | `public-1..5.txt`, `public-C.txt`, `policy.txt`, `SHA256SUMS` | Separate USB stick verified secret-free before leaving the room |
+
+This guide assumes you have never held a key ceremony before. The smallest multi-custodian list is the founder and one key custodian: both approve every updated version, and both approve every add, remove, and update. The steps below are written for five key custodians; stop after the people you have.
+
+> [!NOTE]
+> **Pre-launch operator gate:** Compiled `ReleaseAuthority::is_mainnet_ready()` accepts either a single pinned hybrid launch key starting `04` or a `k`-of-`n` policy starting `05` (refusing the all-zero placeholder) until custodians are enrolled into a `k`-of-`n` policy; see [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §1. Deciding whether Mainnet launches on the single pinned launch key or directly on a ceremony-built `k`-of-`n` policy is a pending pre-launch operator gate.
+
+The governing rule is in [UPGRADES.md](UPGRADES.md) §11 (*Making the keys*), and the full list of ceremony outputs and pin locations is in [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §1 (*Turning it on*). Every command here exists in `xcr-cli` or in this repository's `scripts/`.
 
 ---
 

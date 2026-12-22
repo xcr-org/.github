@@ -21,6 +21,14 @@
 | **1,000-Year Validator RAM** | `111,873 MB` (`111.9 GB`) | **`1,516 MB`** (`73.8×` reduction via storage bonds + archival) |
 | **Simulation Scope** | — | `56 × 525,600,000 = 29.43 billion` bit-exact `u64`/`u128` epochs |
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/self-regulation-control-loops-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/self-regulation-control-loops-light.svg" />
+    <img src="../assets/diagrams/self-regulation-control-loops-dark.svg" alt="Credits (XCR) four autonomous closed-loop self-regulation controllers: PoNC difficulty and silence decay, 3-cohort committee rotation, 3-lane elastic fee rooms, and supply-line with bounded archival replenishment" width="100%" />
+  </picture>
+</p>
+
 Credits (`XCR`) has no parameter council, price feed, central-bank committee, or coin-weighted governance ([WHITEPAPER.md](WHITEPAPER.md) §5, [UPGRADES.md](UPGRADES.md) §6). Every number that adapts after launch must come from quantities every node already agrees on when an epoch is sealed: settled fees, sealed Proof of Network Compute (PoNC) shares, consensus timestamps, committee certificates, and ledger state.
 
 This document records:
@@ -215,6 +223,9 @@ Every run below verified exact bit conservation (`minted == burned + pool + live
 ---
 
 ## 4. Designs rejected by the simulator
+
+> [!WARNING]
+> **Regression Controls — Do Not Reintroduce:** The three designs below look intuitive on paper but failed catastrophically under 1,000-year bit-exact simulation (locking up `99.8%` of supply, starving live liquidity by `94.4%`, or latching pool reserves `3×` higher). Keep them permanently excluded.
 
 Keeping negative simulation findings explicit prevents intuitive but flawed controllers from reappearing in future proposals:
 

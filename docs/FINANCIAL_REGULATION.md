@@ -6,9 +6,30 @@
 
 This document looks at the financial rules a payment network like Credits is likely to meet, and at how to work with them without giving up what Credits is for: bearer ownership, everyday privacy, a fair launch, and no one who can freeze or take a user's money.
 
-It is a map for planning and for conversations with lawyers, not a legal opinion. It reflects the rules as they stood in late November 2026. Several are still changing, so please check the current position before relying on any of it, and take advice from a lawyer who works on crypto-assets before mainnet.
+> [!IMPORTANT]
+> **Executive Summary — Neutral Protocol, Compliant Edges**
+> - **Three bright lines:** Layer 1 has **no freeze, blacklist, or seizure keys**; all disclosure is **voluntary and user-proved**; and the project **never custodies funds, arbitrates escrow, or takes a fee cut** (`70%` workers / `15%` Security Endurance Pool / `15%` burned).
+> - **Built-in edge tools for regulated businesses:** Public accounts (`address:…`) for exchange deposits/withdrawals, offline post-quantum **address ownership proofs** (`xcrown1_`), end-to-end encrypted **IVMS101 Travel Rule receipts** (`xcrreceipt1_`), curve-free **Proof of Reserves** (`PqSolvencyProof`), **Proofs of Innocence** (`CleanOriginProof`), and device-local **CSV tax exports** (`xcr-cli tax-export`).
+> - **Top legal priority before Mainnet (`2027-01-01T00:00:00Z`):** Confirming with EU counsel how **EU AMLR** (applying **10 July 2027**) treats a network that is private by default for peers but supports transparent public accounts at regulated exchanges.
 
-For the hacks, frauds and collapses that produced most of these rules, see [HARD_LESSONS.md](HARD_LESSONS.md).
+### At-a-Glance Guide
+
+| Audience | What you need to know | Start here |
+| :--- | :--- | :--- |
+| **Financial executives &amp; regulators** | Three-line separation of neutral Layer 1 from regulated edges, fair launch, and consumer-protection features | [§1 The principle](#1-the-principle) · [§3 What works in Credits' favour](#3-what-already-works-in-credits-favour) · [§5 Key dates](#5-key-dates) |
+| **Crypto legal counsel** | EU AMLR (`10 Jul 2027`), FATF Travel Rule, US non-custodial liability, MiCA / GENIUS Act, GDPR handles, and open pre-mainnet questions | [§2 Hurdles &amp; responses](#2-hurdles-and-responses) · [§4 Questions for a lawyer](#4-questions-for-a-lawyer-before-mainnet) |
+| **Exchanges, custodians &amp; merchants** | Public-account deposit flows, offline `xcrown1_` ownership proofs, `xcrreceipt1_` IVMS101 receipts, Proof of Reserves, and edge screening | [§2.1 EU AMLR](#21-eu-ban-on-anonymity-enhancing-coins) · [§2.2 Travel rule](#22-the-travel-rule-and-self-hosted-wallets) · [§2.5 Sanctions](#25-sanctions) |
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/financial-regulation-architecture-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/financial-regulation-architecture-light.svg" />
+    <img src="../assets/diagrams/financial-regulation-architecture-dark.svg" alt="Credits (XCR) financial regulation architecture separating neutral Layer 1 consensus from edge-level exchange, merchant, and user-proved compliance tools" width="100%" />
+  </picture>
+</p>
+
+> [!NOTE]
+> **Working notes, not legal advice.** This document is a map for planning and conversations with lawyers, not a legal opinion. It reflects the rules as they stood in late November 2026; several are still changing, so check the current position and take advice from a crypto-asset lawyer before mainnet. For the hacks, frauds and collapses that produced most of these rules, see [HARD_LESSONS.md](HARD_LESSONS.md).
 
 ---
 
@@ -45,24 +66,40 @@ Each item lists the rule, why it matters to Credits, and the response. Status is
 - **Response.**
   - Credits has **public account addresses** (`address:…`) alongside private stealth addresses (`address/private:…`). Exchanges only ever need to deposit to, and withdraw from, public accounts. Other users can keep paying to stealth addresses or through the shielded pool. *(Built)*
   - Publish an **exchange integration guide** that sets out a public-accounts-only deposit and withdrawal flow, the ownership proof (2.2) and the travel-rule data (2.2). *(Planned)*
-  - Whether "privacy by default, transparent at regulated exchanges" is enough under AMLR was not settled in mid-2026. It depends on how the EU's new AML authority (AMLA) and national regulators read the rule. **This is the first question for a lawyer.**
+  - Whether "privacy by default, transparent at regulated exchanges" is enough under AMLR was not settled in mid-2026. It depends on how the EU's new AML authority (AMLA) and national regulators read the rule.
+
+> [!WARNING]
+> **Primary pre-mainnet legal question:** Whether "private by default, transparent public accounts at regulated exchanges" satisfies the EU AMLR ban on anonymity-enhancing coins (applying **10 July 2027**) is the first question for European counsel.
 
 ### 2.2 The travel rule and self-hosted wallets
 
 - **The rule.** FATF Recommendation 16, and in the EU the Transfer of Funds Regulation (applied from 30 December 2024), require exchanges to send sender and recipient information with transfers. When an EU exchange sends more than €1,000 to or from a **self-hosted wallet**, it must check that its customer owns or controls that wallet.
 - **Why it matters.** Every Credits wallet is self-hosted. If owning a wallet is hard to prove, exchanges either refuse withdrawals or ask for screenshots and other weak evidence.
 - **Response.**
-  - **Address ownership proof.** The exchange shows the user a challenge. The wallet signs the challenge with the account key and gives back an `xcrown1_` proof. The exchange checks it offline, with no node, and learns only that this person controls this address. The proof uses the account's hybrid Schnorr + ML-DSA-65 key and embeds its key bundle, so it can be checked from the address alone, and it stays sound against quantum attacks. The signed message is domain-separated (`XCR.ADDRESS_OWNERSHIP.V2`) and names the network and its genesis, so a proof can never be replayed as a transaction, and a practice-network proof never checks as a mainnet one. *(Built: `xcr_sdk::ownership`, `xcr-cli prove-address` / `verify-address-proof`, Credits Desktop and Credits Mobile)*
-  - **Travel-rule data in receipts.** The end-to-end encrypted receipts can carry the standard IVMS101 originator and beneficiary fields: name, account, address, national id, date and place of birth, customer number, and both exchanges. The wallet checks the originator is identifiable as FATF Recommendation 16 requires before paying, and the exchange exports the fields as IVMS101 JSON. The receipt is sealed to the exchange's private address with the same hybrid X25519 + ML-KEM exchange private payments use, and goes wallet to exchange (posted to the `receipt=` address in its deposit link, or copied by hand), never on-chain. It also carries evidence of the payment, so an exchange can match it to the deposit. An exchange's deposit link asks for the fields with `tr=1`; the wallet refuses to pay that link without them. *(Built: `xcr_sdk::payment_receipts`, `xcr-cli pay-with-receipt` / `receipt-accept`, `xcr-gateway` `/api/receipt`, Credits Desktop and Credits Mobile)*
-  - **Proof of reserves without exposing customers.** An exchange or shop that holds customers' XCR publishes a curve-free post-quantum report proving its accounts hold at least what it owes (`PqCustomerTree` RPO-256 Merkle-sum tree + Goldilocks STARK `PqSolvencyProof`, with hybrid ownership proofs over the tree's root). Neither the total owed nor any balance or customer is revealed, and each customer checks their own entry. Credits itself holds nothing: this is a tool for the businesses that do. *(Built: `xcr_sdk::reserves`, `xcr-cli reserves-build` / `reserves-verify`, `xcr-gateway` `/api/reserves`, the reserves check in both apps)*
+  - **Address ownership proof** *(Built: `xcr_sdk::ownership`, `xcr-cli prove-address` / `verify-address-proof`, Credits Desktop and Credits Mobile)*:
+    - **Offline challenge-response:** The exchange shows a challenge; the wallet signs it with the account's hybrid Schnorr + ML-DSA-65 key and returns an `xcrown1_` proof embedding its key bundle. The exchange checks it offline with no node, learning only that this person controls the address—quantum-safe and verifiable from the address alone.
+    - **Replay protection:** The signed message is domain-separated (`XCR.ADDRESS_OWNERSHIP.V2`) and names the network and its genesis, so a proof can never be replayed as a transaction, and a practice-network proof never checks as a mainnet one.
+  - **Travel-rule data in receipts** *(Built: `xcr_sdk::payment_receipts`, `xcr-cli pay-with-receipt` / `receipt-accept`, `xcr-gateway` `/api/receipt`, Credits Desktop and Credits Mobile)*:
+    - **IVMS101 fields &amp; verification:** End-to-end encrypted receipts carry standard IVMS101 originator and beneficiary fields (name, account, address, national id, date and place of birth, customer number, and both exchanges). The wallet checks the originator is identifiable as FATF Recommendation 16 requires before paying, and the exchange exports the fields as IVMS101 JSON.
+    - **Off-chain sealed delivery:** The receipt is sealed to the exchange's private address with the same hybrid X25519 + ML-KEM exchange private payments use, and goes wallet to exchange (posted to the `receipt=` address in its deposit link, or copied by hand), never on-chain.
+    - **Deposit matching &amp; enforcement:** Receipts carry payment evidence so an exchange can match them to the deposit. An exchange's deposit link asks for the fields with `tr=1`; the wallet refuses to pay that link without them.
+  - **Proof of reserves without exposing customers** *(Built: `xcr_sdk::reserves`, `xcr-cli reserves-build` / `reserves-verify`, `xcr-gateway` `/api/reserves`, the reserves check in both apps)*:
+    - **Curve-free solvency proof:** An exchange or shop holding customers' XCR publishes a curve-free post-quantum report proving its accounts hold at least what it owes (`PqCustomerTree` RPO-256 Merkle-sum tree + Goldilocks STARK `PqSolvencyProof`, with hybrid ownership proofs over the tree's root).
+    - **Zero customer leakage:** Neither the total owed nor any balance or customer is revealed, and each customer checks their own entry. Credits itself holds nothing: this is a tool for the businesses that do.
 
 ### 2.3 Developer liability for non-custodial tools
 
-- **The rule.** US regulators have long said that software which never takes custody of funds is not money transmission (FinCEN guidance, 2019). In 2025, though, the Tornado Cash developer was convicted of conspiring to operate an unlicensed money-transmitting business, and the Samourai Wallet founders pleaded guilty to the same charge. US prosecutors also said in 2025 that they would not pursue developers of truly decentralised, non-custodial software who lacked criminal intent. The line still depends on the facts. In 2026 the Justice Department sought a retrial on the remaining Tornado Cash counts. The Blockchain Regulatory Certainty Act, which would confirm that non-custodial developers aren't money transmitters, was introduced in January 2026 and hasn't passed. The CLARITY Act, the wider market-structure bill, failed a Senate procedural vote on 15 September 2026 and lapses with this Congress.
+- **The rule.**
+  - **FinCEN guidance (2019):** US regulators have long said that software which never takes custody of funds is not money transmission.
+  - **2025 convictions:** In 2025, however, the Tornado Cash developer was convicted of conspiring to operate an unlicensed money-transmitting business, and the Samourai Wallet founders pleaded guilty to the same charge.
+  - **2025–2026 DOJ posture:** US prosecutors also said in 2025 that they would not pursue developers of truly decentralised, non-custodial software who lacked criminal intent, though the line still depends on the facts; in 2026 the Justice Department sought a retrial on the remaining Tornado Cash counts.
+  - **Pending legislation:** The Blockchain Regulatory Certainty Act, which would confirm that non-custodial developers aren't money transmitters, was introduced in January 2026 and hasn't passed. The CLARITY Act, the wider market-structure bill, failed a Senate procedural vote on 15 September 2026 and lapses with this Congress.
 - **Why it matters.** This is the most personal risk: it falls on the people who write and run the project, not on the network.
 - **Response.**
   - **Never hold keys or money.** Fees split 70% to workers, 15% to the on-chain Security Endurance Pool and 15% burned. None goes to the project, and that stays true. *(Built, Policy)*
-  - **Keep project infrastructure replaceable.** Peer discovery (`xcr-p2p` LAN UDP broadcast, dual-stack sharded Mainline DHT with `dht_routers.bin`, Kademlia DHT, and optional operator-supplied `--seed` / `XCR_SEED_PEERS` — with zero hardcoded project seed IPs or DNS hostnames), `xcr-gateway` and the explorer must all be things anyone can run. The apps must keep working when the project's own servers are gone. Before Mainnet, check how much of the first committee runs on the project's own machines, and encourage independent operators to join. *(Policy)*
+  - **Keep project infrastructure replaceable.** *(Policy)*
+    - **Serverless peer discovery:** `xcr-p2p` uses LAN UDP broadcast, dual-stack sharded Mainline DHT with `dht_routers.bin`, Kademlia DHT, and optional operator-supplied `--seed` / `XCR_SEED_PEERS`—with zero hardcoded project seed IPs or DNS hostnames.
+    - **Independent operators:** `xcr-gateway` and the explorer must be things anyone can run, and the apps must keep working when the project's own servers are gone. Before Mainnet, check how much of the first committee runs on the project's own machines, and encourage independent operators to join.
   - **Describe privacy as everyday privacy**, like cash or a closed bank statement. Never market it as a way around the law. *(Policy)*
 
 ### 2.4 Peer-to-peer fiat escrow
@@ -77,7 +114,9 @@ Each item lists the rule, why it matters to Credits, and the response. Status is
 - **Why it matters.** Credits has no freeze keys, so the protocol cannot block an address, and it should not try.
 - **Response.**
   - **Optional screening at the edge.** Off-by-default screening in `xcr-gateway` against a list the merchant chooses. *(Planned)*
-  - **Proofs of Innocence.** A payer proves their funds come from a published set of clean deposits without revealing their history (the Privacy Pools approach, which launched on Ethereum in 2025). For shielded-pool payments, wallets attach a zero-knowledge STARK proof bound to each note spent, and recipients verify it before accepting the payment. Clean sets can hold the outputs of payments whose inputs all proved clean, so received money and change can prove clean again. See [ZK_COMPLIANCE.md](ZK_COMPLIANCE.md), section 4. *(Built)*
+  - **Proofs of Innocence** *(Built; see [ZK_COMPLIANCE.md](ZK_COMPLIANCE.md), section 4)*:
+    - **Clean-origin STARK proofs:** A payer proves their funds come from a published set of clean deposits without revealing their history (the Privacy Pools approach, which launched on Ethereum in 2025). For shielded-pool payments, wallets attach a zero-knowledge STARK proof bound to each note spent, and recipients verify it before accepting the payment.
+    - **Carry-forward:** Clean sets can hold the outputs of payments whose inputs all proved clean, so received money and change can prove clean again.
 
 ### 2.6 Purchasing power
 
@@ -91,23 +130,30 @@ Each item lists the rule, why it matters to Credits, and the response. Status is
 
 - **The rule.** The OECD Crypto-Asset Reporting Framework (CARF), the EU's DAC8 (from 1 January 2026) and US broker reporting on Form 1099-DA all require **exchanges and brokers** to report their customers' transactions. Wallets are not brokers. Users still owe tax: on mining rewards as income in most countries, and on gains when they sell or spend.
 - **Why it matters.** Honest users need records. Without a wallet export, they rebuild them by hand, or give their history to a third-party tax service.
-- **Response.** **Local tax export.** The wallet writes a CSV of its own activity (UTC date, type, signed XCR amount, reference, memo), built on the device from its encrypted history. Nothing is sent anywhere. Every wallet keeps that history in step with its balance (`xcr_sdk::AccountBook`). It records what the app does (sends, private payments received), and writes down any balance change those entries don't explain as an incoming payment or reward, or as a fee. So the history always adds up to the real balance, including money that arrived while the app was closed. Records start from when a wallet first runs this version, with one history per wallet and network. *(Built: `xcr-cli tax-export`, Credits Desktop Advanced → Tax Records, Credits Mobile Settings → Records)*
+- **Response.** **Local tax export** *(Built: `xcr-cli tax-export`, Credits Desktop Advanced → Tax Records, Credits Mobile Settings → Records)*:
+  - **Device-local CSV:** The wallet writes a CSV of its own activity (UTC date, type, signed XCR amount, reference, memo) from its encrypted history. Nothing is sent anywhere.
+  - **Balance-reconciled history (`xcr_sdk::AccountBook`):** Every wallet keeps its history in step with its balance, recording what the app does (sends, private payments received) and logging any unexplained balance change as an incoming payment, reward, or fee—including funds that arrived while the app was closed.
+  - **Scope:** Records start from when a wallet first runs this version, with one history per wallet and network.
 
 ### 2.8 Data protection and the right to erasure
 
 - **The rule.** The EU and UK GDPR, and similar laws elsewhere, give people a right to have personal data erased. Public blockchains cannot erase anything.
 - **Why it matters.** Credits is in good shape: stealth addresses break the link between payments and identity, and receipts stay off-chain and encrypted. The weak spot is **`@name.xcr` handles**, which can hold a real name permanently on-chain.
-- **Response.** Let owners release their handles, let the network free the handles of dead wallets, and store only the name-to-address link with nothing else about the person. A handle record holds the name, its owner's address and key, a stealth address and the epoch its current owner took it. A handle stays with its wallet until the owner releases it (`ReleaseHandle`, `xcr-cli handle-release`), and the network frees it only when that wallet has a zero balance and no signed activity for five years plus a 30-day grace period ([LONG_TERM_SUSTAINABILITY.md](LONG_TERM_SUSTAINABILITY.md) item 9). A freed or released handle's record is removed from the ledger. *(Built: active on Mainnet from genesis and on the practice network from epoch 1,000,000.)*
+- **Response.** *(Built: active on Mainnet from genesis and on the practice network from epoch 1,000,000.)*
+  - **Minimal on-chain record:** Store only the name-to-address link with nothing else about the person—just the name, its owner's address and key, a stealth address, and the epoch its current owner took it.
+  - **Voluntary release &amp; dormancy expiry:** A handle stays with its wallet until the owner releases it (`ReleaseHandle`, `xcr-cli handle-release`), and the network frees it only when that wallet has a zero balance and no signed activity for five years plus a 30-day grace period ([LONG_TERM_SUSTAINABILITY.md](LONG_TERM_SUSTAINABILITY.md) item 9). A freed or released handle's record is removed from the ledger.
 
 ### 2.9 Pressure through software updates
 
 - **The rule.** Few rules address this directly, but authorities anywhere can push a developer to ship a change.
 - **Why it matters.** If one key signs desktop and mobile releases, that key is the obvious place to apply pressure for a backdoor.
 - **Response.**
-  - Sign releases with a k-of-n hybrid multisig. Every desktop and node updater already refuses a release without a signature under one pinned quantum-safe key, and that key may be a `k`-of-`n` policy requiring up to six signatures (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire/authority.rs`, re-exported by `xcr-release/src/release_authority.rs`, `xcr-cli release-policy`). The key is not yet pinned, and whether it will be a single signer or a policy is still to be decided. *(Built in code; pinning is an operator step, see [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md))*
-  - Make builds reproducible, so anyone can check that a binary matches the source: done in December 2026 ([REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md)); independent builders' signed hashes are kept on the `build-attestations` branch, and keyholders sign only reproduced releases. Publishing release hashes in a public, append-only transparency log. *(Planned)*
+  - **k-of-n hybrid multisig signing:** Every desktop and node updater already refuses a release without a signature under one pinned quantum-safe key, which may be a `k`-of-`n` policy requiring up to six signatures (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire/authority.rs`, re-exported by `xcr-release/src/release_authority.rs`, `xcr-cli release-policy`).
+    - The key is not yet pinned, and whether it will be a single signer or a policy is still to be decided. *(Built in code; pinning is an operator step, see [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md))*
+  - **Reproducible builds &amp; transparency log:** Reproducible builds were completed in December 2026 ([REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md)) so anyone can check that a binary matches the source; independent builders' signed hashes are kept on the `build-attestations` branch, and keyholders sign only reproduced releases. Publishing release hashes in a public, append-only transparency log is planned. *(Planned)*
 
-  Together these turn "trust the developer" into "check it yourself", which protects both users and developers.
+> [!TIP]
+> Together, `k`-of-`n` multisig signing and reproducible builds turn "trust the developer" into "check it yourself"—protecting both users and developers from coerced updates.
 
 ---
 

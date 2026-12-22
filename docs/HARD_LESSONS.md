@@ -4,6 +4,20 @@
 
 **Covers:** 1983 to 30 November 2026 · **Status:** research notes, not legal or investment advice
 
+> [!IMPORTANT]
+> **Executive Summary — Historical Failure Classes Mapped to Credits Safeguards**
+> - **The recurring root cause:** Across 43 years of digital-cash and crypto history, the largest losses rarely stemmed from broken cryptography. They came from concentrated trust: custodial exchanges (Mt. Gox, FTX), bridges and lone verifiers (Ronin, KelpDAO), compromised staff or blind-signing UIs (Bybit, Drift, Binance 2026), weak randomness (Milk Sad, Coldcard), and algorithmic pegs (Terra).
+> - **Protocol-level answers at genesis:** Credits (`XCR`) eliminates or constrains these single points of failure from Epoch 0: default self-custody with zero account servers, a **24-hour Safety Vault** with `emergency_cancel`, non-custodial **HTLC atomic swaps**, OS CSPRNG + versioned seeds, **hybrid Schnorr + `ML-DSA-65` + `SLH-DSA-256s` + RPO-256 STARKs**, and frozen Mainnet consensus rules (`polls_enabled: false`).
+> - **Remaining operational priorities:** Software supply-chain pinning (`OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` and an append-only release-hash log) and hardened operator signing hosts remain tracked pre-launch items ([§10.5](#105-what-this-means-for-credits)).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/hard-lessons-timeline-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/hard-lessons-timeline-light.svg" />
+    <img src="../assets/diagrams/hard-lessons-timeline-dark.svg" alt="Hard lessons of crypto history mapped to engineered Credits (XCR) protocol safeguards active from genesis across six failure classes" width="100%" />
+  </picture>
+</p>
+
 This is a timeline of what has gone wrong in crypto, and of what governments, courts and the industry did in response. It covers:
 
 - **hacks and thefts** from exchanges, bridges, smart contracts and wallets;
@@ -14,7 +28,8 @@ This is a timeline of what has gone wrong in crypto, and of what governments, co
 
 The aim is practical. Nearly every failure below has happened more than once, and Credits should be designed so that none of them can happen to its users. [Section 10](#10-what-credits-takes-from-this) maps each lesson to the part of Credits that answers it. It follows on from [FINANCIAL_REGULATION.md](FINANCIAL_REGULATION.md), which covers the rules Credits will meet.
 
-**A note on numbers.** Dollar figures are the value at the time of the event unless stated otherwise, and are rounded. Losses are often disputed, and early reports are usually revised. Entries from late 2026 are recent, and their figures may still change; check the sources in [section 11](#11-sources-and-accuracy) before quoting them.
+> [!NOTE]
+> **A note on numbers:** Dollar figures are the value at the time of the event unless stated otherwise, and are rounded. Losses are often disputed, and early reports are usually revised. Entries from late 2026 are recent, and their figures may still change; check the sources in [section 11](#11-sources-and-accuracy) before quoting them.
 
 ---
 
@@ -439,7 +454,8 @@ Each pattern above, with the part of Credits that answers it, or the gap that re
 | Users need records | Encrypted on-device history and tax export ([FINANCIAL_REGULATION.md §2.7](FINANCIAL_REGULATION.md)) | Built |
 | Ownership proofs for exchanges | `xcrown1_` ownership proofs for the EU travel rule | Built |
 
-The pattern to remember: the biggest losses rarely came from broken cryptography. They came from trust placed in one company, one key, one verifier, one device or one person. Credits removes as many of those single points as it can, and slows down the rest.
+> [!WARNING]
+> **The pattern to remember:** The biggest losses rarely came from broken cryptography. They came from trust placed in one company, one key, one verifier, one device, or one person. Credits removes as many of those single points as it can, and slows down the rest.
 
 ---
 
@@ -460,6 +476,11 @@ The pattern to remember: the biggest losses rarely came from broken cryptography
 - BIP-361: [The Block](https://www.theblock.co/news/ecosystems/2026-04-15-bitcoin-researchers-propose-phased-sunset-of-legacy-signatures-to-address-quantum-risks-397556)
 - November 2026 market and USD1: [The Block](https://www.theblock.co/news/defi/2026-11-28-wlfi-plunges-to-record-low-as-trump-backed-project-props-up-loan-on-protocol-co-founded-by-its-cto-447602)
 
-**Late 2025 confirmations:** Do Kwon's sentence ([Bloomberg](https://www.bloomberg.com/news/articles/2025-12-11/do-kwon-gets-15-years-in-prison-for-40-billion-terraform-fraud)), the Samourai sentences ([US Attorney, SDNY](https://www.justice.gov/usao-sdny/pr/founders-samourai-wallet-cryptocurrency-mixing-service-sentenced-five-and-four-years)), the UK property act ([Law Commission](https://lawcom.gov.uk/news/the-property-digital-assets-etc-act-2025-has-received-royal-assent/)) and Thodex ([The Block](https://www.theblock.co/news/regulation/2025-11-01-ceo-of-collapsed-thodex-exchange-found-dead-in-turkish-prison-while-serving-11196-year-sentence-report-377170)).
+**Late 2025 confirmations:**
+
+- **Do Kwon's sentence:** [Bloomberg](https://www.bloomberg.com/news/articles/2025-12-11/do-kwon-gets-15-years-in-prison-for-40-billion-terraform-fraud)
+- **Samourai Wallet sentences:** [US Attorney, SDNY](https://www.justice.gov/usao-sdny/pr/founders-samourai-wallet-cryptocurrency-mixing-service-sentenced-five-and-four-years)
+- **UK Property (Digital Assets etc) Act 2025:** [Law Commission](https://lawcom.gov.uk/news/the-property-digital-assets-etc-act-2025-has-received-royal-assent/)
+- **Thodex:** [The Block](https://www.theblock.co/news/regulation/2025-11-01-ceo-of-collapsed-thodex-exchange-found-dead-in-turkish-prison-while-serving-11196-year-sentence-report-377170)
 
 **Corrections.** If an entry here is wrong or out of date, correct it with a source, and keep the date and figures as they were reported at the time where that matters for the lesson.

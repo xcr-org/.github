@@ -4,14 +4,29 @@
 
 **Applies to:** `xcr-core` (pinning `xcr-protocol` via `xcr-core/contrib/repro/xcr-immutable.rev`) and Day-1 `xcr-console` (pinning upstream commits via `xcr-console/contrib/repro/xcr-protocol.rev` and `xcr-console/contrib/repro/xcr-core.rev`) from December 2026 (and Credits Desktop, `xcr-desktop`, once published) · **Last updated:** 20 December 2026
 
-A release is reproducible when anyone who builds its tag gets the same bytes as the release. Then
-nobody has to trust the machine that built it: several people build it on their own machines,
-sign the hashes they got, and the release keyholders sign the release only when those hashes
-agree with the files the release publishes. This is how Bitcoin Core has shipped since 2011, and
-it is what [GOVERNANCE.md](GOVERNANCE.md) §7 requires for every node and desktop release.
+> [!IMPORTANT]
+> **Executive Summary:** Every `xcr-core` and `xcr-console` release is built in a locked, deterministic environment so independent builders reproduce identical bytes (`SHA256SUMS`). Release keyholders only sign a manifest after a fault-tolerant quorum `K(N) = min(3, floor((N + 1) / 2))` of listed builders in `contrib/repro/builders/allowed_signers` agree with zero unresolved dissent—ensuring no single build machine has to be trusted ([GOVERNANCE.md](GOVERNANCE.md) §7).
 
-This document says what is pinned, how to build a release yourself, how to sign your result as
-a builder, how to check a release as a user, and how the release process depends on it.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/release-and-repro-quorum-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/release-and-repro-quorum-light.svg" />
+    <img src="../assets/diagrams/release-and-repro-quorum-dark.svg" alt="Credits (XCR) reproducible build pipeline, builder quorum attestation, and hybrid release-signing verification" width="100%" />
+  </picture>
+</p>
+
+### At a glance
+
+| Stage | Mechanism | Verification command / artifact |
+| :--- | :--- | :--- |
+| **Locked build environment** | Digest-pinned Debian 12 + `snapshot.debian.org` + Rust `1.100.0` (`contrib/repro/Dockerfile`) | `contrib/repro/build.sh <tag>` -> `SHA256SUMS` |
+| **Windows Authenticode parity** | Reproducibility defined on pre-signed PE (`x86_64-pc-windows-gnu`, zero checksum, 8-byte aligned) | `contrib/repro/strip-authenticode.py` or `xcr-release-verify --build-sums` |
+| **Builder attestation** | SSH signatures (`ssh-keygen -Y sign`, namespace `xcr-build`) on `build-attestations` branch | `contrib/repro/attest.sh` |
+| **Quorum & release gate** | Fault-tolerant `K(N) = min(3, floor((N + 1) / 2))` (`1-of-1` at solo launch up to `3-of-N` at `N >= 5`) | `contrib/repro/check-builds.sh` / `scripts/publish-node-release.sh` |
+
+A release is reproducible when anyone who builds its tag gets the same bytes as the release. Several people build it on their own machines, sign the hashes they got, and the release keyholders sign the release only when those hashes agree with the files the release publishes—the model Bitcoin Core has shipped since 2011.
+
+This document explains what is pinned, how to build a release yourself, how to sign your result as a builder, how to check a release as a user, and how the release process depends on it.
 
 ---
 
@@ -166,26 +181,18 @@ gives the line to look for in `SHA256SUMS`. Best of all, build it yourself (§3)
    signed file is the reproduced build plus a signature, and publishes the Linux archives as
    built and a deterministic Windows archive of the signed files.
 3. **Builders** rebuild the tag and publish their signed `SHA256SUMS` (§3, §4).
-4. **The release authority** runs `scripts/publish-node-release.sh <tag>`. Before anything is signed it
-   runs `check-builds.sh` on the release's files and stops unless the fault-tolerant quorum
-   `K(N) = min(3, floor((N + 1) / 2))` of listed builders agree and every file matches (`1-of-1` at
-   solo launch—comparing CI's double-verified build against your local rebuild—scaling automatically
-   through `1-of-2`, `2-of-3`, `2-of-4`, and `3-of-N` as independent builders join without ever
-   creating an `N-of-N` deadlock). Any disagreement halts by default (unless explicitly excluded via
-   `--ignore-dissent <builder>`), and an explicit, loudly logged `--emergency-single-builder` flag
-   allows a logged, reviewable hotfix when multiple builders are simultaneously unreachable while still
-   requiring at least one listed builder's local rebuild to match every release file byte-for-byte.
-   Once a `k`-of-`n` policy is active, each keyholder co-signs only after that check passes
-   ([KEY_CEREMONY.md](KEY_CEREMONY.md) §7). The release signature on the archive manifest therefore
-   lands only on reproduced bytes.
+4. **The release authority** runs `scripts/publish-node-release.sh <tag>`. Before anything is signed, it runs `check-builds.sh` on the release's files and stops unless the fault-tolerant quorum `K(N) = min(3, floor((N + 1) / 2))` of listed builders agree and every file matches:
+   - **Automatic quorum scaling:** Starts at `1-of-1` at solo launch (comparing CI's double-verified build against your local rebuild) and scales through `1-of-2`, `2-of-3`, `2-of-4`, and `3-of-N` as independent builders join, without ever creating an `N-of-N` deadlock.
+   - **Dissent and emergency handling:** Any disagreement halts by default unless a broken or compromised builder is explicitly excluded via `--ignore-dissent <builder>`. An explicit, loudly logged `--emergency-single-builder` flag allows a reviewable hotfix when multiple builders are simultaneously unreachable, while still requiring at least one listed builder's local rebuild to match every release file byte-for-byte.
+   - **Custodian co-signing:** Once a `k`-of-`n` policy is active, each keyholder co-signs only after that check passes ([KEY_CEREMONY.md](KEY_CEREMONY.md) §7), so the release signature on the archive manifest lands only on reproduced bytes.
 
-Credits Desktop uses the same reproducible setup in `xcr-desktop` (prepared for when windowed desktop releases begin after the text-app launch): its own `contrib/repro/` builds the app for
-Windows and Linux with the `xcr-cli` it carries, and
-`scripts/publish-desktop-release.ps1` checks the desktop builders before it signs the update
-manifest. Desktop builders sign the same way, on the `build-attestations` branch of
-`xcr-org/xcr-desktop`.
+Credits Desktop uses the same reproducible setup in `xcr-desktop` (prepared for when windowed desktop releases begin after the text-app launch): its own `contrib/repro/` builds the app for Windows and Linux with the `xcr-cli` it carries, and `scripts/publish-desktop-release.ps1` checks the desktop builders before it signs the update manifest. Desktop builders sign the same way, on the `build-attestations` branch of `xcr-org/xcr-desktop`.
 
-**Install rule: Phase 1 (`Keyholders`) to keyholder-free Phase 2 (`Network`).** In Phase 1 (`ReleaseAuthorityPhase::Keyholders`), the release keys decide when an update can be sent: while a node's compute window is too small or too concentrated, compute cannot veto a signed release whose shadow run agreed; once the window is full and broad (no author above 15%, at least 7 authors to half compute), a node installs only when 85% of compute has signalled for that reproducible build hash plus grace (30 days normally, or `EMERGENCY_PATCH_GRACE_EPOCHS = 1_440` — 24 hours — for a unanimous `n`-of-`n`, `n >= 2`, emergency patch). Once ledger handover (`CLAIM-REL-02`) or 5 years of custodian inactivity (`CUSTODIAN_INACTIVITY_SUNSET_EPOCHS = 2,628,000` epochs) triggers permanent keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`), keyholder signatures retire permanently and installs require a full broad compute window with >= 85% reproducible-build signalling plus grace ([UPGRADES.md](UPGRADES.md) §11). A signal counts only when it names a source tree and a toolchain. `xcr-cli node-release-signal --built-binary <path>` refuses to sign unless that file is the binary the manifest names for this machine. The signal's `toolchain_digest` is the SHA-256 of `contrib/repro/Dockerfile` at the tag.
+> [!NOTE]
+> **Install rule: Phase 1 (`Keyholders`) to keyholder-free Phase 2 (`Network`)**
+> - **Phase 1 (`ReleaseAuthorityPhase::Keyholders`):** Release keys decide when an update can be sent. While a node's compute window is too small or too concentrated, compute cannot veto a signed release whose shadow run agreed. Once the window is full and broad (no author above 15%, at least 7 authors to half compute), a node installs only when 85% of compute has signalled for that reproducible build hash plus grace (30 days normally, or `EMERGENCY_PATCH_GRACE_EPOCHS = 1_440` — 24 hours — for a unanimous `n`-of-`n`, `n >= 2`, emergency patch).
+> - **Phase 2 (`ReleaseAuthorityPhase::Network`):** Once ledger handover (`CLAIM-REL-02`) or 5 years of custodian inactivity (`CUSTODIAN_INACTIVITY_SUNSET_EPOCHS = 2,628,000` epochs) triggers permanent keyholder-free Phase 2, keyholder signatures retire permanently and installs require a full broad compute window with >= 85% reproducible-build signalling plus grace ([UPGRADES.md](UPGRADES.md) §11).
+> - **Build-signal verification:** A signal counts only when it names a source tree and a toolchain. `xcr-cli node-release-signal --built-binary <path>` refuses to sign unless that file is the binary the manifest names for this machine; the signal's `toolchain_digest` is the SHA-256 of `contrib/repro/Dockerfile` at the tag.
 
 ## 7. Changing the environment
 
