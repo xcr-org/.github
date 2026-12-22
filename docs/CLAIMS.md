@@ -235,7 +235,7 @@ Verified across multi-process local networks of live node instances (`crates/xcr
 - doc: docs/CONSENSUS_PONC.md | "**Nodes that start together seal one Epoch 0**"
 - doc: docs/SECURITY.md | "**Nodes that start a network together end on one Epoch 0.**"
 - test: crates/xcr-testnet/tests/network.rs::seven_nodes_started_together_agree_on_one_epoch_0
-- note: Resolved a December 2026 localnet race where simultaneous seven-node boot left two to four peers stranded on isolated provisional Epoch 0 forks. Epoch 0 now runs its full duration under standard seal verification, and any node holding an uncertified provisional Epoch 0 switches exclusively to a certified chain signed by >1/3 of its own genesis committee. The 20-node variant (`twenty_nodes_started_together_agree_on_one_epoch_0`) runs in nightly CI pending resolution of CLAIM-NET-07.
+- note: Resolved a December 2026 localnet race where simultaneous seven-node boot left two to four peers stranded on isolated provisional Epoch 0 forks. Epoch 0 now runs its full duration under standard seal verification, and any node holding an uncertified provisional Epoch 0 switches exclusively to a certified chain signed by >1/3 of its own genesis committee. The 20-node simultaneous-boot variant (`twenty_nodes_started_together_agree_on_one_epoch_0`) runs in nightly CI (`.github/workflows/nightly.yml`) due to wall-clock duration.
 
 ## CLAIM-NET-06: Loopback operator authentication cookies (`admin.cookie`) enforce strict owner-only file permissions on both Unix and Windows
 
