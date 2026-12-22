@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" role="img" aria-label="Getting Started with Credits — 4-Step Visual Journey">
+  <title>Getting Started with Credits — 4-Step Visual Journey</title>
+  <defs>
+    <pattern id="getting-started-journey-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="getting-started-journey-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="getting-started-journey-light-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b5eaa"/>
+      <stop offset="35%" stop-color="#7c3aed"/>
+      <stop offset="70%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0c7046"/>
+    </linearGradient>
+    <marker id="getting-started-journey-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="getting-started-journey-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="getting-started-journey-light-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#7c3aed" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="getting-started-journey-light-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0d9488" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="getting-started-journey-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="318" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="318" rx="14" fill="url(#getting-started-journey-light-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#getting-started-journey-light-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#0c7046"/>
+    <text x="30" y="38" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Getting Started with Credits (XCR) — From Zero to Sub-Second Private Cash</text>
+    <text x="832" y="37" text-anchor="end" fill="#0c7046" font-size="10.5" font-weight="700" letter-spacing="0.06em">QUICK-START ROADMAP</text>
+    <rect x="20" y="64" width="190" height="174" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="64" width="190" height="4" rx="2" fill="#0b5eaa"/>
+    <circle cx="46" cy="94" r="14" fill="#0b5eaa"/>
+    <text x="46" y="99" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">1</text>
+    <text x="34" y="132" fill="#181d26" font-size="13" font-weight="700">Install Console</text>
+    <text x="34" y="156" fill="#4a5363" font-size="10.8">Build xcr-console from</text>
+    <text x="34" y="175" fill="#4a5363" font-size="10.8">source on Linux or</text>
+    <text x="34" y="194" fill="#4a5363" font-size="10.8">Windows (zero 3rd-party</text>
+    <text x="34" y="213" fill="#4a5363" font-size="10.8">crates).</text>
+    <path d="M210,151 H226" fill="none" stroke="#0b5eaa" stroke-width="2" marker-end="url(#getting-started-journey-light-am)"/>
+    <rect x="230" y="64" width="190" height="174" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="230" y="64" width="190" height="4" rx="2" fill="#7c3aed"/>
+    <circle cx="256" cy="94" r="14" fill="#7c3aed"/>
+    <text x="256" y="99" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">2</text>
+    <text x="244" y="132" fill="#181d26" font-size="13" font-weight="700">Back Up 24 Words</text>
+    <text x="244" y="156" fill="#4a5363" font-size="10.8">Write your 24 recovery</text>
+    <text x="244" y="175" fill="#4a5363" font-size="10.8">words on paper &amp;</text>
+    <text x="244" y="194" fill="#4a5363" font-size="10.8">optionally set a silent</text>
+    <text x="244" y="213" fill="#4a5363" font-size="10.8">Duress PIN.</text>
+    <path d="M420,151 H436" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#getting-started-journey-light-am)"/>
+    <rect x="440" y="64" width="190" height="174" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="440" y="64" width="190" height="4" rx="2" fill="#0c7046"/>
+    <circle cx="466" cy="94" r="14" fill="#0c7046"/>
+    <text x="466" y="99" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">3</text>
+    <text x="454" y="132" fill="#181d26" font-size="13" font-weight="700">Pay in ~0.2 s</text>
+    <text x="454" y="156" fill="#4a5363" font-size="10.8">Share your @handle or</text>
+    <text x="454" y="175" fill="#4a5363" font-size="10.8">private address;</text>
+    <text x="454" y="194" fill="#4a5363" font-size="10.8">payments finalize in one</text>
+    <text x="454" y="213" fill="#4a5363" font-size="10.8">round trip.</text>
+    <path d="M630,151 H646" fill="none" stroke="#0c7046" stroke-width="2" marker-end="url(#getting-started-journey-light-am)"/>
+    <rect x="650" y="64" width="190" height="174" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="650" y="64" width="190" height="4" rx="2" fill="#994c00"/>
+    <circle cx="676" cy="94" r="14" fill="#994c00"/>
+    <text x="676" y="99" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="700">4</text>
+    <text x="664" y="132" fill="#181d26" font-size="13" font-weight="700">Vault &amp; Earn</text>
+    <text x="664" y="156" fill="#4a5363" font-size="10.8">Park savings in the 24h</text>
+    <text x="664" y="175" fill="#4a5363" font-size="10.8">Safety Vault &amp; toggle</text>
+    <text x="664" y="194" fill="#4a5363" font-size="10.8">PoNC compute on your PC.</text>
+    <rect x="20" y="254" width="820" height="46" rx="10" fill="url(#getting-started-journey-light-brand-h)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+    <text x="430" y="281" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Practice Network Today · Mainnet Opens 1 January 2027 (00:00 UTC) · Same 24 Words Across Every App</text>
+  </g>
+</svg>

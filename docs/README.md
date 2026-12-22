@@ -73,6 +73,7 @@ Consensus mechanics, formal wire and state specifications, post-quantum cryptogr
 | Document | What it covers |
 | :--- | :--- |
 | [Security](SECURITY.md) | Memory safety, constant-time cryptography, the threat model and how to verify it |
+| [Protocol specification](PROTOCOL_SPEC.md) | Concise auditor-ready reference: architecture, wire/WAL framing, DSTs, crypto suites, consensus & threat model |
 | [Consensus](CONSENSUS_PONC.md) | Proof of Network Compute, the reward ledger, committees and settlement |
 | [Formal specification](FORMAL_SPECIFICATION.md) | Language-independent specification and pinned test vectors |
 | [Quantum readiness](QUANTUM_READINESS.md) | Which parts are quantum-safe, and the status of each item |

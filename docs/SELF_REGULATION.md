@@ -40,9 +40,9 @@ cargo run --release -p xcr-sim --example self_regulation
 
 ---
 
-## 1. Audited fixed thresholds and control-loop gaps (resolved in `0.5.7`)
+## 1. Internally reviewed fixed thresholds and control-loop gaps (resolved in `0.5.7`)
 
-An audit of `xcr-protocol` and `xcr-core` identified twelve places where a static constant, stateless reset, or unguarded queue created fragility at launch, under adversarial load, or across centuries (all twelve are now resolved and active under `SR-01`..`SR-13` in §6):
+An internal review of `xcr-protocol` and `xcr-core` identified twelve places where a static constant, stateless reset, or unguarded queue created fragility at launch, under adversarial load, or across centuries (all twelve are now resolved and active under `SR-01`..`SR-13` in §6):
 
 | Area | Current behaviour in code | Failure mode at launch or over 1,000 years |
 | :--- | :--- | :--- |

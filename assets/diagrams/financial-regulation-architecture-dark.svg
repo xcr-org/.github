@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" role="img" aria-label="Regulatory Separation — Neutral Open Protocol vs Regulated Edge">
+  <title>Regulatory Separation — Neutral Open Protocol vs Regulated Edge</title>
+  <defs>
+    <pattern id="financial-regulation-architecture-dark-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#67707e" opacity="0.24"/>
+    </pattern>
+    <linearGradient id="financial-regulation-architecture-dark-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="financial-regulation-architecture-dark-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4aa8de"/>
+      <stop offset="35%" stop-color="#c084fc"/>
+      <stop offset="70%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <marker id="financial-regulation-architecture-dark-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#4aa8de" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="financial-regulation-architecture-dark-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#34d399" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="financial-regulation-architecture-dark-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#c084fc" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="financial-regulation-architecture-dark-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#2dd4bf" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="financial-regulation-architecture-dark-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#67707e" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="348" rx="14" fill="#13161b" stroke="#262b33" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="348" rx="14" fill="url(#financial-regulation-architecture-dark-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#financial-regulation-architecture-dark-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#4aa8de"/>
+    <text x="30" y="38" fill="#edf0f5" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Regulatory Separation — Neutral Open Protocol vs. Compliant Edge</text>
+    <text x="832" y="37" text-anchor="end" fill="#4aa8de" font-size="10.5" font-weight="700" letter-spacing="0.06em">BANKING &amp; COMPLIANCE</text>
+    <rect x="20" y="64" width="382" height="214" rx="12" fill="#0f1d2a" stroke="#2c6b96" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="36" y="85" fill="#4aa8de" font-size="10.2" font-weight="700" letter-spacing="0.07em">BASE PROTOCOL · OPEN INFRASTRUCTURE (LIKE TCP/IP)</text>
+    <rect x="34" y="98" width="354" height="46" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="34" y="98" width="4" height="46" rx="2" fill="#4aa8de"/>
+    <text x="48" y="118" fill="#edf0f5" font-size="12" font-weight="700">No Issuer or Operator</text>
+    <text x="48" y="134" fill="#9da5b4" font-size="10.6">Zero premine · Zero foundation treasury · Apache-2.0</text>
+    <rect x="34" y="154" width="354" height="46" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="34" y="154" width="4" height="46" rx="2" fill="#4aa8de"/>
+    <text x="48" y="174" fill="#edf0f5" font-size="12" font-weight="700">No Custody or Intermediation</text>
+    <text x="48" y="190" fill="#9da5b4" font-size="10.6">Users hold keys locally · Peer-to-peer settlement</text>
+    <rect x="34" y="210" width="354" height="46" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="34" y="210" width="4" height="46" rx="2" fill="#4aa8de"/>
+    <text x="48" y="230" fill="#edf0f5" font-size="12" font-weight="700">No Freeze or Seize Switches</text>
+    <text x="48" y="246" fill="#9da5b4" font-size="10.6">Constitutional floor enforced by running nodes</text>
+    <path d="M402,150 H452" fill="none" stroke="#4aa8de" stroke-width="2" marker-end="url(#financial-regulation-architecture-dark-ap)"/>
+    <path d="M456,192 H406" fill="none" stroke="#34d399" stroke-width="2" marker-end="url(#financial-regulation-architecture-dark-as)"/>
+    <rect x="458" y="64" width="382" height="214" rx="12" fill="#0c1f19" stroke="#1f7a58" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="474" y="85" fill="#34d399" font-size="10.2" font-weight="700" letter-spacing="0.07em">REGULATED EDGE · BANKS, EXCHANGES &amp; MERCHANTS</text>
+    <rect x="472" y="98" width="354" height="46" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="472" y="98" width="4" height="46" rx="2" fill="#34d399"/>
+    <text x="486" y="118" fill="#edf0f5" font-size="12" font-weight="700">Zero-Knowledge Proof of Innocence</text>
+    <text x="486" y="134" fill="#9da5b4" font-size="10.6">Verify funds come from clean sets without exposing history</text>
+    <rect x="472" y="154" width="354" height="46" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="472" y="154" width="4" height="46" rx="2" fill="#34d399"/>
+    <text x="486" y="174" fill="#edf0f5" font-size="12" font-weight="700">Selective Disclosure &amp; View Keys</text>
+    <text x="486" y="190" fill="#9da5b4" font-size="10.6">Share exact payment receipts with auditors or tax authorities</text>
+    <rect x="472" y="210" width="354" height="46" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="472" y="210" width="4" height="46" rx="2" fill="#34d399"/>
+    <text x="486" y="230" fill="#edf0f5" font-size="12" font-weight="700">Merchant Invoices &amp; Travel Rule</text>
+    <text x="486" y="246" fill="#9da5b4" font-size="10.6">Fiat-priced requests, compliance CSVs, HTTP 402 checkout</text>
+    <rect x="20" y="292" width="820" height="42" rx="10" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <text x="430" y="317" text-anchor="middle" fill="#edf0f5" font-size="11.6" font-weight="650">Result: Regulated institutions meet AML/audit obligations cleanly at the edge without compromising base-layer neutrality.</text>
+  </g>
+</svg>

@@ -1077,7 +1077,7 @@ verifier, the base of the quantum-safe shielded pool (§6.7).
     id) and an optional withdrawal to an Account. `withdrawal + fee - deposit` must equal the
     proven value balance, and the proof's binding covers every other byte. A shield
     transaction is about 53 KB. Deposits use a proof with no inputs.
-  - **Network binding (2026-12-04, external audit):** the binding (`XCR.POOL.TX.BINDING.V2`)
+  - **Network binding (2026-12-04, internal security review):** the binding (`XCR.POOL.TX.BINDING.V2`)
     and the transaction id (`XCR.POOL.TX.ID.V2`) are hashed with the network's `ChainDomain`
     (chain id and genesis hash, `chain_domain_hash`). The binding is part of the proof's
     public statement, so it enters the STARK's Fiat-Shamir transcript, and the deposit

@@ -5,7 +5,7 @@
 **Applies to:** `core-0.5.7` (December 2026) · **Mainnet launch:** 1 January 2027 (`2027-01-01T00:00:00Z`)
 
 > [!IMPORTANT]
-> **Executive summary:** Credits (`XCR`) enforces defense-in-depth across memory safety (`unsafe_code = "forbid"`), zero third-party dependencies in the shipping protocol/node/console/gateway workspaces, hybrid post-quantum cryptography (Curve25519 + ML-DSA-65 + ML-KEM-768 + Goldilocks/RPO STARKs), return-routable encrypted P2P sessions, and hardware/OS-isolated custody. **Audit notice:** No independent third-party audit has been completed (§4). The protections below are those the code implements and its tests exercise; they are not guarantees.
+> **Executive summary:** Credits (`XCR`) enforces defense-in-depth across memory safety (`unsafe_code = "forbid"`), zero third-party dependencies in the shipping protocol/node/console/gateway workspaces, custom hand-rolled zero-dependency post-quantum cryptography (`Curve25519`/`Edwards25519`, `X25519`, `P-256`, `ChaCha20-Poly1305`/`XChaCha20-Poly1305`, `SHA-2`/`SHA-3`/`SHAKE`, `Argon2id`, `ML-DSA-65/87`, `ML-KEM-768/1024`, `SLH-DSA-256s`, `WOTS+`, `FORS`, `XMSS`, `Bulletproofs`, `Goldilocks`/`M31`/`RPO` STARKs), return-routable encrypted P2P sessions, and hardware/OS-isolated custody. **Audit notice:** No independent third-party audit has been completed prior to Mainnet launch; a formal independent third-party audit of `xcr-protocol` and `xcr-core` is planned post-launch (§4). Automated verification suites must never be misrepresented as a completed third-party protocol audit. For a concise auditor reference, see [PROTOCOL_SPEC.md](PROTOCOL_SPEC.md).
 
 <p align="center">
   <picture>
@@ -24,8 +24,8 @@
 | **Post-quantum crypto** | Hybrid Schnorr + ML-DSA-65 (`verify_hybrid`), ML-KEM-768, WOTS+, Goldilocks+RPO STARKs (≥109-bit proven soundness) | Constant-time primitives verified against NIST ACVP/CAVP, RFC, Miden, and Wycheproof vectors (§1, §2) |
 | **P2P transport hardening** | X25519 + ML-KEM-768 + ChaCha20-Poly1305, stateless `XQC1`/`XQR1` cookies, 1,024-packet replay window | Return-routability verified before any key agreement or reassembly allocation (§2) |
 | **Self-custody & IPC** | Two-slot `XCRENC06` Argon2id keystore, volatile zeroization, owner-only `admin.cookie` (`0600` / protected Windows ACL) | Recovery phrase never touches clipboard; older wallet versions auto-migrated with `.bak` safety (§1, §2) |
-| **Vulnerability reporting** | GitHub Security Advisories or OpenPGP (`security@xcr-credits.org`) | Private coordinated fix & disclosure within 90 days (§5, [GOVERNANCE.md](GOVERNANCE.md) §9) |
-| **External audit status** | Internal differential, fuzz, and timing suites active | No independent third-party audit completed yet (§4) |
+| **Vulnerability reporting** | GitHub Security Advisories or OpenPGP (`security@xcr-credits.org`) | Private coordinated fix: **3-day** acknowledgement SLA & **90-day** disclosure cap (§5, [GOVERNANCE.md](GOVERNANCE.md) §9) |
+| **External audit status** | NIST/Wycheproof KATs, differential, `ct_timing`+`ctgrind`, `cargo-fuzz`, Kani, `xcr-sim`, 12-scenario chaos soak | **No independent third-party audit completed pre-launch; formal audit of `xcr-protocol` & `xcr-core` planned post-launch (§4)** |
 
 This guide details how Credits protects users' funds and the network: memory safety and dependency isolation (§1), cryptographic and network hardening (§2), the threats considered and known limitations (§3), how to verify the code yourself (§4), and how to report a vulnerability (§5).
 
@@ -54,16 +54,17 @@ This guide details how Credits protects users' funds and the network: memory saf
 
 ### Cryptographic primitives and soundness
 
-Cryptography is implemented in safe Rust in `xcr-protocol` and checked against official test vectors:
+All core cryptographic primitives — `Curve25519`/`Edwards25519`, `X25519`, `P-256`, `ChaCha20-Poly1305`/`XChaCha20-Poly1305`, `SHA-2`/`SHA-3`/`SHAKE`, `Argon2id`, `ML-DSA-65/87`, `ML-KEM-768/1024`, `SLH-DSA-256s`, `WOTS+`, `FORS`, `XMSS`, `Bulletproofs`, and `Goldilocks`/`M31`/`RPO` STARKs — are **custom, zero-dependency, hand-rolled Rust implementations** inside `xcr-protocol` (**not** wrapped `dalek`, `ring`, or `RustCrypto` crates in shipping binaries). Each primitive is verified against official standards vectors and isolated cross-library differential tests:
 
 | Primitive | Standard | Checked against |
 | :--- | :--- | :--- |
-| SHA-256 | RFC 6234 | Published test vectors |
+| SHA-256 & SHA-512 (`SHA-2`) | FIPS 180-4 / RFC 6234 | NIST FIPS 180 KATs & published RFC vectors |
 | SHA-3 and SHAKE | FIPS 202 | Full NIST CAVP suite, including Monte Carlo tests |
-| ML-DSA-65 | FIPS 204 | NIST ACVP key generation, signing and verification vectors; Wycheproof verification vectors |
-| ML-KEM-768 | FIPS 203 | NIST ACVP key generation, encapsulation, decapsulation and key-check vectors; Wycheproof vectors |
-| Rescue-Prime Optimized (RPO) | Goldilocks STARK hash | Polygon Miden published constants and test vectors |
-| X25519 & ChaCha20-Poly1305 | RFC 7748 & RFC 8439 | Official RFC test vectors; Wycheproof vectors |
+| ML-KEM-768 & ML-KEM-1024 | FIPS 203 | NIST ACVP key generation, encapsulation, decapsulation and key-check vectors; Wycheproof vectors |
+| ML-DSA-65 & ML-DSA-87 | FIPS 204 | NIST ACVP key generation, signing and verification vectors; Wycheproof verification vectors |
+| SLH-DSA-256s | FIPS 205 | NIST FIPS 205 KATs and hash-based signature round-trip tests |
+| Rescue-Prime Optimized (RPO) & Goldilocks/M31 STARKs | Algebraic STARK hash & DEEP-ALI/FRI | Polygon Miden published constants/vectors and adversarial soundness tests |
+| Curve25519/Edwards25519, X25519, P-256, ChaCha20/XChaCha20-Poly1305 & Argon2id | RFC 7748, RFC 8439, RFC 9106, FIPS 186 | Official RFC/NIST test vectors, C2SP Wycheproof vectors, and isolated differential tests against `RustCrypto`/`dalek`/Python `cryptography` |
 
 - **Torsion-free Edwards25519 decoding (`XCR-20`):** Edwards25519 verification rejects the identity and points outside the prime-order subgroup (`is_prime_order()` in `HybridKeyBundle::from_parts`, and the checks in `schnorr_verify`). Every zero-knowledge and commitment decode (Pedersen commitments, Bulletproof and AOS range-proof points, confidential-transfer excess nonce, light-client supply proof, reserves liability leaves) goes through `EdwardsPoint::from_bytes_torsion_free`, accepting only the canonical encoding of a point in the prime-order subgroup so a commitment cannot be re-encoded as `C + T` for a small-order `T`.
 - **Compact plaintext fast-path & Bulletproofs (`IFR-11`):** Plaintext-amount fast-path transfers (`FastTransfer`, `BatchFastTransfer`, `DirectStealthTransfer`) default to compact 0-byte range proofs bound to a deterministic plaintext commitment (`IFR-11`), while optional 672-byte 64-bit Bulletproofs remain supported for confidential commitments and proof-of-reserves.
@@ -153,7 +154,7 @@ Cryptography is implemented in safe Rust in `xcr-protocol` and checked against o
 
 These are open at `core-0.5.7`. None of them is solved by a mitigation above.
 
-- **No external audit:** No independent third party has audited the cryptography, the consensus code, or the wallets (§4).
+- **No pre-launch external audit (custom hand-rolled crypto):** All core cryptographic primitives are custom, zero-dependency, hand-rolled Rust implementations in `xcr-protocol` (not wrapped `dalek`/`ring`/`RustCrypto`). **No independent third-party audit has been completed prior to Mainnet launch; a formal independent third-party audit of `xcr-protocol` and `xcr-core` is planned post-launch** (§4).
 - **Unpinned release authority key:** `OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` is a placeholder, so no signed release verifies under the official authority and the readiness test `official_release_authority_is_pinned` fails. Until it is pinned, node and desktop updates cannot use the signed path ([RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §5).
 - **Mainnet Bitcoin genesis checkpoint pending pre-launch pin:** Compiled source locks the canonical Mainnet genesis timestamp at **`2027-01-01T00:00:00Z`** (`MAINNET_GENESIS_UNIX = 1_798_761_600`) while `MAINNET_BTC_GENESIS_CHECKPOINT` starts as `None` (fail-closed) until a real deeply buried Bitcoin block dated 12–72 hours before genesis is pinned in the launch release ([RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §5).
 - **Installer signature verification pending release key pin:**
@@ -188,17 +189,27 @@ cargo run --release -p xcr-cli -- attack-audit --devnet
 `cargo test --workspace` is expected to pass in full. The two Mainnet readiness tests, `mainnet_bitcoin_genesis_checkpoint_is_pinned` and `official_release_authority_is_pinned`, are marked `#[ignore]` and fail until the values they check are pinned (§3, known limitations). CI runs them on every push as a warning, and `release.yml` runs them before any Mainnet release ([RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §5).
 
 > [!NOTE]
-> **External audit status:** Cryptographic primitives are checked against the published NIST, RFC, and Miden test vectors listed in §1, against independent implementations (`tools/differential`), and by statistical timing tests (`ct_timing`); [TESTING.md](TESTING.md) documents what each suite proves. No independent third-party audit of `xcr-crypto`, `xcr-stark`, `xcr-stark-circuits`, or the consensus code has been completed; one is strongly recommended before Mainnet carries significant value. Mainnet ships with `shielded_pool_deposits: true` and `key_rotation: KeyRotationRules::DEPLOYMENT` enabled from Epoch 0 ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3, [KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md)), protected by the on-chain turnstile invariant, Suite `0x02` SHA3-384 STARKs, and `CleanSet` (`XCS3`).
+> **External audit status & pre-launch verification posture:** All core cryptographic primitives (`Curve25519`/`Edwards25519`, `X25519`, `P-256`, `ChaCha20-Poly1305`/`XChaCha20-Poly1305`, `SHA-2`/`SHA-3`/`SHAKE`, `Argon2id`, `ML-DSA-65/87`, `ML-KEM-768/1024`, `SLH-DSA-256s`, `WOTS+`, `FORS`, `XMSS`, `Bulletproofs`, and `Goldilocks`/`M31`/`RPO` STARKs) are custom, zero-dependency, hand-rolled Rust implementations in `xcr-protocol` (not wrapped `dalek`/`ring`/`RustCrypto` in shipping binaries). Pre-launch automated verification consists of:
+> - NIST FIPS 180/202/203/204/205 KATs and C2SP Wycheproof vectors;
+> - Isolated cross-library differential tests against `RustCrypto`, `dalek`, and Python `cryptography` (`tools/differential`);
+> - `ct_timing` Welch's t-test statistical timing checks plus Valgrind taint analysis (`ctgrind`);
+> - `cargo-fuzz` coverage harnesses and Kani formal proofs (`tools/kani-proofs`);
+> - `xcr-sim` 1M/1B-node × 1,000-year economic/consensus simulations and a 12-scenario live multi-node chaos soak ([TESTING.md](TESTING.md)).
+>
+> **No independent third-party audit has been completed prior to Mainnet launch; a formal independent third-party audit of `xcr-protocol` and `xcr-core` is planned post-launch.** Primitive KATs, differential testing, fuzzing, formal proofs, simulations, and internal security reviews must **never** be misrepresented as a completed third-party protocol audit. Mainnet ships with `shielded_pool_deposits: true` and `key_rotation: KeyRotationRules::DEPLOYMENT` enabled from Epoch 0 ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3, [KEY_ROTATION_PLAN.md](KEY_ROTATION_PLAN.md)), protected by the on-chain turnstile invariant, Suite `0x02` SHA3-384 STARKs, and `CleanSet` (`XCS3`). Auditors should start with [PROTOCOL_SPEC.md](PROTOCOL_SPEC.md) alongside [FORMAL_SPECIFICATION.md](FORMAL_SPECIFICATION.md).
 
 ---
 
 ## 5. Reporting a security issue
 
-We welcome independent security review. If you find a potential vulnerability in the cryptography, consensus, P2P mesh, gateway, or wallets, please report it **privately** — never in a public issue — so that a coordinated fix can roll out safely (see [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §4):
+We welcome independent security review. If you find a potential vulnerability in the cryptography, consensus, P2P mesh, gateway, or wallets, please report it **privately** — never in a public issue — so that a coordinated fix can roll out safely (see [../SECURITY.md](../SECURITY.md) and [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §4):
 
-- **GitHub Security Advisories:** [Report a vulnerability](https://github.com/xcr-org/xcr-core/security/advisories/new)
+- **GitHub Security Advisories (preferred):** [Report a vulnerability](https://github.com/xcr-org/xcr-core/security/advisories/new)
 - **Encrypted email:** `security@xcr-credits.org`
   - **OpenPGP key:** `https://xcr-credits.org/.well-known/pgp-key.txt`
-  - **Fingerprint:** `36A2 0ACB C02C 0A92 9C7E 05B9 1489 52FA 169D DFA4`
+  - **OpenPGP Fingerprint:** `36A2 0ACB C02C 0A92 9C7E 05B9 1489 52FA 169D DFA4` (Ed25519/Cv25519)
+- **Response & disclosure SLAs:**
+  - **Acknowledgement:** Within **3 days** of receiving a private report, maintainers acknowledge receipt and align on severity with the reporter.
+  - **Public disclosure cap:** Details are never withheld beyond **90 days** without the reporter's agreement.
 
-[GOVERNANCE.md](GOVERNANCE.md) §9 describes how a report is handled, from a private fix to public disclosure.
+[GOVERNANCE.md](GOVERNANCE.md) §9 describes the full handling workflow, from private remediation to coordinated rollout and public disclosure.

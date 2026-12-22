@@ -173,7 +173,7 @@ gives the line to look for in `SHA256SUMS`. Best of all, build it yourself (§3)
    through `1-of-2`, `2-of-3`, `2-of-4`, and `3-of-N` as independent builders join without ever
    creating an `N-of-N` deadlock). Any disagreement halts by default (unless explicitly excluded via
    `--ignore-dissent <builder>`), and an explicit, loudly logged `--emergency-single-builder` flag
-   allows an audited hotfix when multiple builders are simultaneously unreachable while still
+   allows a logged, reviewable hotfix when multiple builders are simultaneously unreachable while still
    requiring at least one listed builder's local rebuild to match every release file byte-for-byte.
    Once a `k`-of-`n` policy is active, each keyholder co-signs only after that check passes
    ([KEY_CEREMONY.md](KEY_CEREMONY.md) §7). The release signature on the archive manifest therefore

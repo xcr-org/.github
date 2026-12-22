@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" aria-label="Credits Shielded Pool Turnstile and Edge Proof of Innocence Flow">
+  <title>Credits Shielded Pool Turnstile and Edge Proof of Innocence Flow</title>
+  <defs>
+    <pattern id="zk-proof-of-innocence-flow-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="zk-proof-of-innocence-flow-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="zk-proof-of-innocence-flow-light-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b5eaa"/>
+      <stop offset="35%" stop-color="#7c3aed"/>
+      <stop offset="70%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0c7046"/>
+    </linearGradient>
+    <marker id="zk-proof-of-innocence-flow-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="zk-proof-of-innocence-flow-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="zk-proof-of-innocence-flow-light-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#7c3aed" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="zk-proof-of-innocence-flow-light-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0d9488" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="zk-proof-of-innocence-flow-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="378" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="378" rx="14" fill="url(#zk-proof-of-innocence-flow-light-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#zk-proof-of-innocence-flow-light-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#7c3aed"/>
+    <text x="30" y="38" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Shielded Pool Turnstile &amp; Edge Proof of Innocence (Zero-Knowledge Flow)</text>
+    <text x="832" y="37" text-anchor="end" fill="#7c3aed" font-size="10.5" font-weight="700" letter-spacing="0.06em">ZK COMPLIANCE</text>
+    <rect x="20" y="64" width="186" height="212" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="64" width="186" height="4" rx="2" fill="#0b5eaa"/>
+    <rect x="32" y="78" width="162" height="21" rx="10.5" fill="#dce8f5"/>
+    <text x="113" y="92" text-anchor="middle" fill="#0b5eaa" font-size="9.8" font-weight="700" letter-spacing="0.06em">1 · DEPOSIT</text>
+    <text x="34" y="120" fill="#181d26" font-size="12.8" font-weight="700">Public → Shielded</text>
+    <line x1="34" y1="131" x2="192" y2="131" stroke="#cfd5df" stroke-width="1"/>
+    <circle cx="40" cy="149" r="3" fill="#0b5eaa"/>
+    <text x="50" y="153" fill="#181d26" font-size="10.8">Auto-shielding deposit</text>
+    <circle cx="40" cy="178" r="3" fill="#0b5eaa"/>
+    <text x="50" y="182" fill="#181d26" font-size="10.8">Note commitment C</text>
+    <circle cx="40" cy="207" r="3" fill="#0b5eaa"/>
+    <text x="50" y="211" fill="#181d26" font-size="10.8">Turnstile tracks total</text>
+    <circle cx="40" cy="236" r="3" fill="#0b5eaa"/>
+    <text x="50" y="240" fill="#181d26" font-size="10.8">Zero hidden inflation</text>
+    <path d="M206,170 H226" fill="none" stroke="#0b5eaa" stroke-width="2" marker-end="url(#zk-proof-of-innocence-flow-light-ap)"/>
+    <rect x="230" y="64" width="196" height="212" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="230" y="64" width="196" height="4" rx="2" fill="#7c3aed"/>
+    <rect x="242" y="78" width="172" height="21" rx="10.5" fill="#ede4ff"/>
+    <text x="328" y="92" text-anchor="middle" fill="#7c3aed" font-size="9.8" font-weight="700" letter-spacing="0.06em">2 · SHIELDED POOL</text>
+    <text x="244" y="120" fill="#181d26" font-size="12.8" font-weight="700">Private RPO-256 STARK</text>
+    <line x1="244" y1="131" x2="412" y2="131" stroke="#cfd5df" stroke-width="1"/>
+    <circle cx="250" cy="149" r="3" fill="#7c3aed"/>
+    <text x="260" y="153" fill="#181d26" font-size="10.8">Spends prove note ∈ tree</text>
+    <circle cx="250" cy="178" r="3" fill="#7c3aed"/>
+    <text x="260" y="182" fill="#181d26" font-size="10.8">Nullifier prevents replay</text>
+    <circle cx="250" cy="207" r="3" fill="#7c3aed"/>
+    <text x="260" y="211" fill="#181d26" font-size="10.8">Amount &amp; graph hidden</text>
+    <circle cx="250" cy="236" r="3" fill="#7c3aed"/>
+    <text x="260" y="240" fill="#181d26" font-size="10.8">Zero elliptic-curve reliance</text>
+    <path d="M426,170 H446" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#zk-proof-of-innocence-flow-light-av)"/>
+    <rect x="450" y="64" width="192" height="212" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="450" y="64" width="192" height="4" rx="2" fill="#0d9488"/>
+    <rect x="462" y="78" width="168" height="21" rx="10.5" fill="#d8f3ef"/>
+    <text x="546" y="92" text-anchor="middle" fill="#0d9488" font-size="9.8" font-weight="700" letter-spacing="0.06em">3 · EDGE PROOF</text>
+    <text x="464" y="120" fill="#181d26" font-size="12.8" font-weight="700">CleanOriginProof</text>
+    <line x1="464" y1="131" x2="628" y2="131" stroke="#cfd5df" stroke-width="1"/>
+    <circle cx="470" cy="149" r="3" fill="#0d9488"/>
+    <text x="480" y="153" fill="#181d26" font-size="10.8">Publisher posts clean root</text>
+    <circle cx="470" cy="178" r="3" fill="#0d9488"/>
+    <text x="480" y="182" fill="#181d26" font-size="10.8">Wallet proves note ∈ set</text>
+    <circle cx="470" cy="207" r="3" fill="#0d9488"/>
+    <text x="480" y="211" fill="#181d26" font-size="10.8">Never reveals which note</text>
+    <circle cx="470" cy="236" r="3" fill="#0d9488"/>
+    <text x="480" y="240" fill="#181d26" font-size="10.8">Carry-forward across hops</text>
+    <path d="M642,170 H662" fill="none" stroke="#0d9488" stroke-width="2" marker-end="url(#zk-proof-of-innocence-flow-light-ac)"/>
+    <rect x="666" y="64" width="174" height="212" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="666" y="64" width="174" height="4" rx="2" fill="#0c7046"/>
+    <rect x="678" y="78" width="150" height="21" rx="10.5" fill="#d9ece3"/>
+    <text x="753" y="92" text-anchor="middle" fill="#0c7046" font-size="9.8" font-weight="700" letter-spacing="0.06em">4 · RECIPIENT</text>
+    <text x="680" y="120" fill="#181d26" font-size="12.8" font-weight="700">Exchange / Merchant</text>
+    <line x1="680" y1="131" x2="826" y2="131" stroke="#cfd5df" stroke-width="1"/>
+    <circle cx="686" cy="149" r="3" fill="#0c7046"/>
+    <text x="696" y="153" fill="#181d26" font-size="10.8">Verifies STARK locally</text>
+    <circle cx="686" cy="178" r="3" fill="#0c7046"/>
+    <text x="696" y="182" fill="#181d26" font-size="10.8">Optional view-key receipt</text>
+    <circle cx="686" cy="207" r="3" fill="#0c7046"/>
+    <text x="696" y="211" fill="#181d26" font-size="10.8">Zero L1 blacklists</text>
+    <circle cx="686" cy="236" r="3" fill="#0c7046"/>
+    <text x="696" y="240" fill="#181d26" font-size="10.8">Meets local compliance</text>
+    <rect x="20" y="292" width="400" height="72" rx="10" fill="#f2e4d4" stroke="#c98b49" stroke-width="1.1"/>
+    <text x="36" y="314" fill="#994c00" font-size="10.5" font-weight="700" letter-spacing="0.06em">PUBLIC LEDGER SEES (NEUTRAL L1)</text>
+    <text x="36" y="335" fill="#181d26" font-size="11.2">Valid STARK proof · Spent nullifier · Total pool balance</text>
+    <text x="36" y="352" fill="#4a5363" font-size="10.5">Never sees sender, recipient, amount, or clean-set identity.</text>
+    <rect x="440" y="292" width="400" height="72" rx="10" fill="#d9ece3" stroke="#5fa886" stroke-width="1.1"/>
+    <text x="456" y="314" fill="#0c7046" font-size="10.5" font-weight="700" letter-spacing="0.06em">EDGE VERIFIER LEARNS (OPT-IN)</text>
+    <text x="456" y="335" fill="#181d26" font-size="11.2">Cryptographic proof that funds descend from a clean root</text>
+    <text x="456" y="352" fill="#4a5363" font-size="10.5">Zero transaction history leaked; optional receipt for audits.</text>
+  </g>
+</svg>
