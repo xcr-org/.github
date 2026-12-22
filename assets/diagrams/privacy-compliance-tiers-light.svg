@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 340" width="860" height="340" role="img" aria-label="Credits Three-Tier Privacy Spectrum and Edge Compliance">
+  <title>Credits Three-Tier Privacy Spectrum and Edge Compliance</title>
+  <defs>
+    <pattern id="privacy-compliance-tiers-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="privacy-compliance-tiers-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="privacy-compliance-tiers-light-brand-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <marker id="privacy-compliance-tiers-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="privacy-compliance-tiers-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="privacy-compliance-tiers-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="privacy-compliance-tiers-light-aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#994c00" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="338" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="338" rx="14" fill="url(#privacy-compliance-tiers-light-grid)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="14" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="14" width="4" height="34" rx="2" fill="#0b5eaa"/>
+    <text x="30" y="36" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Three-Tier Privacy Spectrum &amp; Edge Compliance (Proof of Innocence)</text>
+    <text x="832" y="35" text-anchor="end" fill="#0b5eaa" font-size="10.5" font-weight="700" letter-spacing="0.06em">PRIVACY &amp; COMPLIANCE</text>
+    <rect x="22" y="62" width="260" height="212" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="22" y="62" width="260" height="4" rx="2" fill="#646f80"/>
+    <rect x="36" y="78" width="232" height="22" rx="11" fill="#dce0e8"/>
+    <text x="152" y="93" text-anchor="middle" fill="#4a5363" font-size="10" font-weight="700" letter-spacing="0.06em">TIER 1 · PUBLIC ACCOUNT</text>
+    <text x="38" y="122" fill="#181d26" font-size="13.5" font-weight="700">Auditable &amp; Transparent</text>
+    <line x1="36" y1="132" x2="268" y2="132" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="38" y="148" fill="#4a5363" font-size="11" font-weight="600">Sender</text>
+    <text x="266" y="148" text-anchor="end" fill="#994c00" font-size="11" font-weight="650">Visible</text>
+    <line x1="36" y1="162" x2="268" y2="162" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="38" y="178" fill="#4a5363" font-size="11" font-weight="600">Recipient</text>
+    <text x="266" y="178" text-anchor="end" fill="#994c00" font-size="11" font-weight="650">Visible</text>
+    <line x1="36" y1="192" x2="268" y2="192" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="38" y="208" fill="#4a5363" font-size="11" font-weight="600">Amount</text>
+    <text x="266" y="208" text-anchor="end" fill="#994c00" font-size="11" font-weight="650">Visible</text>
+    <line x1="36" y1="222" x2="268" y2="222" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="38" y="238" fill="#4a5363" font-size="11" font-weight="600">Use case</text>
+    <text x="266" y="238" text-anchor="end" fill="#181d26" font-size="11" font-weight="650">Treasuries, public grants</text>
+    <rect x="298" y="62" width="260" height="212" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="298" y="62" width="260" height="4" rx="2" fill="#0b5eaa"/>
+    <rect x="312" y="78" width="232" height="22" rx="11" fill="#dce8f5"/>
+    <text x="428" y="93" text-anchor="middle" fill="#0b5eaa" font-size="10" font-weight="700" letter-spacing="0.06em">TIER 2 · STEALTH ADDRESS</text>
+    <text x="314" y="122" fill="#181d26" font-size="13.5" font-weight="700">Unlinkable Receiving</text>
+    <line x1="312" y1="132" x2="544" y2="132" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="314" y="148" fill="#4a5363" font-size="11" font-weight="600">Sender</text>
+    <text x="542" y="148" text-anchor="end" fill="#994c00" font-size="11" font-weight="650">Visible</text>
+    <line x1="312" y1="162" x2="544" y2="162" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="314" y="178" fill="#4a5363" font-size="11" font-weight="600">Recipient</text>
+    <text x="542" y="178" text-anchor="end" fill="#0c7046" font-size="11" font-weight="650">Hidden (1-time key)</text>
+    <line x1="312" y1="192" x2="544" y2="192" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="314" y="208" fill="#4a5363" font-size="11" font-weight="600">Amount</text>
+    <text x="542" y="208" text-anchor="end" fill="#0b5eaa" font-size="11" font-weight="650">Visible or Bulletproof</text>
+    <line x1="312" y1="222" x2="544" y2="222" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="314" y="238" fill="#4a5363" font-size="11" font-weight="600">Use case</text>
+    <text x="542" y="238" text-anchor="end" fill="#181d26" font-size="11" font-weight="650">Payroll, shops, @handles</text>
+    <rect x="574" y="62" width="264" height="212" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="574" y="62" width="264" height="4" rx="2" fill="#0c7046"/>
+    <rect x="588" y="78" width="236" height="22" rx="11" fill="#d9ece3"/>
+    <text x="706" y="93" text-anchor="middle" fill="#0c7046" font-size="10" font-weight="700" letter-spacing="0.06em">TIER 3 · PQ ZK SHIELDED POOL</text>
+    <text x="590" y="122" fill="#181d26" font-size="13.5" font-weight="700">Default Private Cash + Edge ZK</text>
+    <line x1="588" y1="132" x2="824" y2="132" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="590" y="148" fill="#4a5363" font-size="11" font-weight="600">Sender</text>
+    <text x="822" y="148" text-anchor="end" fill="#0c7046" font-size="11" font-weight="650">Hidden (RPO-256 STARK)</text>
+    <line x1="588" y1="162" x2="824" y2="162" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="590" y="178" fill="#4a5363" font-size="11" font-weight="600">Recipient</text>
+    <text x="822" y="178" text-anchor="end" fill="#0c7046" font-size="11" font-weight="650">Hidden (one-time note)</text>
+    <line x1="588" y1="192" x2="824" y2="192" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="590" y="208" fill="#4a5363" font-size="11" font-weight="600">Amount</text>
+    <text x="822" y="208" text-anchor="end" fill="#0c7046" font-size="11" font-weight="650">Hidden (commitment)</text>
+    <line x1="588" y1="222" x2="824" y2="222" stroke="#cfd5df" stroke-width="0.9"/>
+    <text x="590" y="238" fill="#4a5363" font-size="11" font-weight="600">Compliance</text>
+    <text x="822" y="238" text-anchor="end" fill="#0c7046" font-size="11" font-weight="650">Optional Proof of Innocence</text>
+    <rect x="22" y="286" width="816" height="38" rx="10" fill="#d9ece3" stroke="#5fa886" stroke-width="1.1"/>
+    <text x="430" y="309" text-anchor="middle" fill="#181d26" font-size="11.8" font-weight="650">Edge Compliance: Layer-1 stays neutral &amp; censorship-free; recipients &amp; exchanges can request zero-knowledge CleanOriginProofs + view keys.</text>
+  </g>
+</svg>
