@@ -246,7 +246,7 @@ Verified across multi-process local networks of live node instances (`crates/xcr
 - test: crates/xcr-secrets/src/admin_cookie.rs::a_new_cookie_is_owner_only_and_leaves_no_temporary_file
 - test: crates/xcr-secrets/src/admin_cookie.rs::a_cookie_others_can_read_or_behind_a_link_is_ignored
 - test: crates/xcr-secrets/src/admin_cookie.rs::on_windows_the_cookie_has_an_owner_only_list
-- note: Enforced on Windows natively via the audited Win32 ACL module (`owner_only::windows_acl`—the sole `unsafe` module in `xcr-secrets`) rather than shelling out to `icacls`, and verified continuously on the Windows CI runner.
+- note: Enforced on Windows natively via the internally reviewed Win32 ACL module (`owner_only::windows_acl`—the sole `unsafe` module in `xcr-secrets`) rather than shelling out to `icacls`, and verified continuously on the Windows CI runner.
 
 ## CLAIM-NET-07: Twenty co-located nodes sustain continuous multi-epoch sealing without quorum timeouts
 

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" role="img" aria-label="Credits Four Autonomous Protocol Control Loops">
+  <title>Credits Four Autonomous Protocol Control Loops</title>
+  <defs>
+    <pattern id="self-regulation-control-loops-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="self-regulation-control-loops-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="self-regulation-control-loops-light-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b5eaa"/>
+      <stop offset="35%" stop-color="#7c3aed"/>
+      <stop offset="70%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0c7046"/>
+    </linearGradient>
+    <marker id="self-regulation-control-loops-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="self-regulation-control-loops-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="self-regulation-control-loops-light-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#7c3aed" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="self-regulation-control-loops-light-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0d9488" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="self-regulation-control-loops-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="358" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="358" rx="14" fill="url(#self-regulation-control-loops-light-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#self-regulation-control-loops-light-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#0c7046"/>
+    <text x="30" y="38" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Four Autonomous Protocol Control Loops — Zero Governance Tuning</text>
+    <text x="832" y="37" text-anchor="end" fill="#0c7046" font-size="10.5" font-weight="700" letter-spacing="0.06em">SELF-REGULATION</text>
+    <rect x="20" y="64" width="400" height="132" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="64" width="400" height="4" rx="2" fill="#0c7046"/>
+    <rect x="34" y="78" width="210" height="20" rx="10" fill="#d9ece3"/>
+    <text x="139" y="92" text-anchor="middle" fill="#0c7046" font-size="9.5" font-weight="700" letter-spacing="0.06em">LOOP 1 · MONETARY STABILITY</text>
+    <text x="34" y="116" fill="#181d26" font-size="13.2" font-weight="700">Supply Line Taper</text>
+    <text x="34" y="138" fill="#4a5363" font-size="10.8" font-weight="500">Sensor: Rolling 1-year fee sum L vs. live supply S</text>
+    <text x="34" y="157" fill="#4a5363" font-size="10.8" font-weight="500">Action: Smoothly routes burn above min(B, M) to Endurance Pool</text>
+    <text x="34" y="176" fill="#0c7046" font-size="10.8" font-weight="650">Bound: Monotonic approach · Never oscillates · Spam-proof</text>
+    <rect x="440" y="64" width="400" height="132" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="440" y="64" width="400" height="4" rx="2" fill="#0b5eaa"/>
+    <rect x="454" y="78" width="210" height="20" rx="10" fill="#dce8f5"/>
+    <text x="559" y="92" text-anchor="middle" fill="#0b5eaa" font-size="9.5" font-weight="700" letter-spacing="0.06em">LOOP 2 · NETWORK PROPAGATION</text>
+    <text x="454" y="116" fill="#181d26" font-size="13.2" font-weight="700">Forwarding Thermostat (φ)</text>
+    <text x="454" y="138" fill="#4a5363" font-size="10.8" font-weight="500">Sensor: Confirmation latency vs. trailing-year EMA target</text>
+    <text x="454" y="157" fill="#4a5363" font-size="10.8" font-weight="500">Action: Steps relay share φ by ≤ 1%/day (100–2,000 bps band)</text>
+    <text x="454" y="176" fill="#0b5eaa" font-size="10.8" font-weight="650">Bound: Hard cap 5,000 bps · Diminishing √credit Sybil cap</text>
+    <rect x="20" y="210" width="400" height="132" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="20" y="210" width="400" height="4" rx="2" fill="#7c3aed"/>
+    <rect x="34" y="224" width="210" height="20" rx="10" fill="#ede4ff"/>
+    <text x="139" y="238" text-anchor="middle" fill="#7c3aed" font-size="9.5" font-weight="700" letter-spacing="0.06em">LOOP 3 · CONGESTION PRICING</text>
+    <text x="34" y="262" fill="#181d26" font-size="13.2" font-weight="700">Elastic Fee Rooms</text>
+    <text x="34" y="284" fill="#4a5363" font-size="10.8" font-weight="500">Sensor: Per-lane seal utilization vs. target block headroom</text>
+    <text x="34" y="303" fill="#4a5363" font-size="10.8" font-weight="500">Action: Adjusts base fee deterministically per epoch lane</text>
+    <text x="34" y="322" fill="#7c3aed" font-size="10.8" font-weight="650">Bound: Integer u128 math · Independent lane isolation</text>
+    <rect x="440" y="210" width="400" height="132" rx="11" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1.2"/>
+    <rect x="440" y="210" width="400" height="4" rx="2" fill="#994c00"/>
+    <rect x="454" y="224" width="210" height="20" rx="10" fill="#f2e4d4"/>
+    <text x="559" y="238" text-anchor="middle" fill="#994c00" font-size="9.5" font-weight="700" letter-spacing="0.06em">LOOP 4 · 1,000-YEAR LIQUIDITY</text>
+    <text x="454" y="262" fill="#181d26" font-size="13.2" font-weight="700">25-Year Archival &amp; Replenishment</text>
+    <text x="454" y="284" fill="#4a5363" font-size="10.8" font-weight="500">Sensor: Accounts dormant &gt; 25 years (archive_accounts)</text>
+    <text x="454" y="303" fill="#4a5363" font-size="10.8" font-weight="500">Action: Compacts to 20B stub · Tail issuance replenishes S_live</text>
+    <text x="454" y="322" fill="#994c00" font-size="10.8" font-weight="650">Bound: Holds ~37.0M XCR liquid over 1,000 yrs · Revivable</text>
+  </g>
+</svg>

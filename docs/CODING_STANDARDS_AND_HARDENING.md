@@ -2,9 +2,9 @@
 
 # Credits (`XCR`) Coding Standards & Security Hardening Guide
 
-**Applies to:** All 13 Credits ecosystem repositories (`xcr-protocol`, `xcr-core`, `xcr-console`, and sibling client/service repos) · **Last updated:** 19 December 2026
+**Applies to:** All 13 Credits ecosystem repositories (`xcr-protocol`, `xcr-core`, `xcr-console`, and sibling client/service repos) · **Last updated:** 22 December 2026
 
-This document defines the mandatory engineering, boundary-isolation, wiring, defensive-Rust, cryptographic, and cross-platform OS hardening standards for Credits (`XCR`). Every human contributor and AI coding agent must comply with these rules before writing or modifying code. It pairs with [POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md), [TESTING.md](TESTING.md), [UPGRADES.md](UPGRADES.md), [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md), and [CODE_EFFICIENCY_AND_QUALITY.md](CODE_EFFICIENCY_AND_QUALITY.md).
+This document defines the mandatory engineering, boundary-isolation, wiring, defensive-Rust, cryptographic, supply-chain, and cross-platform OS hardening standards for Credits (`XCR`). Every human contributor and AI coding agent must comply with these rules before writing or modifying code. It pairs with [PROTOCOL_SPEC.md](PROTOCOL_SPEC.md), [POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md), [TESTING.md](TESTING.md), [UPGRADES.md](UPGRADES.md), [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md), and [CODE_EFFICIENCY_AND_QUALITY.md](CODE_EFFICIENCY_AND_QUALITY.md).
 
 ---
 
@@ -74,6 +74,16 @@ A feature, consensus rule, RPC tag, P2P message tag, or Sans-I/O driver is **NOT
    - Acquire an exclusive OS file lock on `credit.wal` across all binaries and maintenance tools (`xcr-node`, `compact-wal`, `repair-wal`).
    - Compaction (`compact_checkpoint()`) and genesis-header writes MUST stage to a temporary file, `fsync`, verify reload/checksum, atomically replace the live file, and sync the parent directory — never overwrite `credit.wal` before reload verification and never leave `wal_file == None` on error.
    - Never clone full `LedgerState` in `xcr-wal-store` (use `WalEngine` / `O(k)` `LedgerUndoLog`); keep RAID-6 WAL open streaming (`64 KiB` blocks, not `2.14x |WAL|` full-file RAM loads).
+5. **Workspace Clippy Strictness & 8-Crate `unsafe`-Override Mirroring Rule:**
+   - Workspace `[lints.rust]` and `[lints.clippy]` tables enforce strict defensive lints on production code: `unwrap_used`, `expect_used`, `panic`, `indexing_slicing`, `arithmetic_side_effects`, narrowing/sign cast lints (`cast_possible_truncation`, `cast_sign_loss`, `cast_possible_wrap`, `cast_lossless`), `unused_must_use`, and `unreachable_patterns`. Scoped `#[allow(...)]` attributes require a concrete safety/invariant comment (and test-only exemptions remain strictly under `#[cfg(test)]`).
+   - **Mandatory Cargo Manifest Mirroring Rule:** Cargo prohibits combining `[lints] workspace = true` with crate-local `[lints.rust]` overrides. Therefore, every one of the **8 `unsafe`-override member crates** (`xcr-csprng` in `xcr-protocol`; `xcr-gpu-sys`, `xcr-crypto-simd`, `xcr-secrets`, `xcr-net-socket` in `xcr-core`; `xcr-console-sys` in `xcr-console`; and the iOS and Android shells in `xcr-mobile`) MUST explicitly mirror the entire workspace `[lints.rust]` and `[lints.clippy]` strictness table into its own `Cargo.toml`. Overriding `unsafe_code` must **never** silently opt a crate out of workspace Clippy or Rust safety lints.
+6. **`#[non_exhaustive]` Public API Evolution Policy:**
+   - Apply `#[non_exhaustive]` to public error and event enums in `xcr-core`, SDK/wallet crates (`xcr-sdk`, `xcr-wallet`), `xcr-gateway`, `xcr-console`, and GUI/client crates (`xcr-ui`, `xcr-desktop`, `xcr-mobile`, `xcr-web-wallet`, `xcr-explorer`) so additive error/event variants never break downstream callers across version pins.
+   - Keep consensus, wire-protocol, and WAL enums inside `xcr-protocol` **exhaustive** (do **not** mark consensus-critical `xcr-protocol` enums `#[non_exhaustive]`) so the Rust compiler forces every state-transition, wire codec, and verification match arm to handle every variant explicitly.
+7. **Zero-Dep Link-Time Panic-Freedom Verification, Secret-Redacting `Debug`, & Constant-Time Comparison:**
+   - **Zero-dep link-time panic-freedom verification:** Consensus-critical decoders and constant-time primitives in `xcr-protocol` must verify panic-freedom on untrusted inputs using zero-dependency link-time symbol/object verification (checking that compiled release objects for panic-free hot paths do not reference panic/formatting entrypoints, without adding `crates.io` dependencies).
+   - **`#[derive(Debug)]` secret-redaction rule:** NEVER `#[derive(Debug)]` on structs or enums holding raw seeds, private keys, passphrases, mnemonics, HTLC preimages, AEAD/session keys, or `admin.cookie` tokens. Implement a manual `fmt::Debug` that outputs redacted placeholders (e.g. `"[REDACTED]"`) or omit `Debug` entirely (as with `ZeroizingSeed`).
+   - **Constant-time secret comparison rule:** NEVER compare secrets, MACs, AEAD tags, passphrases, `admin.cookie` tokens, CSRF tokens, or webhook HMACs with `==` or `!=`. Always compare via `xcr_crypto::ct_eq_slice` (or an equivalent constant-time comparator).
 
 ---
 
@@ -151,6 +161,9 @@ A feature, consensus rule, RPC tag, P2P message tag, or Sans-I/O driver is **NOT
 6. **Terminal Sanitization & Secret-Free CLI Invocation:**
    - Sanitize **every** untrusted string (handles, memos, peer addresses, log lines, `ColdReview::lines()`, `multisig-sign` payloads, RPC error strings) against ANSI CSI/OSC escape sequences, C0/C1 control characters, and Unicode BiDi override/isolate characters (`U+202A`–`U+202E`, `U+2066`–`U+2069`, `U+200E`, `U+200F`, `U+061C`) before printing to any terminal or TUI.
    - Never pass passphrases, seeds, mnemonics, or admin cookies via CLI argv (exposed to `ps` / WMI process tables).
+7. **Graceful Daemon & HTTP Server Shutdown (`SIGTERM` / `SIGINT` / `SetConsoleCtrlHandler`):**
+   - Every long-lived daemon, node, or HTTP server (`xcr-node`, `xcr-console`, `xcr-gateway`, `xcr-web-wallet`, `xcr-explorer`, `xcr-desktop`) MUST install native shutdown handlers: `SIGTERM` and `SIGINT` on Unix, and `SetConsoleCtrlHandler` (`CTRL_C_EVENT`, `CTRL_BREAK_EVENT`, `CTRL_CLOSE_EVENT`) on Windows.
+   - On shutdown signal, stop accepting new RPC/HTTP/P2P work, drain in-flight commits, flush and `fsync` WAL and anti-equivocation journals, release `node.lock`, and remove stale `bound_port.txt` / `port-*.cookie` files before exiting cleanly.
 
 ---
 
@@ -200,3 +213,22 @@ Keep the pinned Rust toolchain synchronized across all `rust-toolchain.toml` fil
 | **Multi-node, attack & sim tests** | `cargo test -p xcr-testnet --test network -- --test-threads=1`, `--test attacks`, and `cargo test -p xcr-sim` | `xcr-core` |
 | **Console tests & ABI parity** | `cargo test --workspace` *(verifies headless ABI delegation, terminal sanitization, multi-profile layout, watch-only pagination)* | `xcr-console` |
 | **Regression tests for every fix** | Dedicated unit/integration test proving the old exploit/bug fails safely and the legitimate path succeeds | Every PR |
+
+---
+
+## 10. Supply-Chain Hygiene (3 GUI Repos) & `xcr-evm-swaps` Verification Gates
+
+While the seven shipping core/service workspaces (`xcr-protocol`, `xcr-core`, `xcr-console`, `xcr-gateway`, `xcr-keys`, `xcr-web-wallet`, `xcr-explorer`) maintain **zero** third-party `crates.io` crates, the three windowed/mobile GUI repositories and the Solidity swap contract enforce strict external supply-chain and static-analysis gates:
+
+### 10.1 Scoped Third-Party Hygiene for the 3 GUI Repos (`xcr-ui`, `xcr-desktop`, `xcr-mobile`)
+1. **Single `rustls` Crypto Provider:** Pin exactly **one** `rustls` cryptographic provider across the dependency graph (never pull duplicate TLS stacks or both `ring` and `aws-lc-rs` simultaneously); verify via `cargo tree` / `cargo deny check bans`.
+2. **Full Multi-Target `deny.toml` Graph:** Declare explicit `[graph] targets` covering all supported build targets (Linux `x86_64`/`aarch64`, Windows MSVC, macOS, and Android/iOS triples for `xcr-mobile`) so platform-specific transitive crates are never skipped by `cargo deny`.
+3. **Strict License & Advisory Policy:** Enable `[licenses]` allowlist enforcement (matching bundled `assets/licences.txt` checks) and set `unmaintained = "all"` in `[advisories]` so `cargo deny check` fails on unmaintained, yanked, or copyleft-incompatible crates.
+4. **Auditing & Binary Provenance Tooling:**
+   - **`cargo-vet`:** Maintain scoped supply-chain audits (`supply-chain/audits.toml`) tracking first-party reviews and trusted upstream criteria for third-party UI/OS crates.
+   - **`cargo-auditable`:** Build release binaries with `cargo auditable build` so compressed dependency SBOM metadata is embedded directly in published GUI executables.
+   - **`cargo-geiger`:** Track and review `unsafe` usage across third-party UI/windowing/GPU/camera dependencies in CI to flag unexpected `unsafe` regressions on dependency bumps.
+
+### 10.2 `xcr-evm-swaps` Verification Gates (`CreditAtomicSwap.sol`)
+- Run both **Foundry** (`forge test`, including stateful fuzz and invariant tests covering exact-arrival ERC-20 transfers, fee-on-transfer reverts, non-standard USDT void returns, reentrancy, and L2 timelock boundaries) and **Slither** static analysis (`slither .` with zero high/medium unresolved findings) alongside the Hardhat test suite in CI.
+- Keep Mainnet EVM atomic-swap offers strictly gated off (`EVM_SWAP_CONTRACT_AUDITED` unset) until an independent external Solidity audit completes and a canonical audited deployment is formally reviewed.

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 390" width="860" height="390" role="img" aria-label="Historical Crypto Failure Classes Mapped to Credits Safeguards">
+  <title>Historical Crypto Failure Classes Mapped to Credits Safeguards</title>
+  <defs>
+    <pattern id="hard-lessons-timeline-dark-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#67707e" opacity="0.24"/>
+    </pattern>
+    <linearGradient id="hard-lessons-timeline-dark-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="hard-lessons-timeline-dark-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4aa8de"/>
+      <stop offset="35%" stop-color="#c084fc"/>
+      <stop offset="70%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <marker id="hard-lessons-timeline-dark-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#4aa8de" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="hard-lessons-timeline-dark-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#34d399" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="hard-lessons-timeline-dark-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#c084fc" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="hard-lessons-timeline-dark-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#2dd4bf" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="hard-lessons-timeline-dark-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#67707e" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="388" rx="14" fill="#13161b" stroke="#262b33" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="388" rx="14" fill="url(#hard-lessons-timeline-dark-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#hard-lessons-timeline-dark-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#f87171"/>
+    <text x="30" y="38" fill="#edf0f5" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Hard Lessons of Crypto History → Engineered Credits Safeguards</text>
+    <text x="832" y="37" text-anchor="end" fill="#f87171" font-size="10.5" font-weight="700" letter-spacing="0.06em">RISK &amp; RESILIENCE</text>
+    <text x="34" y="74" fill="#f87171" font-size="10.5" font-weight="700" letter-spacing="0.06em">HISTORICAL FAILURE CLASS</text>
+    <text x="412" y="74" fill="#34d399" font-size="10.5" font-weight="700" letter-spacing="0.06em">CREDITS PROTOCOL SAFEGUARD (ACTIVE FROM GENESIS)</text>
+    <rect x="20" y="86" width="336" height="38" rx="8" fill="#361717" stroke="#8f3232" stroke-width="1"/>
+    <rect x="20" y="86" width="4" height="38" rx="2" fill="#f87171"/>
+    <text x="34" y="109" fill="#edf0f5" font-size="11.5" font-weight="650">Custodian Collapse (Mt. Gox, FTX)</text>
+    <path d="M356,105 H392" fill="none" stroke="#34d399" stroke-width="1.9" marker-end="url(#hard-lessons-timeline-dark-as)"/>
+    <rect x="398" y="86" width="442" height="38" rx="8" fill="#0e2a21" stroke="#1f7a58" stroke-width="1"/>
+    <rect x="398" y="86" width="4" height="38" rx="2" fill="#34d399"/>
+    <text x="412" y="109" fill="#edf0f5" font-size="11.4" font-weight="600">Self-custody by default · Zero account servers · 24-word recovery</text>
+    <rect x="20" y="134" width="336" height="38" rx="8" fill="#361717" stroke="#8f3232" stroke-width="1"/>
+    <rect x="20" y="134" width="4" height="38" rx="2" fill="#f87171"/>
+    <text x="34" y="157" fill="#edf0f5" font-size="11.5" font-weight="650">Bridge &amp; Admin-Key Hacks ($3B+)</text>
+    <path d="M356,153 H392" fill="none" stroke="#34d399" stroke-width="1.9" marker-end="url(#hard-lessons-timeline-dark-as)"/>
+    <rect x="398" y="134" width="442" height="38" rx="8" fill="#0e2a21" stroke="#1f7a58" stroke-width="1"/>
+    <rect x="398" y="134" width="4" height="38" rx="2" fill="#34d399"/>
+    <text x="412" y="157" fill="#edf0f5" font-size="11.4" font-weight="600">Zero admin/freeze keys · Native HTLC swaps (BTC / LTC / EVM)</text>
+    <rect x="20" y="182" width="336" height="38" rx="8" fill="#361717" stroke="#8f3232" stroke-width="1"/>
+    <rect x="20" y="182" width="4" height="38" rx="2" fill="#f87171"/>
+    <text x="34" y="205" fill="#edf0f5" font-size="11.5" font-weight="650">Algorithmic Death Spirals (Terra)</text>
+    <path d="M356,201 H392" fill="none" stroke="#34d399" stroke-width="1.9" marker-end="url(#hard-lessons-timeline-dark-as)"/>
+    <rect x="398" y="182" width="442" height="38" rx="8" fill="#0e2a21" stroke="#1f7a58" stroke-width="1"/>
+    <rect x="398" y="182" width="4" height="38" rx="2" fill="#34d399"/>
+    <text x="412" y="205" fill="#edf0f5" font-size="11.4" font-weight="600">Fixed issuance curve (100 → 5 XCR) · Network-set Supply Line</text>
+    <rect x="20" y="230" width="336" height="38" rx="8" fill="#361717" stroke="#8f3232" stroke-width="1"/>
+    <rect x="20" y="230" width="4" height="38" rx="2" fill="#f87171"/>
+    <text x="34" y="253" fill="#edf0f5" font-size="11.5" font-weight="650">Governance Flash-Loan Takeovers</text>
+    <path d="M356,249 H392" fill="none" stroke="#34d399" stroke-width="1.9" marker-end="url(#hard-lessons-timeline-dark-as)"/>
+    <rect x="398" y="230" width="442" height="38" rx="8" fill="#0e2a21" stroke="#1f7a58" stroke-width="1"/>
+    <rect x="398" y="230" width="4" height="38" rx="2" fill="#34d399"/>
+    <text x="412" y="253" fill="#edf0f5" font-size="11.4" font-weight="600">Unspent-note snapshot proofs · 85% PoNC compute + 30d notice</text>
+    <rect x="20" y="278" width="336" height="38" rx="8" fill="#361717" stroke="#8f3232" stroke-width="1"/>
+    <rect x="20" y="278" width="4" height="38" rx="2" fill="#f87171"/>
+    <text x="34" y="301" fill="#edf0f5" font-size="11.5" font-weight="650">Address Poisoning &amp; Wallet Drainers</text>
+    <path d="M356,297 H392" fill="none" stroke="#34d399" stroke-width="1.9" marker-end="url(#hard-lessons-timeline-dark-as)"/>
+    <rect x="398" y="278" width="442" height="38" rx="8" fill="#0e2a21" stroke="#1f7a58" stroke-width="1"/>
+    <rect x="398" y="278" width="4" height="38" rx="2" fill="#34d399"/>
+    <text x="412" y="301" fill="#edf0f5" font-size="11.4" font-weight="600">Full grouped addresses · Look-alike warnings · 24h Safety Vault</text>
+    <rect x="20" y="326" width="336" height="38" rx="8" fill="#361717" stroke="#8f3232" stroke-width="1"/>
+    <rect x="20" y="326" width="4" height="38" rx="2" fill="#f87171"/>
+    <text x="34" y="349" fill="#edf0f5" font-size="11.5" font-weight="650">Harvest-Now, Decrypt-Later Quantum</text>
+    <path d="M356,345 H392" fill="none" stroke="#34d399" stroke-width="1.9" marker-end="url(#hard-lessons-timeline-dark-as)"/>
+    <rect x="398" y="326" width="442" height="38" rx="8" fill="#0e2a21" stroke="#1f7a58" stroke-width="1"/>
+    <rect x="398" y="326" width="4" height="38" rx="2" fill="#34d399"/>
+    <text x="412" y="349" fill="#edf0f5" font-size="11.4" font-weight="600">Hybrid Schnorr + ML-DSA-65 + SLH-DSA-256s + RPO-256 STARKs</text>
+  </g>
+</svg>

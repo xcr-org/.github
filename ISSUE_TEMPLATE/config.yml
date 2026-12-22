@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/xcr-org/xcr-core/security/advisories/new
+    about: NEVER post security bugs in public issues. Report cryptography, consensus, P2P, node, gateway, or wallet vulnerabilities privately via GitHub Security Advisories.
+  - name: Security Policy & OpenPGP Key (SECURITY.md)
+    url: https://github.com/xcr-org/.github/blob/main/SECURITY.md
+    about: Encrypted email (security@xcr-credits.org), OpenPGP fingerprint, 3-day acknowledgement SLA, 90-day disclosure cap, and audit disclosures.
+  - name: Protocol Documentation & Specifications
+    url: https://github.com/xcr-org/.github/blob/main/docs/README.md
+    about: Browse canonical specifications, auditor protocol spec, coding standards, and operational runbooks.

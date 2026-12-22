@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 404" width="860" height="404" role="img" aria-label="Protocol Capability Scorecard — Credits vs Major Networks">
+  <title>Protocol Capability Scorecard — Credits vs Major Networks</title>
+  <defs>
+    <pattern id="crypto-comparison-scorecard-light-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#646f80" opacity="0.22"/>
+    </pattern>
+    <linearGradient id="crypto-comparison-scorecard-light-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="crypto-comparison-scorecard-light-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b5eaa"/>
+      <stop offset="35%" stop-color="#7c3aed"/>
+      <stop offset="70%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0c7046"/>
+    </linearGradient>
+    <marker id="crypto-comparison-scorecard-light-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0b5eaa" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="crypto-comparison-scorecard-light-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0c7046" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="crypto-comparison-scorecard-light-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#7c3aed" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="crypto-comparison-scorecard-light-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#0d9488" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="crypto-comparison-scorecard-light-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#646f80" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="402" rx="14" fill="#f1f3f6" stroke="#cfd5df" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="402" rx="14" fill="url(#crypto-comparison-scorecard-light-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#crypto-comparison-scorecard-light-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#f7f8fa" stroke="#cfd5df" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#0b5eaa"/>
+    <text x="30" y="38" fill="#181d26" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Protocol Capability Scorecard — Credits (XCR) vs. Major Networks</text>
+    <text x="832" y="37" text-anchor="end" fill="#0b5eaa" font-size="10.5" font-weight="700" letter-spacing="0.06em">COMPARISON MATRIX</text>
+    <rect x="732" y="62" width="114" height="342" rx="10" fill="#dce8f5" stroke="#6ea0d1" stroke-width="1.3"/>
+    <text x="32" y="82" fill="#4a5363" font-size="10.5" font-weight="700" letter-spacing="0.06em">CAPABILITY</text>
+    <text x="282" y="82" text-anchor="middle" fill="#181d26" font-size="11.5" font-weight="700">Bitcoin</text>
+    <text x="382" y="82" text-anchor="middle" fill="#181d26" font-size="11.5" font-weight="700">Ethereum</text>
+    <text x="482" y="82" text-anchor="middle" fill="#181d26" font-size="11.5" font-weight="700">XRP</text>
+    <text x="582" y="82" text-anchor="middle" fill="#181d26" font-size="11.5" font-weight="700">Monero</text>
+    <text x="682" y="82" text-anchor="middle" fill="#181d26" font-size="11.5" font-weight="700">Solana</text>
+    <text x="789" y="82" text-anchor="middle" fill="#0b5eaa" font-size="11.5" font-weight="700">Credits (XCR)</text>
+    <rect x="22" y="96" width="710" height="36" rx="6" fill="#f7f8fa" opacity="0.65"/>
+    <text x="32" y="119" fill="#181d26" font-size="11.5" font-weight="600">Sub-second finality</text>
+    <rect x="250" y="103" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="282" y="118" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="350" y="103" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="382" y="118" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="450" y="103" width="64" height="22" rx="11" fill="#f2e4d4" stroke="#c98b49" stroke-width="1"/>
+    <text x="482" y="118" text-anchor="middle" fill="#994c00" font-size="10.5" font-weight="700">Partial</text>
+    <rect x="550" y="103" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="582" y="118" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="650" y="103" width="64" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="682" y="118" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="752" y="103" width="74" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="789" y="118" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <text x="32" y="157" fill="#181d26" font-size="11.5" font-weight="600">Private by default (L1)</text>
+    <rect x="250" y="141" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="282" y="156" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="350" y="141" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="382" y="156" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="450" y="141" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="482" y="156" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="550" y="141" width="64" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="582" y="156" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="650" y="141" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="682" y="156" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="752" y="141" width="74" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="789" y="156" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="22" y="172" width="710" height="36" rx="6" fill="#f7f8fa" opacity="0.65"/>
+    <text x="32" y="195" fill="#181d26" font-size="11.5" font-weight="600">Post-quantum from genesis</text>
+    <rect x="250" y="179" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="282" y="194" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="350" y="179" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="382" y="194" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="450" y="179" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="482" y="194" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="550" y="179" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="582" y="194" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="650" y="179" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="682" y="194" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="752" y="179" width="74" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="789" y="194" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <text x="32" y="233" fill="#181d26" font-size="11.5" font-weight="600">Ordinary-PC earning</text>
+    <rect x="250" y="217" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="282" y="232" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="350" y="217" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="382" y="232" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="450" y="217" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="482" y="232" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="550" y="217" width="64" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="582" y="232" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="650" y="217" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="682" y="232" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="752" y="217" width="74" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="789" y="232" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="22" y="248" width="710" height="36" rx="6" fill="#f7f8fa" opacity="0.65"/>
+    <text x="32" y="271" fill="#181d26" font-size="11.5" font-weight="600">Zero premine / insider cut</text>
+    <rect x="250" y="255" width="64" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="282" y="270" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="350" y="255" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="382" y="270" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="450" y="255" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="482" y="270" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="550" y="255" width="64" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="582" y="270" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="650" y="255" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="682" y="270" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="752" y="255" width="74" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="789" y="270" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <text x="32" y="309" fill="#181d26" font-size="11.5" font-weight="600">No freeze / admin keys</text>
+    <rect x="250" y="293" width="64" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="282" y="308" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="350" y="293" width="64" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="382" y="308" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="450" y="293" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="482" y="308" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="550" y="293" width="64" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="582" y="308" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="650" y="293" width="64" height="22" rx="11" fill="#f2e4d4" stroke="#c98b49" stroke-width="1"/>
+    <text x="682" y="308" text-anchor="middle" fill="#994c00" font-size="10.5" font-weight="700">Partial</text>
+    <rect x="752" y="293" width="74" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="789" y="308" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <rect x="22" y="324" width="710" height="36" rx="6" fill="#f7f8fa" opacity="0.65"/>
+    <text x="32" y="347" fill="#181d26" font-size="11.5" font-weight="600">24h Vault &amp; cancel window</text>
+    <rect x="250" y="331" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="282" y="346" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="350" y="331" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="382" y="346" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="450" y="331" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="482" y="346" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="550" y="331" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="582" y="346" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="650" y="331" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="682" y="346" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="752" y="331" width="74" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="789" y="346" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+    <text x="32" y="385" fill="#181d26" font-size="11.5" font-weight="600">Zero 3rd-party Rust crates</text>
+    <rect x="250" y="369" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="282" y="384" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="350" y="369" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="382" y="384" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="450" y="369" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="482" y="384" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="550" y="369" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="582" y="384" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="650" y="369" width="64" height="22" rx="11" fill="#f3dcdc" stroke="#d67771" stroke-width="1"/>
+    <text x="682" y="384" text-anchor="middle" fill="#bd2319" font-size="10.5" font-weight="700">No</text>
+    <rect x="752" y="369" width="74" height="22" rx="11" fill="#d9ece3" stroke="#5fa886" stroke-width="1"/>
+    <text x="789" y="384" text-anchor="middle" fill="#0c7046" font-size="10.5" font-weight="700">Yes</text>
+  </g>
+</svg>

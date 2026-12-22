@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" aria-label="Credits Offline Payment and Bearer Voucher Instruments">
+  <title>Credits Offline Payment and Bearer Voucher Instruments</title>
+  <defs>
+    <pattern id="offline-payment-lifecycle-dark-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#67707e" opacity="0.24"/>
+    </pattern>
+    <linearGradient id="offline-payment-lifecycle-dark-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="offline-payment-lifecycle-dark-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4aa8de"/>
+      <stop offset="35%" stop-color="#c084fc"/>
+      <stop offset="70%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <marker id="offline-payment-lifecycle-dark-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#4aa8de" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="offline-payment-lifecycle-dark-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#34d399" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="offline-payment-lifecycle-dark-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#c084fc" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="offline-payment-lifecycle-dark-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#2dd4bf" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="offline-payment-lifecycle-dark-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#67707e" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="328" rx="14" fill="#13161b" stroke="#262b33" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="328" rx="14" fill="url(#offline-payment-lifecycle-dark-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#offline-payment-lifecycle-dark-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#fbbf24"/>
+    <text x="30" y="38" fill="#edf0f5" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Offline &amp; Air-Gapped Payment Instruments (Zero Connectivity Required)</text>
+    <text x="832" y="37" text-anchor="end" fill="#fbbf24" font-size="10.5" font-weight="700" letter-spacing="0.06em">OFFLINE RESILIENCE</text>
+    <rect x="20" y="64" width="260" height="186" rx="11" fill="#1b1f26" stroke="#262b33" stroke-width="1.2"/>
+    <rect x="20" y="64" width="260" height="4" rx="2" fill="#4aa8de"/>
+    <rect x="34" y="80" width="232" height="21" rx="10.5" fill="#132738"/>
+    <text x="150" y="94" text-anchor="middle" fill="#4aa8de" font-size="9.8" font-weight="700" letter-spacing="0.06em">BEARER VOUCHERS</text>
+    <text x="36" y="124" fill="#edf0f5" font-size="13.5" font-weight="700">xcrcash1_ Notes</text>
+    <line x1="36" y1="136" x2="264" y2="136" stroke="#262b33" stroke-width="1"/>
+    <text x="36" y="158" fill="#9da5b4" font-size="11">Pre-funded cryptographic bearer</text>
+    <text x="36" y="177" fill="#9da5b4" font-size="11">notes handed over via QR, NFC, or</text>
+    <text x="36" y="196" fill="#9da5b4" font-size="11">paper. Recipient sweeps to their</text>
+    <text x="36" y="215" fill="#9da5b4" font-size="11">wallet once back online.</text>
+    <rect x="300" y="64" width="260" height="186" rx="11" fill="#1b1f26" stroke="#262b33" stroke-width="1.2"/>
+    <rect x="300" y="64" width="260" height="4" rx="2" fill="#c084fc"/>
+    <rect x="314" y="80" width="232" height="21" rx="10.5" fill="#231538"/>
+    <text x="430" y="94" text-anchor="middle" fill="#c084fc" font-size="9.8" font-weight="700" letter-spacing="0.06em">NEGOTIABLE CHEQUES</text>
+    <text x="316" y="124" fill="#edf0f5" font-size="13.5" font-weight="700">Plain &amp; Metered Cheques</text>
+    <line x1="316" y1="136" x2="544" y2="136" stroke="#262b33" stroke-width="1"/>
+    <text x="316" y="158" fill="#9da5b4" font-size="11">Drawer signs a cheque off-chain</text>
+    <text x="316" y="177" fill="#9da5b4" font-size="11">with optional expiry or</text>
+    <text x="316" y="196" fill="#9da5b4" font-size="11">cancellation marker. Payee settles</text>
+    <text x="316" y="215" fill="#9da5b4" font-size="11">directly on-chain without drawer</text>
+    <text x="316" y="234" fill="#9da5b4" font-size="11">online.</text>
+    <rect x="580" y="64" width="260" height="186" rx="11" fill="#1b1f26" stroke="#262b33" stroke-width="1.2"/>
+    <rect x="580" y="64" width="260" height="4" rx="2" fill="#34d399"/>
+    <rect x="594" y="80" width="232" height="21" rx="10.5" fill="#0e2a21"/>
+    <text x="710" y="94" text-anchor="middle" fill="#34d399" font-size="9.8" font-weight="700" letter-spacing="0.06em">AIR-GAPPED SIGNING</text>
+    <text x="596" y="124" fill="#edf0f5" font-size="13.5" font-weight="700">Cold / Multisig QR</text>
+    <line x1="596" y1="136" x2="824" y2="136" stroke="#262b33" stroke-width="1"/>
+    <text x="596" y="158" fill="#9da5b4" font-size="11">Unsigned transaction travels via</text>
+    <text x="596" y="177" fill="#9da5b4" font-size="11">QR to an offline signer, returns</text>
+    <text x="596" y="196" fill="#9da5b4" font-size="11">signed via QR, and broadcasts from</text>
+    <text x="596" y="215" fill="#9da5b4" font-size="11">any watch-only device.</text>
+    <rect x="20" y="266" width="820" height="44" rx="10" fill="#2e240c" stroke="#8a6614" stroke-width="1.1"/>
+    <text x="430" y="292" text-anchor="middle" fill="#edf0f5" font-size="11.6" font-weight="650">Double-Spend Safety: Every voucher &amp; cheque carries a unique spent ID checked deterministically on settlement.</text>
+  </g>
+</svg>

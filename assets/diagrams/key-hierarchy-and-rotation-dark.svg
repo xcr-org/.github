@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" role="img" aria-label="Credits Deterministic Key Hierarchy and In-Place Key Rotation">
+  <title>Credits Deterministic Key Hierarchy and In-Place Key Rotation</title>
+  <defs>
+    <pattern id="key-hierarchy-and-rotation-dark-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="0.9" fill="#67707e" opacity="0.24"/>
+    </pattern>
+    <linearGradient id="key-hierarchy-and-rotation-dark-brand-h" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1888b8"/>
+      <stop offset="100%" stop-color="#094d8e"/>
+    </linearGradient>
+    <linearGradient id="key-hierarchy-and-rotation-dark-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4aa8de"/>
+      <stop offset="35%" stop-color="#c084fc"/>
+      <stop offset="70%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <marker id="key-hierarchy-and-rotation-dark-ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#4aa8de" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="key-hierarchy-and-rotation-dark-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#34d399" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="key-hierarchy-and-rotation-dark-av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#c084fc" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="key-hierarchy-and-rotation-dark-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#2dd4bf" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+    <marker id="key-hierarchy-and-rotation-dark-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#67707e" d="M1,1.5 L9,5 L1,8.5 L3,5 Z"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="358" rx="14" fill="#13161b" stroke="#262b33" stroke-width="1.2"/>
+  <rect x="1" y="1" width="858" height="358" rx="14" fill="url(#key-hierarchy-and-rotation-dark-grid)"/>
+  <rect x="1" y="1" width="858" height="3.5" rx="2" fill="url(#key-hierarchy-and-rotation-dark-spectrum)"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="16" y="16" width="828" height="34" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <rect x="16" y="16" width="4" height="34" rx="2" fill="#c084fc"/>
+    <text x="30" y="38" fill="#edf0f5" font-size="13.5" font-weight="700" letter-spacing="-0.01em">Deterministic Key Hierarchy &amp; In-Place Post-Quantum Key Rotation</text>
+    <text x="832" y="37" text-anchor="end" fill="#c084fc" font-size="10.5" font-weight="700" letter-spacing="0.06em">CUSTODY &amp; KEYS</text>
+    <rect x="255" y="62" width="350" height="54" rx="10" fill="url(#key-hierarchy-and-rotation-dark-brand-h)" stroke="rgba(255,255,255,0.22)" stroke-width="1.1"/>
+    <text x="430" y="85" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">24-Word Master Recovery Seed (32 bytes)</text>
+    <text x="430" y="103" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="10.2">XCRENC06 · Argon2id + ChaCha20-Poly1305 (2-slot)</text>
+    <line x1="430" y1="116" x2="430" y2="136" stroke="#67707e" stroke-width="1.5"/>
+    <line x1="104" y1="136" x2="756" y2="136" stroke="#67707e" stroke-width="1.5"/>
+    <line x1="104" y1="136" x2="104" y2="152" stroke="#67707e" stroke-width="1.5" marker-end="url(#key-hierarchy-and-rotation-dark-am)"/>
+    <line x1="267" y1="136" x2="267" y2="152" stroke="#67707e" stroke-width="1.5" marker-end="url(#key-hierarchy-and-rotation-dark-am)"/>
+    <line x1="430" y1="136" x2="430" y2="152" stroke="#67707e" stroke-width="1.5" marker-end="url(#key-hierarchy-and-rotation-dark-am)"/>
+    <line x1="593" y1="136" x2="593" y2="152" stroke="#67707e" stroke-width="1.5" marker-end="url(#key-hierarchy-and-rotation-dark-am)"/>
+    <line x1="756" y1="136" x2="756" y2="152" stroke="#67707e" stroke-width="1.5" marker-end="url(#key-hierarchy-and-rotation-dark-am)"/>
+    <rect x="30" y="156" width="148" height="82" rx="9" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="30" y="156" width="148" height="4" rx="2" fill="#4aa8de"/>
+    <text x="104" y="180" text-anchor="middle" fill="#edf0f5" font-size="11.8" font-weight="700">Spending (0x04)</text>
+    <text x="104" y="201" text-anchor="middle" fill="#9da5b4" font-size="10.6">Schnorr +</text>
+    <text x="104" y="217" text-anchor="middle" fill="#9da5b4" font-size="10.6">ML-DSA-65</text>
+    <rect x="193" y="156" width="148" height="82" rx="9" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="193" y="156" width="148" height="4" rx="2" fill="#c084fc"/>
+    <text x="267" y="180" text-anchor="middle" fill="#edf0f5" font-size="11.8" font-weight="700">Shielded Pool</text>
+    <text x="267" y="201" text-anchor="middle" fill="#9da5b4" font-size="10.6">RPO-256 notes</text>
+    <text x="267" y="217" text-anchor="middle" fill="#9da5b4" font-size="10.6">+ view key</text>
+    <rect x="356" y="156" width="148" height="82" rx="9" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="356" y="156" width="148" height="4" rx="2" fill="#2dd4bf"/>
+    <text x="430" y="180" text-anchor="middle" fill="#edf0f5" font-size="11.8" font-weight="700">Stealth Keys</text>
+    <text x="430" y="201" text-anchor="middle" fill="#9da5b4" font-size="10.6">Scan &amp; spend</text>
+    <text x="430" y="217" text-anchor="middle" fill="#9da5b4" font-size="10.6">1-time addrs</text>
+    <rect x="519" y="156" width="148" height="82" rx="9" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="519" y="156" width="148" height="4" rx="2" fill="#34d399"/>
+    <text x="593" y="180" text-anchor="middle" fill="#edf0f5" font-size="11.8" font-weight="700">Vault Guardian</text>
+    <text x="593" y="201" text-anchor="middle" fill="#9da5b4" font-size="10.6">24h recovery</text>
+    <text x="593" y="217" text-anchor="middle" fill="#9da5b4" font-size="10.6">co-signer</text>
+    <rect x="682" y="156" width="148" height="82" rx="9" fill="#1b1f26" stroke="#262b33" stroke-width="1.1"/>
+    <rect x="682" y="156" width="148" height="4" rx="2" fill="#f87171"/>
+    <text x="756" y="180" text-anchor="middle" fill="#edf0f5" font-size="11.8" font-weight="700">Duress Slot</text>
+    <text x="756" y="201" text-anchor="middle" fill="#9da5b4" font-size="10.6">Second PIN →</text>
+    <text x="756" y="217" text-anchor="middle" fill="#9da5b4" font-size="10.6">decoy wallet</text>
+    <rect x="20" y="256" width="820" height="86" rx="11" fill="#181126" stroke="#6d3fa8" stroke-width="1.15" stroke-dasharray="5 4"/>
+    <text x="36" y="277" fill="#c084fc" font-size="10.2" font-weight="700" letter-spacing="0.07em">IN-PLACE ACCOUNT KEY ROTATION (ENABLED AT GENESIS)</text>
+    <rect x="34" y="288" width="232" height="42" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <text x="150" y="306" text-anchor="middle" fill="#edf0f5" font-size="11.4" font-weight="700">1. Old Key Signs Rotation</text>
+    <text x="150" y="322" text-anchor="middle" fill="#9da5b4" font-size="10.2">Commits new scheme &amp; pubkey</text>
+    <rect x="314" y="288" width="232" height="42" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <text x="430" y="306" text-anchor="middle" fill="#edf0f5" font-size="11.4" font-weight="700">2. Ledger Increments Gen</text>
+    <text x="430" y="322" text-anchor="middle" fill="#9da5b4" font-size="10.2">Address &amp; @handle stay identical</text>
+    <rect x="594" y="288" width="232" height="42" rx="8" fill="#1b1f26" stroke="#262b33" stroke-width="1"/>
+    <text x="710" y="306" text-anchor="middle" fill="#edf0f5" font-size="11.4" font-weight="700">3. Old Key Permanently Void</text>
+    <text x="710" y="322" text-anchor="middle" fill="#9da5b4" font-size="10.2">Zero fund transfer · Instant PQ upgrade</text>
+    <path d="M266,309 H308" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#key-hierarchy-and-rotation-dark-av)"/>
+    <path d="M546,309 H588" fill="none" stroke="#c084fc" stroke-width="1.8" marker-end="url(#key-hierarchy-and-rotation-dark-av)"/>
+  </g>
+</svg>
