@@ -2,26 +2,31 @@
 
 # Quantum readiness
 
-**Status:** items 1–16 are done in code (`xcr-crypto`, `xcr-bulletproofs`, `xcr-stark`, `xcr-stark-circuits` and `xcr-contracts` live in `xcr-protocol`; `xcr-release`, `xcr-node`, `xcr-ledger-executor`, `xcr-self-update`, `xcr-sdk` and `xcr-wallet` live in `xcr-core`). Desktop and node update manifests (`DesktopUpdateManifest` V3, `NodeReleaseManifest`) require a hybrid Schnorr + ML-DSA-65 signature (or `k`-of-`n` `HybridMultisig` policy) alongside the pinned classical key; pinning the release authority (`OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` in `xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs`, re-exported by `xcr-release`) is the remaining operator step (item 15). The quantum-safe pool (item 14, Suite `0x02` SHA3-384 STARKs, 60-bit range checks, native-only `asset_id == ZERO`, turnstile, and `CleanSet` `XCS3`) and `association_set_air` STARK proofs (`CleanOriginProof`) ship **enabled at Mainnet genesis (`shielded_pool_deposits: true`)**, alongside active key rotation (`KeyRotationRules::DEPLOYMENT`). Independent external audits have not yet been completed. · **Last updated:** 20 December 2026 · **Mainnet launch:** `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1_798_761_600`)
+**Last updated:** 20 December 2026 · **Mainnet launch:** `2027-01-01T00:00:00Z` (`MAINNET_GENESIS_UNIX = 1_798_761_600`) · **Code status:** items 1–16 implemented across `xcr-protocol` (`xcr-crypto`, `xcr-bulletproofs`, `xcr-stark`, `xcr-stark-circuits`, `xcr-contracts`) and `xcr-core` (`xcr-release`, `xcr-node`, `xcr-ledger-executor`, `xcr-self-update`, `xcr-sdk`, `xcr-wallet`). Independent external audits have not yet been completed.
 
-This document records how quantum computing affects Credits (`XCR`), what we found when we
-checked the claims against the code, and the decisions we made, including *why* each one was
-made this way for now. Update it whenever any item below changes status.
+> [!IMPORTANT]
+> **Executive Summary — Post-Quantum Defense from Day One**
+> - **Hybrid security at Mainnet genesis (`2027-01-01T00:00:00Z`):** Every account, validator vote, multisig policy, P2P network connection, and stealth address combines classical cryptography with NIST post-quantum standards (**ML-DSA-65** / FIPS 204 and **ML-KEM-768** / FIPS 203). Breaking any of them requires breaking *both* classical elliptic-curve cryptography and the NIST post-quantum standard.
+> - **Zero migration debt & hash-based privacy:** The quantum-safe STARK shielded pool (item 14, Suite `0x02` SHA3-384 STARKs, 60-bit range checks, native-only `asset_id == ZERO`, turnstile, and `CleanSet` `XCS3`), `association_set_air` STARK proofs (`CleanOriginProof`), and active account key rotation (`KeyRotationRules::DEPLOYMENT`, durable FORS escape keys, `ReplaceEscapeKey`, and stateless `SLH-DSA-256s` guardian keys) all ship **enabled at Mainnet genesis (`shielded_pool_deposits: true`)**. The original non-quantum-safe RingCT pool was removed on 1 December 2026.
+> - **Remaining pre-release steps:** Desktop and node update manifests (`DesktopUpdateManifest` V3, `NodeReleaseManifest`) require a hybrid Schnorr + ML-DSA-65 signature (or `k`-of-`n` `HybridMultisig` policy) alongside the pinned classical key; pinning the release authority (`OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` in `xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire/authority.rs`, re-exported by `xcr-release`) is the remaining operator step (item 15). Independent external audits remain pending.
 
-**In brief.** From launch, every account, validator vote, multisig account, network connection
-and stealth address combines classical cryptography with NIST's post-quantum standards
-(ML-DSA-65 and ML-KEM-768), so breaking one of them needs both a quantum computer and a break of
-the new standards. The shielded pool uses hash-based STARKs; the original RingCT pool, which
-was not quantum-safe, was removed before genesis (1 December 2026). Desktop and node update
-manifests require a hybrid Schnorr + ML-DSA-65 signature alongside the pinned classical release
-key; pinning the hybrid release key is the remaining operator step. Account key rotation
-(§8, item 9) ships active from Mainnet genesis under `KeyRotationRules::DEPLOYMENT`, together
-with durable FORS escape keys, `ReplaceEscapeKey`, and stateless `SLH-DSA-256s` guardian keys.
-Nothing here has been externally audited yet.
+This document records how quantum computing affects Credits (`XCR`), what we found when we checked the claims against the code, and the engineering decisions we made—including *why* each one was made this way. Update it whenever any item below changes status.
 
-**Where to look:** the inventory of every component (§2), bugs found along the way (§3), the
-decisions and their reasons (§5), sizes (§7), accepted limitations (§8), and the status and
-write-up of every work item (§9).
+### Reader Navigation
+
+| Audience | What you need to know | Recommended sections |
+| :--- | :--- | :--- |
+| **Non-technical & financial executives** | High-level quantum threat model, what is protected at launch, accepted trade-offs, and remaining pre-launch steps | [§1 Threat model](#1-threat-model) · [§5 Decisions](#5-decisions) · [§8 Known limitations](#8-known-limitations-were-accepting-for-now) |
+| **Security architects & auditors** | Component-by-component inventory, classical bugs found & fixed, size/bandwidth overhead, and work-item status | [§2 Current inventory](#2-current-inventory) · [§3 Issues found](#3-issues-found-that-need-fixing-regardless-of-quantum) · [§4 Corrections](#4-corrections-to-the-initial-assessment) · [§7 Size reference](#7-size-reference) |
+| **Cryptographers & protocol engineers** | Hybrid handshake flights, STARK proven soundness bounds, NIST CAVP/ACVP vector coverage, and crate-level implementation details | [§6 Component plan](#6-component-plan) · [§9 Work order and status](#9-work-order-and-status) · [§10 References](#10-references) |
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/post-quantum-defense-matrix-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/post-quantum-defense-matrix-light.svg" />
+    <img src="../assets/diagrams/post-quantum-defense-matrix-dark.svg" alt="Credits (XCR) post-quantum defense matrix mapping accounts, validator votes, P2P transport, stealth addresses, multisig, shielded pool STARKs, and release signing to their classical and post-quantum primitives" width="100%" />
+  </picture>
+</p>
 
 ---
 
@@ -46,7 +51,7 @@ which transaction.
 |---|---|---|---|
 | Account signatures | `xcr-crypto/src/hybrid.rs` | Hybrid Schnorr + ML-DSA-65 (`HybridSchnorr25519MlDsa65`, enforcing `EdwardsPoint::is_prime_order()` on key bundles); mainnet accepts only hybrid and hybrid-multisig accounts | Quantum-resistant (item 6). The classical `AccountSchnorr25519` and `Ed25519` schemes remain for legacy testnet keys only |
 | Vault guardian keys (`WotsPlusMerkle`) | `xcr-crypto`, `xcr-contracts`, `xcr-sdk`, `xcr-node` (`xcr-ledger-executor`) | WOTS+ / Merkle (hash-based), 1,024 signatures per key; registered on the network by the hybrid account key; stateless hybrid guardian keys also supported (`CLAIM-SAFE-20`) | Quantum-resistant. Key reuse **fixed** (§3.1); fresh keys for restored wallets (item 12) |
-| P2P transport handshake | `xcr-crypto/src/hybrid_handshake.rs` | 4x X25519 plus ML-KEM-768; both peers prove a hybrid (Schnorr + ML-DSA-65) identity over the whole transcript (handshake version 2, §6.4) | Quantum-resistant (item 8) |
+| P2P transport handshake | `xcr-crypto/src/hybrid_handshake.rs` | 4x X25519 plus ML-KEM-768/1024; V3 / agile V4 handshake (`HANDSHAKE_VERSION_V4`, supporting `ML-KEM-768`/`1024` × `Hybrid65`/`87`/`SLH-DSA-256s`) proving hybrid identities over the full transcript, paired with `XQF3` authenticated fragmentation (§6.4) | Quantum-resistant (item 8) |
 | Session encryption | `xcr-crypto/src/chacha20poly1305.rs`, `xcr-crypto/src/session_cipher.rs` | ChaCha20-Poly1305 (RFC 8439) with 256-bit keys | Safe (Grover only: 128-bit post-quantum security) |
 | Stealth addresses | `xcr-crypto` | X25519 plus ML-KEM-768, hybrid claim signature (`address/private:`) | Quantum-resistant (item 9). Outputs become linkable once claimed |
 | Threshold custody | `xcr-crypto/src/multisig.rs`, `xcr-sdk/src/multisig.rs` | k-of-n multisig of hybrid signatures (FROST removed) | Quantum-resistant (item 10, §6.6) |
@@ -211,11 +216,12 @@ only replaced, so the software now recognises them and moves people off them:
    version-marked classical authentication key (`595bf972fe2a…`), stored strictly offline
    with an air-gapped 24-word paper backup, and `OFFICIAL_RELEASE_CLASSICAL_PUBKEY_HEX` pins it. The
    handover release, build 117 (`0.4.117.696abc1`), rotated installed apps off the pre-CSPRNG key.
-2. **Validators: replaced 2026-11-30.** All three seed validators run build 119
-   (`0.4.119.00c561c`, the release workflow's Linux build). Each mainnet node earns into a fresh,
-   version-marked `node.wallet` backed up offline with a 24-word recovery phrase (the earlier
-   standby wallet held nothing, as mainnet hasn't launched), and every node replaced its own
-   transport/validator identity. Practice-network nodes only warn on unmarked wallets, and test
+2. **Validators: replaced 2026-11-30 (historical testnet note).** During the 2026-11-30 pre-launch testnet transition, the three early testnet validators rotated to build 119
+   (`0.4.119.00c561c`, the release workflow's Linux build), each earning into a fresh,
+   version-marked `node.wallet` backed up offline with a 24-word recovery phrase and replacing its
+   transport/validator identity. Shipping builds use a strictly zero-seeding discovery stack
+   (LAN broadcast + dual-stack sharded Mainline DHT with persisted `dht_routers.bin`, zero
+   hardcoded seed servers). Practice-network nodes only warn on unmarked wallets, and test
    coins can be moved with `xcr-cli move-wallet`.
 3. **Gateway wallet: nothing to do.** The public gateway runs in explorer mode, which holds no
    wallet.
@@ -294,21 +300,24 @@ to resend a 2 KB public key with every transaction.
 
 ### D5. Keep mainnet genesis at 2027-01-01
 
-**Confirmed (December 2026).** 1 January 2027 at 00:00 UTC is the official Mainnet launch. The
-code holds it as the genesis lock, `MAINNET_GENESIS_UNIX` (2027-01-01T00:00:00Z), before which
-Epoch 0 cannot start, with the chain ID `xcr-mainnet-2027`. Mainnet may launch earlier if the
-network is ready; the launch release would then move the constant and pin the Bitcoin
-checkpoint to match. The split below records what
-the original decision required before genesis; all of it is done (§9).
+**Confirmed (December 2026).** 1 January 2027 at 00:00 UTC is the permanently fixed Mainnet launch.
+The code holds it as the immutable genesis lock, `MAINNET_GENESIS_UNIX` (`1_798_761_600`,
+`2027-01-01T00:00:00Z`), before which Epoch 0 cannot start, with the chain ID `xcr-mainnet-2027`
+and its pinned Bitcoin checkpoint. Once Mainnet starts at Epoch 0, `xcr-protocol` Mainnet rules
+freeze permanently: `check_frozen_mainnet_constitution_report` rejects any post-launch
+`RuleSchedule` mutation or `PauseModule` entry on Mainnet, and `Activation::Fixed` is
+unconditionally forbidden on Mainnet (applicable only to testnet and devnet). All pre-genesis
+and post-quantum milestones below (validator votes, transport handshake, stealth outputs,
+multisig, and the STARK shielded pool) were completed before launch and ship enabled at Mainnet
+Epoch 0 (§9).
 
-**Consequence: work is split by what genesis actually locks in.**
-- **Must land before genesis:** anything that decides **who can spend funds**, meaning items
-  4–6 (Keccak, ML-DSA-65, hybrid accounts and addresses). If accounts launch with
-  Curve25519-only spending, D1's whole reason ("no later switchover") is lost.
-- **Can follow through normal protocol upgrades** (after genesis, compute-signalled deployments;
-  see [UPGRADES.md](UPGRADES.md)): validator vote format (§6.3), transport
-  handshake (§6.4), stealth output format (§6.5), multisig (§6.6), and the shielded-pool
-  turnstile (§6.7). None of these strands user funds behind an old key type:
+**Historical split (all items below shipped before genesis):**
+- **Genesis-critical spending rules:** anything that decides **who can spend funds**, meaning items
+  4–6 (Keccak, ML-DSA-65, hybrid accounts and addresses). If accounts launched with
+  Curve25519-only spending, D1's whole reason ("no later switchover") would be lost.
+- **Completed alongside genesis (no post-launch Mainnet rule mutation needed):** validator vote
+  format (§6.3), transport handshake (§6.4), stealth output format (§6.5), multisig (§6.6), and
+  the STARK shielded pool with turnstile (§6.7) all shipped prior to Mainnet Epoch 0:
   - Validator keys rotate each epoch.
   - The transport isn't on-chain state.
   - New stealth and multisig formats can be added alongside the old ones.
@@ -437,6 +446,10 @@ advance, and still favours those doing more work. Rewards stay with every miner.
     from `node_identity.bin` as before.
   - **Wire change:** nodes on version 1 and version 2 can't connect to each other, so a
     network upgrades together.
+- **Handshake V3 and agile V4 (`HANDSHAKE_VERSION_V4`) + `XQF3` authenticated fragmentation:**
+  shipping nodes extend the four-flight transcript-authenticated design to V3 / agile V4
+  (`HANDSHAKE_VERSION_V4`), negotiating `ML-KEM-768`/`1024` × `Hybrid65`/`87`/`SLH-DSA-256s`
+  suites over `XQF3` authenticated fragmentation (`MAX_FRAGMENTED_PACKET_BYTES = 4 MiB`).
 - **Session encryption is ChaCha20-Poly1305 (2026-11-30).** The session cipher used a
   SHA-256 keystream with a separate SHA-256 MAC, which ran at 73 MB/s and was most of a node's
   main-loop time under load. It is now ChaCha20-Poly1305 (RFC 8439,
@@ -524,8 +537,10 @@ advance, and still favours those doing more work. Rewards stay with every miner.
   5. **Ledger and wallets (2026-11-30):** the pool runs on the ledger (alongside the old one
      until that was removed), with
      shield, private send and unshield transactions, node verification, WAL persistence,
-     gossip, CLI wallet commands and viewing-key audits. **`xcr-stark` has not had an
-     external audit**, so Mainnet launches with pool deposits closed
+     gossip, CLI wallet commands and viewing-key audits. **`xcr-stark` has not yet had an
+     independent external audit** (which remains recommended); the shielded pool ships
+     **enabled from Mainnet Epoch 0** (`shielded_pool_deposits: true`), protected by
+     Suite `0x02` SHA3-384 STARKs, the turnstile, and `CleanSet` (`XCS3`)
      ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3).
 
 ### 6.8 Hashing and symmetric encryption
@@ -569,7 +584,7 @@ advance, and still favours those doing more work. Rewards stay with every miner.
    requiring every official NIST test vector to pass.
 7. ~~**Restored wallets can't sign guardian authorizations.**~~ Resolved by item 12 (1 December
    2026): a restored wallet registers a fresh guardian key. What remains: a replacement takes
-   over **24 hours** after it is registered, and until then the key it replaces stays in force.
+   over **7 days (604,800 seconds)** (`GUARDIAN_ROTATION_DELAY_SECS`) after it is registered, and until then the key it replaces stays in force.
    That includes a lost or stolen key. The wait is deliberate: someone who steals the 24 words
    can't swap the guardian without the owner's apps showing it first. A stolen guardian key on
    its own can neither register a replacement nor stop one.
@@ -688,10 +703,11 @@ add test coverage at no extra risk.
      bundle only on the first spend (nonce 0). **This changes the contract RPC wire format:**
      testnet nodes and wallets must upgrade together.
   3. **Transport and sync (done 2026-11-29):** `DatagramEndpoint` splits any encoded packet
-     larger than 1,200 bytes into `XQF1` fragment datagrams (since 2026-12-04 `XQF2`, which carry a
-     return-routability cookie: SECURITY.md §2) and reassembles them before
-     decoding, so 3.4–5.4 KB hybrid transactions (and anything up to 64 KB at the time; 128 KiB
-     since item 10) no longer depend on IP fragmentation. Small packets are sent exactly as before; retransmission and ACKs work on
+     larger than 1,200 bytes into `XQF1` fragment datagrams (upgraded to `XQF2` with a
+     return-routability cookie on 2026-12-04, and to `XQF3` authenticated fragmentation in
+     shipping builds: SECURITY.md §2) and reassembles them before
+     decoding, so 3.4–5.4 KB hybrid transactions (and large PQ payloads up to
+     `MAX_FRAGMENTED_PACKET_BYTES = 4 MiB`, grown from 64 KiB and 128 KiB) no longer depend on IP fragmentation. Small packets are sent exactly as before; retransmission and ACKs work on
      whole packets. Reassembly is bounded (8 incomplete messages per sender, a 5 s
      timeout, and separate pools of 192 for known peers and 64 for unknown senders) and fragments are only trusted after the reassembled
      packet passes its `WireFrame` tag and, for P2P, its AEAD. WAN catch-up sync now carries
@@ -769,7 +785,9 @@ with no dependencies, for all three parameter sets (Credits uses ML-KEM-768).
 - **Hybrid handshake:** the initiator sends a fresh ML-KEM-768 encapsulation key in `Init`;
   the responder answers with a ciphertext in `Resp`. (With the validator signatures added
   later, the flights were 6,674 and 6,578 bytes; they were 129 bytes each before item 8.
-  Handshake version 2, §6.4, now sends the keys first and the identity proofs after.) The
+  Handshake version 2, §6.4, moved to keys first and identity proofs after, and shipping builds
+  support the V3 / agile V4 handshake `HANDSHAKE_VERSION_V4` across `ML-KEM-768`/`1024` ×
+  `Hybrid65`/`87`/`SLH-DSA-256s` over `XQF3` authenticated fragmentation.) The
   ML-KEM secret is mixed with all four X25519 results over the whole transcript, so a session
   key stays secret unless both are broken. Invalid encapsulation keys are refused at parse time
   and tampered ciphertexts fail key confirmation. Flights above one datagram are fragmented by
@@ -792,9 +810,10 @@ with no dependencies, for all three parameter sets (Credits uses ML-KEM-768).
 - **Claims:** the recipient signs with the hybrid spend key; the 5,359-byte signature embeds
   its key bundle, so nodes check it against the 32-byte spend commitment. The sender, who knows
   the output secret, still can't claim.
-- **Wire and storage:** announcement RPCs, gossip and output listings carry the ciphertext
+- **Wire and storage:** announcement RPCs, gossip (`GossipStealthOutputV3`) and output listings carry the ciphertext
   (refused unless exactly 1,088 bytes); claims carry the hybrid signature. Nodes store
-  announcements in a new `stealth_outputs_v2.bin` with fixed 1,153-byte records, so older files
+  announcements in `stealth_outputs_v2.bin` (fixed 1,153-byte records) paired with
+  `stealth_headers.idx` and `stealth_v3_meta.bin` (`MAX_STEALTH_CANDIDATES_PER_UTXO = 4`), so older files
   are never misread. Handles now hold a full `address/private:` address (the limit was 200
   characters; the WAL now stores its length in two bytes).
 - **Tests:** unlinkability, tampering with either half of the key exchange, URI parsing and
@@ -854,7 +873,8 @@ with no dependencies, for all three parameter sets (Credits uses ML-KEM-768).
   CLI commands and the gateway's `/api/frost/split` are removed.
 - **Transport:** a finality commit carries a quorum certificate (about 51 KB) and the
   transaction, so an 8-member spend (up to 43,164 bytes) could exceed 64 KiB. The fragmented
-  packet limit is now 128 KiB, and the reassembly memory cap is 8 MiB.
+  packet limit was raised to 128 KiB in item 10 and is now `MAX_FRAGMENTED_PACKET_BYTES = 4 MiB`
+  over `XQF3` authenticated fragmentation, with a bounded reassembly memory cap.
 - **Tests:** `xcr-crypto/tests/multisig.rs` covers policy rules, canonical encoding, any k of n
   in any order, too few shares, the same member twice, a share under another member's index,
   out-of-order shares, a weaker policy over the same members, replay across accounts, scheme
@@ -882,7 +902,7 @@ as run 3.
   guardian key can't replace the guardian**. Generations only go up by one, so an old
   registration can't be replayed, and a key that was ever registered for the account can't come
   back.
-- **When a key is in force:** an account's first key at once; a replacement **24 hours** after
+- **When a key is in force:** an account's first key at once; a replacement **7 days (604,800 seconds)** after
   it is registered (`GUARDIAN_ROTATION_DELAY_SECS`), with the old key in force until then. A
   replacement sent while another one waits supersedes it, and the waiting one never takes
   over. The network keeps the latest key and the one before it, so a verifier needs nothing
@@ -905,15 +925,18 @@ as run 3.
   a real-daemon test (`xcr-cli/tests/guardian_daemon.rs`) where a restored wallet is
   refused, registers a fresh key, waits, and then signs a recovery that verifies while the old
   key's no longer does.
-- **Known limit:** the old key stays in force for 24 hours after a replacement is registered
+- **Known limit:** the old key stays in force for 7 days (604,800 seconds) (`GUARDIAN_ROTATION_DELAY_SECS`) after a replacement is registered
   (§8, item 7). The original seed-derived guardian key of `CreditWallet` (`XCR.WALLET.PQ_GUARDIAN.V1`)
   was never registered on the network; registered keys are the ones that count from now on.
 
 **Item 14 (stages 1-5 done 2026-11-30):** `crates/proofs/xcr-stark` (with application circuits in `crates/proofs/xcr-stark-circuits`) is a zero-dependency STARK prover and
 verifier, the base of the quantum-safe shielded pool (§6.7).
 - **Construction:** Goldilocks field (`p = 2^64 - 2^32 + 1`) for the trace, its cubic extension
-  (192 bits) for every challenge, SHA-256 Merkle commitments, a SHA-256 Fiat-Shamir transcript,
-  DEEP-ALI composition and an FRI low-degree test, with proof-of-work grinding.
+  (192 bits) for every challenge, Suite `0x01` (SHA-256 Merkle commitments & Fiat-Shamir,
+  `MAX_POOL_TX_BYTES = 100 KiB`) and Suite `0x02` (SHA3-384, 48 queries,
+  `MAX_POOL_TX_BYTES_PQ128 = 256 KiB`) across agile Suites `0x01`–`0x05`, DEEP-ALI composition,
+  and an FRI low-degree test with proof-of-work grinding (plus V3 note `out_ciphertext` up to
+  `MAX_OUT_CIPHERTEXT_BYTES = 2,352` bytes for OVK/OMR).
   Statements are AIRs with transition and boundary constraints and public periodic columns.
 - **Zero knowledge:** random rows pad the trace, as many as the values revealed per column.
   The composition chunks carry random masks that cancel in their sum, and a committed random
@@ -954,10 +977,13 @@ verifier, the base of the quantum-safe shielded pool (§6.7).
   siblings, `default_parameters_have_100_proven_bits`). Hash collision resistance (SHA-256) is
   a separate assumption and not part of these numbers. Prover and verifier bind the statement,
   public inputs and parameters; parameters are never read from a proof.
-- **Proof sizes under the proven parameters:** the largest pool transaction (two inputs, two
+- **Proof sizes under the proven parameters:** the largest Suite `0x01` pool transaction (two inputs, two
   outputs with full 512-byte memos, a hybrid-signed deposit and a withdrawal) went from
-  61,253 bytes (proof 52,269) to **81,437 bytes (proof 72,453)**, inside the 100 KiB
-  `MAX_POOL_TX_BYTES` / `MAX_PQ_POOL_TX_BYTES` limit and its gossip frame; a test
+  61,253 bytes (proof 52,269) to **81,437 bytes (proof 72,453)**, inside the `100 KiB`
+  `MAX_POOL_TX_BYTES` Suite `0x01` limit (`MAX_PQ_POOL_TX_BYTES = 160 KiB` for extended legacy PQ
+  pool envelopes; Suite `0x02` SHA3-384 with 48 queries uses `MAX_POOL_TX_BYTES_PQ128 = 256 KiB`
+  across Suites `0x01`–`0x05`, with `MAX_OUT_CIPHERTEXT_BYTES = 2,352` for OVK/OMR outputs) and
+  the `MAX_GOSSIPED_CONTRACT_RPC_BYTES = 768 KiB` gossip frame; a test
   (`the_largest_pool_transaction_fits_the_size_limit`) keeps it under 90% of the limit. Proving
   takes about twice as long (twice the evaluation domain): about 0.33 s instead of 0.17 s for
   that transaction in the optimised test build; verifying stays about 2 ms. Proofs made with the
@@ -982,8 +1008,8 @@ verifier, the base of the quantum-safe shielded pool (§6.7).
   | 4,096 rows x 24 columns | 62 KB | 0.63 s | 1.2 ms |
   | 8,192 rows x 32 columns | 72 KB | 1.3 s | 1.1 ms |
 
-  About 0.3 s of each proving time is the 20-bit proof of work. Every size fits one 128 KiB
-  packet. (Measured with the stage-2 parameters, blowup 16 and 27 queries; see the proven
+  About 0.3 s of each proving time is the 20-bit proof of work. Every size fits comfortably inside
+  the `MAX_FRAGMENTED_PACKET_BYTES = 4 MiB` (`XQF3`) packet limit (128 KiB at stage 2). (Measured with the stage-2 parameters, blowup 16 and 27 queries; see the proven
   parameters above for today's pool sizes.)
 - **Stage 3, the RPO hash (2026-11-30):** `xcr-stark/src/rpo.rs` is Rescue-Prime Optimized exactly as
   specified and used by Polygon Miden: a 12-element state (rate 8, capacity 4), 7 rounds,
@@ -1088,7 +1114,9 @@ verifier, the base of the quantum-safe shielded pool (§6.7).
     or 96 KiB a page) and `CheckPqNullifiers` (69, up to 64).
   - **Fixed along the way:** peers dropped any gossiped contract RPC over 800 bytes, which
     meant every hybrid-signed contract RPC (3.4-5.4 KB of signature) never reached other
-    nodes. The cap is now 101 KiB.
+    nodes. The cap was raised to 101 KiB in stage 5 and is now
+    `MAX_GOSSIPED_CONTRACT_RPC_BYTES = 768 KiB` (covering Suite `0x02`
+    `MAX_POOL_TX_BYTES_PQ128 = 256 KiB` and agile PQ Suites `0x01`–`0x05`).
   - **Wallet** (`xcr-wallet/src/pq_wallet.rs`): pool keys derive from the wallet seed, separate
     from its Account keys. Scanning downloads every note and rebuilds the tree locally, so the
     node never learns which notes are the wallet's. It checks the rebuilt root against the
@@ -1165,9 +1193,10 @@ verifier, the base of the quantum-safe shielded pool (§6.7).
     - Note pages hold up to 64 notes or 96 KiB.
     - Trial decryption runs on every core.
   - **Not yet:**
-    - An **external audit** of the STARK, the circuit and the pool. Until one signs off,
-      Mainnet accepts no deposits into the pool; a signalled rule entry opens them afterwards
-      ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3).
+    - An independent **external audit** of the STARK, the circuit and the pool remains
+      recommended. Under the permanently frozen Mainnet rules, Mainnet ships with
+      `shielded_pool_deposits: true` enabled from Epoch 0, protected by Suite `0x02` SHA3-384
+      STARKs, the turnstile, and `CleanSet` (`XCS3`) ([ZK_COMPLIANCE.md](ZK_COMPLIANCE.md) §3).
     - Mobile, desktop and gateway screens (CLI only so far).
     - Light-wallet scanning: a wallet's first scan downloads every note; later scans download only new ones, from an encrypted scan cache ([CODE_EFFICIENCY_AND_QUALITY.md](CODE_EFFICIENCY_AND_QUALITY.md) §4.3).
 
@@ -1182,7 +1211,7 @@ verifier, the base of the quantum-safe shielded pool (§6.7).
   optional, that attacker only had to leave it out, or sign with a hybrid key of their own.
   Signed updates are the channel most nodes receive upgrades through, including protocol version
   and required-by-epoch metadata ([UPGRADES.md](UPGRADES.md)).
-- **Implemented (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs`, re-exported by `xcr-release/src/release_authority.rs`, `desktop_update.rs`, `node_update.rs`):**
+- **Implemented (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire/authority.rs`, re-exported by `xcr-release/src/release_authority.rs`, `desktop_update.rs`, `node_update.rs`):**
   one `ReleaseAuthority` holds the classical key and one pinned quantum-safe key, either a single
   `HybridSchnorr25519MlDsa65` key or a `k`-of-`n` `HybridMultisig` policy. A desktop or node
   manifest verifies only if its classical signatures are valid **and** it carries a signature

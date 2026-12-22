@@ -4,57 +4,43 @@
 
 **Applies to:** `core-0.5.7` · **Last updated:** 20 December 2026
 
-> **Frozen Mainnet Protocol Invariant:** Mainnet (`xcr-mainnet-2027`) ships with all protocol
-> features enabled at Epoch 0, and `xcr-protocol` locks permanently read-only before launch.
-> `Activation::Fixed`, `Activation::PauseModule`, Mainnet `RuleSchedule` mutations, and Mainnet
-> `protocol_version` changes are forbidden on Mainnet (`check_frozen_mainnet_constitution_report`
-> in `xcr-epoch-kernel` and `check_frozen_mainnet_release` in `xcr-wire-protocol`). Post-launch
-> Mainnet releases are strictly **Tier 1** client/gateway releases or **Tier 2** signed
-> node-binary updates (`xcr-core` / `xcr-console`) carrying identical consensus rules. The
-> `RuleSchedule` activation mechanics in §1–§4 apply to pre-launch development and non-Mainnet
-> schedules (`TestnetBeta`, `LocalDevnet`, or custom test schedules).
+> [!IMPORTANT]
+> **Executive summary — Frozen Mainnet Protocol Invariant:** Mainnet (`xcr-mainnet-2027`, launching **`2027-01-01T00:00:00Z`**, `MAINNET_GENESIS_UNIX = 1_798_761_600`) ships with all protocol features enabled at Epoch 0, and `xcr-protocol` locks permanently read-only before launch. `Activation::Fixed`, `Activation::PauseModule`, Mainnet `RuleSchedule` mutations, and Mainnet `protocol_version` changes are forbidden on Mainnet (`check_frozen_mainnet_constitution_report` in `xcr-epoch-kernel` and `check_frozen_mainnet_release` in `xcr-wire-protocol`). Post-launch Mainnet releases are strictly **Tier 1** client/gateway releases or **Tier 2** signed node-binary updates (`xcr-core` / `xcr-console`) carrying identical consensus rules. The `RuleSchedule` activation mechanics in §1–§4 apply to pre-launch development and non-Mainnet schedules (`TestnetBeta`, `LocalDevnet`, or custom test schedules).
 
-**Status.** The rule schedule, compute signalling (`SetSignalTally`), two-sided holder consent
-(`holder_signal` / `SetHolderTally`), and the peer-to-peer node updater are implemented and
-tested. The release authority (`OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` — currently empty `""`,
-accepting either a solo pinned hybrid launch key `04...` until custodians are added or a
-`k`-of-`n` policy `05...`) must be pinned before Mainnet self-updates activate (§7, §11). §9
-says exactly what works today.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/governance-upgrade-pipeline-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/governance-upgrade-pipeline-light.svg" />
+    <img src="../assets/diagrams/governance-upgrade-pipeline-dark.svg" alt="Credits (XCR) governance and self-update pipeline showing frozen Mainnet consensus, reproducible builds, Phase 1 to Phase 2 handover, and five-gate node verification" width="100%" />
+  </picture>
+</p>
 
-**Mainnet launch.** Mainnet (`xcr-mainnet-2027`) launches at **`2027-01-01T00:00:00Z`**
-(`MAINNET_GENESIS_UNIX = 1_798_761_600`), anchored to a Bitcoin genesis checkpoint pinned 12–72 hours
-before launch. Where this document shows calendar dates, they are worked examples counted from
-1 January 2027.
+### 5-gate self-update safeguards at a glance
 
-This document explains the Frozen Mainnet Protocol Invariant, how signed node-binary updates
-roll out after launch, how non-Mainnet rule schedules activate, which rules can never change,
-and what node operators need to do. For the file-level map of what freezes at launch across all
-13 repositories — including consensus-critical code outside `xcr-protocol`, wire/upgrade/custody
-boundaries, and the six standardized source-comment tags — see
-[POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md).
+Every running node enforces these five autonomous gates before and after installing a node-binary update (§12). No signature or compute vote can bypass them:
 
-**In brief.**
-- **Mainnet consensus rules freeze permanently at Epoch 0.** `xcr-protocol` is read-only after
-  launch, `Activation::Fixed` and Mainnet `RuleSchedule` mutations are forbidden on Mainnet, and
-  post-launch Mainnet updates are Tier 1 client/gateway releases or Tier 2 signed node-binary
-  updates.
-- On non-Mainnet schedules, nobody holds an upgrade key: a rule changes only when a release
-  defines it **and** at least **85% of compute** signals for it over **30 days**, followed by
-  **30 days** of grace (with fixed-epoch activation restricted strictly to non-Mainnet
-  consensus-bug fixes).
-- The emission schedule, the 0% premine, and the absence of any freeze or clawback can never
-  change.
-- Mainnet has no coin-weighted voting on parameters. The practice network keeps advisory
-  **polls**, which record opinion and change no rule.
-- Software that is too old says so and refuses what it doesn't understand. It never quietly
-  drops or misreads newer data.
-- **Upgrades can't touch the money** (§12). The running node checks every updated version against the
-  money rules (`--constitution-report`, enforcing `check_frozen_mainnet_constitution_report` on
-  Mainnet) and refuses one that changes them, whoever signed it and however the vote went;
-  runs it in a shadow on live traffic before switching (`--shadow-replay`); returns to the previous updated version by
-  itself if the network gets slower; and installs nothing without a public notice period. Coin
-  holders can refuse a rule change privately, never start one (two-sided holder consent ships
-  active from Mainnet genesis alongside the open shielded pool, and the node safeguards run today).
+| Gate | Mechanism | What it verifies or enforces |
+| :--- | :--- | :--- |
+| **1. Constitutional money-rule check** | `--constitution-report` + sealed money guard | Verifies emission across 4,096 epochs, 64 fee splits, money-creation refusals, pool turnstile, and Frozen Mainnet invariance; refuses any violation before install |
+| **2. Live shadow replay** | `--shadow-replay` (low-priority isolated process) | Replays the node's own WAL read-only for **1,440 consecutive agreeing seals** (1 day of live traffic; 60–1,440 with `required_by_epoch`); rejects on any state-root or money-total mismatch, socket open, or 10-minute silence |
+| **3. Two-sided holder consent** | `holder_signal` STARK + `SetHolderTally` | Private ZK proofs over shielded notes unspent 30 days before signalling; holders can veto a signalled change (`no > yes` and `no >= 10%` of snapshot pool value) without revealing identity, never initiate one |
+| **4. Automatic rollback** | Health watch (`xcr-console.prev` + `update_boot_guard.txt`) | Restores `xcr-console.prev` automatically if the new binary fails to start twice, seals slow by >1.5× and +30 s, confirmations slow by >2× and +0.5 s, or no seal arrives for 10 minutes |
+| **5. Public notice & rollout waves** | Canary waves (1% → 9% → 90%) + countdown | Enforces shadow-run wait, rollout wave spacing, 30-day grace (or 24-hour unanimous `n`-of-`n` emergency grace), and public countdown via `xcr-cli node-update-status` |
+
+### Status and launch anchor
+
+- **Implementation status:** The rule schedule, compute signalling (`SetSignalTally`), two-sided holder consent (`holder_signal` / `SetHolderTally`), and the peer-to-peer node updater are implemented and tested. The release authority (`OFFICIAL_RELEASE_AUTHORITY_KEY_HEX` — currently empty `""`, accepting either a solo pinned hybrid launch key `04...` until custodians are added or a `k`-of-`n` policy `05...`) must be pinned before Mainnet self-updates activate (§7, §11). §9 details exactly what works today.
+- **Mainnet launch anchor:** Mainnet (`xcr-mainnet-2027`) launches at **`2027-01-01T00:00:00Z`** (`MAINNET_GENESIS_UNIX = 1_798_761_600`), anchored to a Bitcoin genesis checkpoint pinned 12–72 hours before launch. Where this document shows calendar dates, they are worked examples counted from 1 January 2027.
+- **File-level boundary map:** For the complete map of what freezes at launch across all 13 repositories — including consensus-critical code outside `xcr-protocol`, wire/upgrade/custody boundaries, and the six standardized source-comment tags — see [POST_LAUNCH_CHANGE_BOUNDARIES.md](POST_LAUNCH_CHANGE_BOUNDARIES.md).
+
+### In brief
+
+- **Mainnet consensus rules freeze permanently at Epoch 0.** `xcr-protocol` is read-only after launch, `Activation::Fixed` and Mainnet `RuleSchedule` mutations are forbidden on Mainnet, and post-launch Mainnet updates are Tier 1 client/gateway releases or Tier 2 signed node-binary updates.
+- **Non-Mainnet signalled activation.** On non-Mainnet schedules, nobody holds an upgrade key: a rule changes only when a release defines it **and** at least **85% of compute** signals for it over **30 days**, followed by **30 days** of grace (with fixed-epoch activation restricted strictly to non-Mainnet consensus-bug fixes).
+- **Constitutional floor.** The emission schedule, the 0% premine, and the absence of any freeze or clawback can never change.
+- **No coin-weighted parameter voting on Mainnet.** Mainnet has no coin-weighted voting on parameters. The practice network keeps advisory **polls**, which record opinion and change no rule.
+- **Fail-closed forward compatibility.** Software that is too old says so and refuses what it doesn't understand. It never quietly drops or misreads newer data.
+- **Upgrades can't touch the money (§12).** The running node checks every updated version against the money rules (`--constitution-report`, enforcing `check_frozen_mainnet_constitution_report` on Mainnet) and refuses one that changes them, whoever signed it and however the vote went; runs it in a shadow on live traffic before switching (`--shadow-replay`); returns to the previous updated version by itself if the network gets slower; and installs nothing without a public notice period. Coin holders can refuse a rule change privately, never start one (two-sided holder consent ships active from Mainnet genesis alongside the open shielded pool, and the node safeguards run today).
 
 ---
 

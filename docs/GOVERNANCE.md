@@ -4,56 +4,49 @@
 
 **Applies to:** `core-0.5.7` and all `xcr-org` repositories · **Last updated:** 20 December 2026
 
-**Status.** Under the **Frozen Mainnet Protocol Invariant**, `xcr-protocol` locks permanently read-only before Mainnet Epoch 0 (`Activation::Fixed` and Mainnet `RuleSchedule` mutations are forbidden on Mainnet; post-launch Mainnet updates are strictly Tier 1 client/gateway releases or Tier 2 signed node-binary updates). This is the agreed process for evolving Credits releases and non-Mainnet schedules. Parts of it are in force today and parts are not active yet:
+> [!IMPORTANT]
+> **Executive summary:** Under the **Frozen Mainnet Protocol Invariant**, `xcr-protocol` locks permanently read-only before Mainnet Epoch 0 (`Activation::Fixed` and Mainnet `RuleSchedule` mutations are forbidden on Mainnet). Post-launch Mainnet updates are strictly **Tier 1** client/gateway releases or **Tier 2** signed node-binary updates verified by five autonomous node safeguards (§8, [UPGRADES.md](UPGRADES.md) §12). Release authority progresses one-way from **Phase 1 (`Keyholders`)** to permanent, keyholder-free **Phase 2 (`Network`)** governed by 85% reproducible-build compute signalling.
 
-- **In force:** improvement proposals (§3), the branch and tag names (§5), the release order in
-  [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) and the private security route (§9),
-  which every website also publishes in its `security.txt`.
-- **Not active yet:** branch protection on `main` and `release/*` (signed commits, green CI,
-  two approvals, code-owner review). Until it is switched on, the maintainer commits directly to
-  `main`. §10 lists the exact GitHub settings that switch it on.
-- **In force since December 2026:** reproducible builds checked by listed builders (§7,
-  [REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md)), and the release rule (§8,
-  [UPGRADES.md](UPGRADES.md) §11): in Phase 1 (`ReleaseAuthorityPhase::Keyholders`), the keys
-  decide when an update can be sent — while a node's window is too small or too concentrated, it
-  installs after the shadow run and compute cannot veto, and once full and broad it installs only
-  with 85% of compute, grace, and a passing shadow run; upon ledger handover or 5-year custodian
-  inactivity sunset, governance transitions permanently into keyholder-free Phase 2
-  (`ReleaseAuthorityPhase::Network`).
-- **In force since December 2026:** all five safeguards that keep any upgrade away from the money
-  (§8, [UPGRADES.md](UPGRADES.md) §12): the money-rule check (`--constitution-report`), the
-  shadow run (`--shadow-replay`), private holder consent (`holder_signal` / `SetHolderTally`,
-  active from Mainnet genesis alongside the open shielded pool), automatic rollback, and the
-  notice period.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/diagrams/governance-upgrade-pipeline-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/governance-upgrade-pipeline-light.svg" />
+    <img src="../assets/diagrams/governance-upgrade-pipeline-dark.svg" alt="Credits (XCR) governance and release upgrade pipeline from proposal and reproducible build to Phase 1 keyholders, Phase 2 network handover, and five-gate node verification" width="100%" />
+  </picture>
+</p>
 
-This document says who decides what, how a change travels from an idea to a running network,
-and which branches and tags carry it. [CONTRIBUTING.md](https://github.com/xcr-org/xcr-core/blob/main/CONTRIBUTING.md) is the short version
-for someone opening their first pull request. [UPGRADES.md](UPGRADES.md) defines the Frozen
-Mainnet Protocol Invariant, node release verification, and non-Mainnet rule activation; this
-document defines how a change gets into a release in the first place.
+### Constitutional floor at a glance
 
-**In brief.**
-1. Under the **Frozen Mainnet Protocol Invariant**, `xcr-protocol` is permanently read-only after
-   Mainnet Epoch 0; post-launch Mainnet updates are Tier 1 client/gateway releases or Tier 2
-   signed node-binary updates. Interoperability, process, or non-Mainnet protocol changes start
-   as a public **improvement proposal** (`docs/proposals/`).
-2. Code arrives as a **pull request from a fork**. Once protection is on, `main` takes only
-   signed commits with green CI and two approvals, and consensus-adjacent code needs a consensus
-   reviewer as well.
-3. **Release branches** (`release/X.Y`) are cut from `main` on a rhythm: apps about monthly, the
-   node more slowly. Each release candidate runs on the practice network before it ships.
-4. Pre-launch or non-Mainnet rules-layer changes get an **outside review**, and every node
-   release is **rebuilt reproducibly**, with listed builders attesting identical bytes.
-5. In Phase 1, releases are **signed** by more than half of the key custodians (or a solo pinned
-   launch key before custodians are enrolled), and a change to the core maintainers takes one
-   more authorisation key than that. The founder stays in spot 0. A node installs a signed
-   release after the shadow run agrees (plus 85% compute signalling and grace once its compute
-   window is full and broad); once ledger handover or 5-year custodian inactivity triggers
-   permanent keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`), 85% compute signalling
-   governs installs directly ([UPGRADES.md](UPGRADES.md) §11). On non-Mainnet schedules, a rule
-   change activates only at an epoch; on Mainnet, `RuleSchedule` and `xcr-protocol` stay frozen
-   at Epoch 0.
-6. **Security fixes** are prepared in private and disclosed once users are protected.
+No proposal, custodian signature, or compute vote may weaken these permanent rules ([UPGRADES.md](UPGRADES.md) §5, §12):
+
+| Invariant / safeguard | What it guarantees | Enforced by |
+| :--- | :--- | :--- |
+| **Frozen Mainnet rules** | `xcr-protocol` locks read-only before Mainnet Epoch 0; `Activation::Fixed` and Mainnet `RuleSchedule` edits are refused | `check_frozen_mainnet_constitution_report`, `check_frozen_mainnet_release` |
+| **Emission & 0% premine** | Exact emission schedule; every coin earned via PoNC; zero pre-allocated coins | `--constitution-report` + sealed money guard |
+| **No freeze or clawback** | No account freezing, address blacklisting, seizure, or transaction reversal | Sealed rules layer + `check_poll_parameter` |
+| **Shielded-pool turnstile** | The shielded pool never pays out more than went into it | On-chain turnstile invariant + `--constitution-report` |
+| **Five §12 node safeguards** | Money-rule check, 1,440-seal shadow run, private holder consent, automatic rollback, public notice period | Running node updater (`xcr-self-update`) |
+| **One-way Phase 2 handover** | Permanent retirement of human keyholders upon ledger handover or 5-year custodian inactivity (`2,628,000` epochs) | `ReleaseAuthorityPhase::Network` (`release_handover.rs`) |
+
+### Current operational status
+
+This document sets out who decides what, how a change travels from an idea to a running network, and which branches and tags carry it. Parts of the process are in force today and parts activate when outside pull requests open:
+
+- **In force today:** improvement proposals (§3), branch and tag names (§5), the release order in [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md), and the private security route (§9), which every website also publishes in its `security.txt`.
+- **In force since December 2026 (builds & release rule):** reproducible builds checked by listed builders (§7, [REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md)), and the Phase 1 → Phase 2 release rule (§8, [UPGRADES.md](UPGRADES.md) §11). In Phase 1 (`ReleaseAuthorityPhase::Keyholders`), the keys decide when an update can be sent — while a node's window is too small or too concentrated, it installs after the shadow run and compute cannot veto, and once full and broad it installs only with 85% of compute, grace, and a passing shadow run; upon ledger handover or 5-year custodian inactivity sunset, governance transitions permanently into keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`).
+- **In force since December 2026 (five money safeguards):** all five safeguards that keep any upgrade away from the money (§8, [UPGRADES.md](UPGRADES.md) §12): the money-rule check (`--constitution-report`), the shadow run (`--shadow-replay`), private holder consent (`holder_signal` / `SetHolderTally`, active from Mainnet genesis alongside the open shielded pool), automatic rollback, and the notice period.
+- **Not active yet:** branch protection on `main` and `release/*` (signed commits, green CI, two approvals, code-owner review). Until it is switched on, the maintainer commits directly to `main`. §10 lists the exact GitHub settings that switch it on.
+
+For opening your first pull request, see [CONTRIBUTING.md](https://github.com/xcr-org/xcr-core/blob/main/CONTRIBUTING.md). For the Frozen Mainnet Protocol Invariant, node release verification, and non-Mainnet rule activation mechanics, see [UPGRADES.md](UPGRADES.md).
+
+### Release lifecycle in brief
+
+1. **Frozen Mainnet & proposals:** Under the **Frozen Mainnet Protocol Invariant**, `xcr-protocol` is permanently read-only after Mainnet Epoch 0; post-launch Mainnet updates are Tier 1 client/gateway releases or Tier 2 signed node-binary updates. Interoperability, process, or non-Mainnet protocol changes start as a public **improvement proposal** (`docs/proposals/`).
+2. **Reviewed pull requests:** Code arrives as a **pull request from a fork**. Once protection is on, `main` takes only signed commits with green CI and two approvals, and consensus-adjacent code needs a consensus reviewer as well.
+3. **Release branches:** **Release branches** (`release/X.Y`) are cut from `main` on a rhythm: apps about monthly, the node more slowly. Each release candidate runs on the practice network before it ships.
+4. **Outside review & reproducible builds:** Pre-launch or non-Mainnet rules-layer changes get an **outside review**, and every node release is **rebuilt reproducibly**, with listed builders attesting identical bytes.
+5. **Signing & network handover:** In Phase 1, releases are **signed** by more than half of the key custodians (or a solo pinned launch key before custodians are enrolled), and a change to the core maintainers takes one more authorisation key than that. The founder stays in spot 0. A node installs a signed release after the shadow run agrees (plus 85% compute signalling and grace once its compute window is full and broad); once ledger handover or 5-year custodian inactivity triggers permanent keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`), 85% compute signalling governs installs directly ([UPGRADES.md](UPGRADES.md) §11). On non-Mainnet schedules, a rule change activates only at an epoch; on Mainnet, `RuleSchedule` and `xcr-protocol` stay frozen at Epoch 0.
+6. **Coordinated security fixes:** **Security fixes** are prepared in private and disclosed once users are protected.
 
 ---
 
@@ -257,12 +250,12 @@ date. Post-launch Mainnet releases are strictly Tier 1 or Tier 2; `xcr-protocol`
 
 ## 7. Outside review and reproducible builds
 
-**Outside review.** Before a release that changes the rules layer ships, someone without commit
-access reviews the diff of the rules layer since the last release and the proposals it
-implements. Their findings and the answers go in the release notes. The project aims for an
-independent audit before Mainnet carries significant value ([SECURITY.md](SECURITY.md) §4).
+- **Outside review.** Before a release that changes the rules layer ships, someone without commit access reviews the diff of the rules layer since the last release and the proposals it implements. Their findings and the answers go in the release notes. The project aims for an independent audit before Mainnet carries significant value ([SECURITY.md](SECURITY.md) §4).
+- **Deterministic build environment.** Every node and desktop release is built in a locked environment (`contrib/repro/`) that gives the same bytes on any machine, and CI builds every binary twice on separate runners and fails on any difference.
+- **Fault-tolerant builder quorum.** Listed builders (`contrib/repro/builders/allowed_signers`) independently rebuild the tagged source and sign `SHA256SUMS` with their SSH keys. `scripts/publish-node-release.sh` and `publish-desktop-release.ps1` sign nothing until a fault-tolerant quorum of listed builders — `K(N) = min(3, floor((N + 1) / 2))`: `1-of-1` at solo launch, `1-of-2`, `2-of-3`, `2-of-4`, and `3-of-N` once `N >= 5` — agree on the majority hash and every published release file matches (Windows executables compared before Authenticode signing).
+- **Dissent and emergency handling.** Any disagreement halts the release by default unless a broken or compromised builder is explicitly excluded with `--ignore-dissent`. An explicit, loudly logged `--emergency-single-builder` escape hatch prevents deadlock during an emergency hotfix while still requiring at least one listed builder's local rebuild to match CI's files byte-for-byte.
 
-**Reproducible builds.** Every node and desktop release is built in a locked environment (`contrib/repro/`) that gives the same bytes on any machine, CI builds every binary twice on separate runners and fails on any difference, and listed builders (`contrib/repro/builders/allowed_signers`) independently rebuild the tagged source and sign `SHA256SUMS` with their SSH keys. `scripts/publish-node-release.sh` and `publish-desktop-release.ps1` sign nothing until a fault-tolerant quorum of listed builders—`K(N) = min(3, floor((N + 1) / 2))`: `1-of-1` at solo launch, `1-of-2`, `2-of-3`, `2-of-4`, and `3-of-N` once `N >= 5`—agree on the majority hash and every published release file matches (Windows executables compared before Authenticode signing). Any disagreement halts the release by default unless a broken or compromised builder is explicitly excluded with `--ignore-dissent`, and an explicit, loudly logged `--emergency-single-builder` escape hatch prevents deadlock during an emergency hotfix while still requiring at least one listed builder's local rebuild to match CI's files byte-for-byte. [REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md) has the details and steps for builders and users. Reproducible builds are a condition of every release ([UPGRADES.md](UPGRADES.md) §11).
+[REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md) has the details and steps for builders and users. Reproducible builds are a condition of every release ([UPGRADES.md](UPGRADES.md) §11).
 
 ---
 
