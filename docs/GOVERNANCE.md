@@ -2,10 +2,9 @@
 
 # Governance and release process
 
-**Applies to:** `core-0.5.8` and all `xcr-org` repositories · **Last updated:** 6 December 2026
+**Applies to:** `core-0.5.7` and all `xcr-org` repositories · **Last updated:** 20 December 2026
 
-**Status.** This is the agreed process for changing Credits after launch. Parts of it are in
-force today and parts are not active yet:
+**Status.** Under the **Frozen Mainnet Protocol Invariant**, `xcr-protocol` locks permanently read-only before Mainnet Epoch 0 (`Activation::Fixed` and Mainnet `RuleSchedule` mutations are forbidden on Mainnet; post-launch Mainnet updates are strictly Tier 1 client/gateway releases or Tier 2 signed node-binary updates). This is the agreed process for evolving Credits releases and non-Mainnet schedules. Parts of it are in force today and parts are not active yet:
 
 - **In force:** improvement proposals (§3), the branch and tag names (§5), the release order in
   [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) and the private security route (§9),
@@ -13,48 +12,58 @@ force today and parts are not active yet:
 - **Not active yet:** branch protection on `main` and `release/*` (signed commits, green CI,
   two approvals, code-owner review). Until it is switched on, the maintainer commits directly to
   `main`. §10 lists the exact GitHub settings that switch it on.
-- **In force since December 2026:** reproducible builds checked by several builders (§7,
+- **In force since December 2026:** reproducible builds checked by listed builders (§7,
   [REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md)), and the release rule (§8,
-  [UPGRADES.md](UPGRADES.md) §11): the keys decide when an update can be sent. While a node's
-  window is too small or too concentrated, it installs after the shadow run and compute cannot
-  veto. Once the window is full and broad, it installs only with 85% of compute, a 30-day grace,
-  and a shadow run that agrees.
-- **In force since December 2026:** the safeguards that keep any upgrade away from the money
-  (§8, [UPGRADES.md](UPGRADES.md) §12): the money-rule check, the shadow run, automatic
-  rollback and the notice period.
-- **Being built:** private holder consent, the second side of those safeguards (§8,
-  [UPGRADES.md](UPGRADES.md) §12 item 3).
+  [UPGRADES.md](UPGRADES.md) §11): in Phase 1 (`ReleaseAuthorityPhase::Keyholders`), the keys
+  decide when an update can be sent — while a node's window is too small or too concentrated, it
+  installs after the shadow run and compute cannot veto, and once full and broad it installs only
+  with 85% of compute, grace, and a passing shadow run; upon ledger handover or 5-year custodian
+  inactivity sunset, governance transitions permanently into keyholder-free Phase 2
+  (`ReleaseAuthorityPhase::Network`).
+- **In force since December 2026:** all five safeguards that keep any upgrade away from the money
+  (§8, [UPGRADES.md](UPGRADES.md) §12): the money-rule check (`--constitution-report`), the
+  shadow run (`--shadow-replay`), private holder consent (`holder_signal` / `SetHolderTally`,
+  active from Mainnet genesis alongside the open shielded pool), automatic rollback, and the
+  notice period.
 
 This document says who decides what, how a change travels from an idea to a running network,
 and which branches and tags carry it. [CONTRIBUTING.md](https://github.com/xcr-org/xcr-core/blob/main/CONTRIBUTING.md) is the short version
-for someone opening their first pull request. [UPGRADES.md](UPGRADES.md) defines how a rule
-change activates on the network; this document defines how a change gets into a release in the
-first place.
+for someone opening their first pull request. [UPGRADES.md](UPGRADES.md) defines the Frozen
+Mainnet Protocol Invariant, node release verification, and non-Mainnet rule activation; this
+document defines how a change gets into a release in the first place.
 
 **In brief.**
-1. A change to consensus starts as a public **improvement proposal** (`docs/proposals/`).
+1. Under the **Frozen Mainnet Protocol Invariant**, `xcr-protocol` is permanently read-only after
+   Mainnet Epoch 0; post-launch Mainnet updates are Tier 1 client/gateway releases or Tier 2
+   signed node-binary updates. Interoperability, process, or non-Mainnet protocol changes start
+   as a public **improvement proposal** (`docs/proposals/`).
 2. Code arrives as a **pull request from a fork**. Once protection is on, `main` takes only
-   signed commits with green CI and two approvals, and the rules layer needs a consensus
+   signed commits with green CI and two approvals, and consensus-adjacent code needs a consensus
    reviewer as well.
 3. **Release branches** (`release/X.Y`) are cut from `main` on a rhythm: apps about monthly, the
    node more slowly. Each release candidate runs on the practice network before it ships.
-4. Changes to the rules layer get an **outside review**, and every node release is
-   **rebuilt by several people**, who must get the same bytes.
-5. Releases are **signed** by more than half of the key custodians, and a change to
-   the core maintainers takes one more authorisation key than that. The founder stays in spot 0.
-   A node installs a signed release after the shadow run agrees. Once its compute window is full
-   and no author holds more than 15%, it also waits for 85% of that compute and the 30-day grace
-   ([UPGRADES.md](UPGRADES.md) §11). A consensus change only
-   ever activates at an epoch.
+4. Pre-launch or non-Mainnet rules-layer changes get an **outside review**, and every node
+   release is **rebuilt reproducibly**, with listed builders attesting identical bytes.
+5. In Phase 1, releases are **signed** by more than half of the key custodians (or a solo pinned
+   launch key before custodians are enrolled), and a change to the core maintainers takes one
+   more authorisation key than that. The founder stays in spot 0. A node installs a signed
+   release after the shadow run agrees (plus 85% compute signalling and grace once its compute
+   window is full and broad); once ledger handover or 5-year custodian inactivity triggers
+   permanent keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`), 85% compute signalling
+   governs installs directly ([UPGRADES.md](UPGRADES.md) §11). On non-Mainnet schedules, a rule
+   change activates only at an epoch; on Mainnet, `RuleSchedule` and `xcr-protocol` stay frozen
+   at Epoch 0.
 6. **Security fixes** are prepared in private and disclosed once users are protected.
 
 ---
 
 ## 1. Principles
 
-1. **Nobody can change the rules for you.** Merging code changes nothing on the network. A rule
-   change reaches a node only through a release its operator installs, and activates only
-   through signalling or a fixed epoch ([UPGRADES.md](UPGRADES.md) §1).
+1. **Nobody can change the rules for you.** Merging code changes nothing on the network. On
+   Mainnet, protocol rules freeze permanently at Epoch 0 (`xcr-protocol` read-only;
+   `Activation::Fixed` and `RuleSchedule` mutations forbidden). On non-Mainnet schedules, a rule
+   change reaches a node only through a release its operator installs and activates only through
+   signalling or a fixed epoch ([UPGRADES.md](UPGRADES.md) §1).
 2. **Open by default.** Proposals, review and release candidates happen in public. The one
    exception is an unfixed vulnerability (§9), and that is disclosed afterwards.
 3. **The more nodes must agree on it, the slower it moves.** A website fix can ship the same day.
@@ -97,14 +106,16 @@ A node release, and an add, remove, or update of a core maintainer, each need au
 
 ### When a proposal is needed
 
+Under the **Frozen Mainnet Protocol Invariant**, `xcr-protocol` locks permanently read-only before Mainnet Epoch 0, so no post-launch proposal may mutate Mainnet consensus rules, `Activation::Fixed`, or Mainnet's `RuleSchedule`. Proposals cover post-launch interoperability/process/Tier-2 governance changes as well as pre-launch or non-Mainnet experimental schedules:
+
 | Change | Proposal? |
 | :--- | :--- |
-| Anything that is **Tier 3** in [UPGRADES.md](UPGRADES.md) §10: state root, share validity, what a contract operation does, a ZK or STARK verifier, the meaning of a log record, or a changed line in a `crates/*/tests/vectors/` (or `xcr-protocol/crates/*/*/tests/vectors/`) file | **Required** |
-| A new message, RPC tag or log record that other implementations must understand | **Required** |
-| A change to a parameter, to the release rule or to this document | **Required** |
+| Anything that is **Tier 3** in [UPGRADES.md](UPGRADES.md) §10 *(pre-launch or non-Mainnet schedules only; forbidden on Mainnet after Epoch 0)*: state root, share validity, what a contract operation does, a ZK or STARK verifier, the meaning of a log record, or a changed line in a `crates/*/tests/vectors/` (or `xcr-protocol/crates/*/*/tests/vectors/`) file | **Required** *(forbidden on Mainnet after launch)* |
+| A new Tier 2 RPC tag, operational format, or interop standard that other implementations must understand | **Required** |
+| A change to the release rule, governance process, or this document (or a non-Mainnet schedule parameter) | **Required** |
 | A screen change, Tier 1 in [UPGRADES.md](UPGRADES.md) §10: a button, a website, a phone screen, the gateway, the desktop app, the CLI, or the SDK | Not needed. An issue or the pull request itself is enough. No release keys. |
-| A node binary that does not change consensus, Tier 2 | Not needed as a proposal. It still needs the release keys and the shadow run. |
-| A fix for a consensus bug that is still secret | Written privately and published with the disclosure (§9). |
+| A node binary that does not change consensus, Tier 2 | Not needed as a proposal unless changing public interop/RPC contracts. Still needs release authority (Phase 1) and the shadow run / compute vote. |
+| A fix for a security bug that is still secret | Written privately and published with the disclosure (§9). |
 
 ### How a proposal works
 
@@ -117,19 +128,23 @@ A node release, and an add, remove, or update of a core maintainer, each need au
 3. **Review.** At least 30 days of public review. Node operators, wallet authors and other
    implementers are asked directly.
 4. **Accepted or rejected.** Maintainers record the decision and the reasons in the proposal.
-   Acceptance means "we will build and release it". It does not activate anything: the network
-   still decides by signalling.
-5. **Implemented.** The code merges behind a new entry in `RuleSchedule`, inactive, with the
-   proposal's test vectors. The proposal names the release that carries it and its deployment
-   (signal bit, start epoch).
-6. **Final state.** **Active** from its activation epoch, **Failed** if signalling ends below 85%,
-   or **Withdrawn** by its author. A failed proposal can come back only as a new release with a
-   new deployment ([UPGRADES.md](UPGRADES.md) §3).
+   Acceptance means "we will build and release it". For non-Mainnet rule schedules, it does not
+   activate anything: the network still decides by signalling.
+5. **Implemented.** For Tier 1/Tier 2/process proposals, the implementation merges into `xcr-core`
+   or downstream repos without touching read-only `xcr-protocol`. For pre-launch or non-Mainnet
+   rule schedules, the code merges behind a new entry in `RuleSchedule`, inactive, with the
+   proposal's test vectors, naming the release that carries it and its deployment (signal bit,
+   start epoch).
+6. **Final state.** **Active** once shipped (or from its activation epoch on a non-Mainnet
+   schedule), **Failed** if signalling ends below 85%, or **Withdrawn** by its author. A failed
+   non-Mainnet schedule proposal can come back only as a new release with a new deployment
+   ([UPGRADES.md](UPGRADES.md) §3).
 
-A proposal may never change what [UPGRADES.md](UPGRADES.md) §5 says can never change: the
-emission schedule, the 0% premine, the absence of any freeze or clawback, the pool turnstile,
-and the safeguards that check every release against these money rules (§12 there). A release
-that tried would be refused by the nodes already running.
+A proposal may never weaken the Frozen Mainnet Protocol Invariant or change what
+[UPGRADES.md](UPGRADES.md) §5 says can never change: the emission schedule, the 0% premine, the
+absence of any freeze or clawback, the pool turnstile, and the safeguards that check every
+release against these money rules (§12 there). A release that tried would be refused by the
+nodes already running.
 
 ---
 
@@ -161,21 +176,23 @@ also reach a released version is merged to `main` first and then copied to the r
 
 The pull request template in `.github/` asks for each of these.
 
-### Extra rules for the rules layer
+### Extra rules for the rules layer (`xcr-protocol`, frozen read-only after Mainnet Epoch 0)
 
-A change to a rules-layer crate in `xcr-protocol` (`xcr-primitives`, `xcr-codec`, `xcr-csprng`, `xcr-crypto`,
-`xcr-ponc`, `xcr-bulletproofs`, `xcr-stark`, `xcr-stark-circuits`, `xcr-consensus`, `xcr-epoch-kernel`,
-`xcr-state`, `xcr-wire-protocol`, `xcr-contracts`, `xcr-state-transition`), to a vector file, or to how a node applies a seal in `xcr-core`
-(`xcr-node` / `xcr-console`) also needs:
+`xcr-protocol` (`xcr-primitives`, `xcr-codec`, `xcr-csprng`, `xcr-crypto`, `xcr-ponc`,
+`xcr-bulletproofs`, `xcr-stark`, `xcr-stark-circuits`, `xcr-consensus`, `xcr-epoch-kernel`,
+`xcr-state`, `xcr-wire-protocol`, `xcr-contracts`, `xcr-state-transition`) locks permanently
+read-only before Mainnet launch (zero post-launch Mainnet edits). Prior to launch — or for
+seal-ordering code in `xcr-core` (`xcr-node` / `xcr-console`) and non-Mainnet schedules — any
+change to a rules-layer crate, a vector file, or how a node applies a seal also needs:
 
 - an accepted proposal, if it changes what nodes compute (§3);
-- a new `RuleSchedule` entry rather than an edit to an existing rule ([UPGRADES.md](UPGRADES.md)
-  §8);
+- for non-Mainnet schedules, a new `RuleSchedule` entry rather than an edit to an existing rule
+  ([UPGRADES.md](UPGRADES.md) §8);
 - approval from a consensus reviewer, in addition to the two approvals;
 - an outside review before it ships (§7).
 
-A pure refactor of these crates still needs a consensus reviewer, and must leave every vector
-file unchanged.
+A pure refactor of consensus-adjacent code in `xcr-core` still needs a consensus reviewer, and
+must leave every vector file and `state_merkle_root()` output unchanged.
 
 ---
 
@@ -229,13 +246,12 @@ series has one.
 | Websites (`xcr-websites`) | Whenever ready | None; CI checks the reference pages |
 | Apps (`xcr-console`, `xcr-ui`, `xcr-desktop`, `xcr-mobile`) and the gateway (`xcr-gateway`) | About monthly | At least 1 week with testers, against the practice network |
 | Node, Tier 2 (`xcr-core` outside consensus) | About every two months | At least 2 weeks on practice-network nodes |
-| Node, Tier 3 (rule changes) | Not more than twice a year, each change tied to a proposal | At least 4 weeks on the practice network with the deployment active there, before the Mainnet start epoch |
+| Node, Tier 3 (non-Mainnet rule schedules only; Mainnet rules are permanently frozen at Epoch 0) | Pre-launch / experimental networks only | At least 4 weeks on the practice network with the deployment active there |
 | Security fixes | As needed (§9) | As short as the risk allows |
 
 The rhythm is a guide, not a promise: a series ships when its candidate has passed, not on a
-date. A Tier 3 release's Mainnet start epoch is set far enough ahead that operators can install
-it ([UPGRADES.md](UPGRADES.md) §3), so from its release to activation takes at least about two
-and a half months.
+date. Post-launch Mainnet releases are strictly Tier 1 or Tier 2; `xcr-protocol` and Mainnet's
+`RuleSchedule` remain permanently frozen at Epoch 0.
 
 ---
 
@@ -261,19 +277,23 @@ backups ([UPGRADES.md](UPGRADES.md) §11, *Making the keys*). The ceremony has n
 held yet, so the release authority is still a placeholder that no update can match
 ([RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md) §5).
 
-While the compute a node has seen is too small or too concentrated, it installs a signed update
-after the shadow run agrees, and compute cannot veto. Once that window is full, every author
-holds at most 15%, and at least 7 authors make half the compute, a node installs only when 85%
-of that compute has signalled for one rebuilt source, the grace period of 30 days has passed,
-and the shadow run agrees ([UPGRADES.md](UPGRADES.md) §11). Those install rules apply from
-epoch 0. The keys do not retire.
-The ledger still records the epoch the size thresholds were met (at least 10,000 authors counted
-to half of each day's compute, no author above 15% of it, and fees settled in every epoch at a
-level that is not fading, for 30 days). That record does not take the keys off the decision to
-send an update. Miners signal for a build with `xcr-cli node-release-signal`.
+In **Phase 1** (`ReleaseAuthorityPhase::Keyholders`), while the compute a node has seen is too
+small or too concentrated, it installs a signed update after the shadow run agrees, and compute
+cannot veto. Once that window is full, every author holds at most 15%, and at least 7 authors
+make half the compute, a node installs only when 85% of that compute has signalled for one
+rebuilt source, the grace period has passed (30 days normally, or
+`EMERGENCY_PATCH_GRACE_EPOCHS = 1_440` — 24 hours — for a unanimous `n`-of-`n`, `n >= 2`,
+emergency patch), and the shadow run agrees ([UPGRADES.md](UPGRADES.md) §11). Once the ledger
+records that the size thresholds were met (at least 10,000 authors counted to half of each
+day's compute, no author above 15% of it, and fees settled in every epoch at a level that is
+not fading, for 30 days) — OR after 5 years of custodian inactivity
+(`CUSTODIAN_INACTIVITY_SUNSET_EPOCHS = 2,628,000` epochs) — governance transitions permanently
+into keyholder-free **Phase 2** (`ReleaseAuthorityPhase::Network`). In Phase 2, keyholders
+retire permanently, keyholder signatures are no longer required, and a node installs strictly
+when a full broad compute window has >= 85% reproducible-build signalling plus grace and a
+passing shadow run. Miners signal for a build with `xcr-cli node-release-signal`.
 
-**Upgrades that can't touch the money** (decided by Sam, 4 December 2026;
-[UPGRADES.md](UPGRADES.md) §12; points 1, 2, 4 and 5 are in force, point 3 is being built). Signatures and signalling decide which updated version is
+**Upgrades that can't touch the money** ([UPGRADES.md](UPGRADES.md) §12; all five safeguards are active from Mainnet genesis). Signatures and signalling decide which updated version is
 offered, never what it may do to the money. Every running node:
 
 1. checks each updated version against the money rules (emission, issuance only at seals, no premine,
@@ -292,10 +312,12 @@ offered, never what it may do to the money. Every running node:
 (`xcr-cli release-policy --replaces`), and every node checks the chain of replacements from the
 authority pinned in its build ([UPGRADES.md](UPGRADES.md) §11, items 2 and 3).
 
-**Activation.** Installing a release never changes a rule by itself. A rule
-change activates at an epoch: after 85% compute signalling and 30 days of grace for a feature
-([UPGRADES.md](UPGRADES.md) §3), or at a fixed epoch announced in advance for a consensus-bug fix
-(§4 there).
+**Activation.** Installing a release never changes a rule by itself. On **Mainnet**, consensus
+rules and `xcr-protocol` freeze permanently at Epoch 0 (`Activation::Fixed` and `RuleSchedule`
+mutations are forbidden; post-launch Mainnet releases are Tier 1/Tier 2 binary and runtime
+updates only). On non-Mainnet schedules, a rule change activates at an epoch: after 85% compute
+signalling and 30 days of grace for a feature ([UPGRADES.md](UPGRADES.md) §3), or at a fixed
+epoch announced in advance for a consensus-bug fix (§4 there).
 
 ---
 
@@ -310,17 +332,20 @@ four websites names the same channel in `/.well-known/security.txt` (RFC 9116), 
 1. **Acknowledge** within 3 days, and agree a severity with the reporter.
 2. **Fix in private.** The fix is written in the advisory's temporary private fork, not on a
    public branch, because a public commit discloses the bug. A maintainer and a consensus
-   reviewer review it there; for a rules-layer bug, an outside reviewer is brought into the
-   advisory as well.
-3. **Ship** by the fastest route that fits ([UPGRADES.md](UPGRADES.md) §10 lists four): a point
-   release for apps and the gateway, a signed node release for Tier 2, or a fixed-epoch rule fix
-   for a bug that splits consensus or creates coins. The release notes say only that it is a
-   security update.
+   reviewer review it there; for pre-launch rules-layer or consensus-adjacent bugs, an outside
+   reviewer is brought into the advisory as well.
+3. **Ship** by the fastest route that fits ([UPGRADES.md](UPGRADES.md) §10): on Mainnet, a Tier
+   1 point release for apps and the gateway, or a Tier 2 signed node binary release (including
+   quorum-contained payment filters and unanimous `n`-of-`n` `EMERGENCY_PATCH_GRACE_EPOCHS` =
+   24-hour emergency patches where applicable; `xcr-protocol` is frozen read-only and
+   `Activation::Fixed` is forbidden on Mainnet). Fixed-epoch rule fixes apply only to pre-launch
+   or non-Mainnet schedules. The release notes say only that it is a security update.
 4. **Merge** the fix to `main` and to every maintained `release/X.Y` branch when the release goes
-   out (for a fixed-epoch fix, after epoch *N*).
+   out (for a non-Mainnet fixed-epoch fix, after epoch *N*).
 5. **Disclose** by publishing the advisory, with credit to the reporter: once most nodes run the
-   fix (usually within 14 days), or after epoch *N* for a fixed-epoch fix. The details are never
-   held back for more than 90 days from the report without the reporter's agreement.
+   fix (usually within 14 days), or after epoch *N* for a non-Mainnet fixed-epoch fix. The
+   details are never held back for more than 90 days from the report without the reporter's
+   agreement.
 
 ---
 
@@ -358,9 +383,10 @@ Dependabot alerts.
   Require status checks to pass, with "Require branches to be up to date", listing every check of
   the repository's CI workflow that runs on pull requests (for example in `xcr-core`:
   `Build, Lint & Test (ubuntu-latest)`, `Build, Lint & Test (windows-latest)`,
-  `Build, Lint & Test (macos-15-intel)`, `Install and redeploy scripts (Linux)`,
-  `Dependency audit (cargo-deny)` and `Commit authors`; `Network and attack tests (Linux)` runs
-  only after a push to `main`, so it can't be required).
+  `Build, Lint & Test (macos-15)`, `Constant-time timing tests (Linux)`,
+  `Differential tests against reference crates (Linux)`,
+  `Install and redeploy scripts (Linux)`, and `Dependency audit (cargo-deny)`;
+  `Network and attack tests (Linux)` runs only after a push to `main`, so it can't be required).
 
 **Each repository → Settings → Rules → Rulesets → New tag ruleset.**
 - Name `protect-release-tags`, enforcement **Active**, bypass list: the `maintainers` team.

@@ -2,7 +2,7 @@
 
 # Supply management: the network-set supply line
 
-**Applies to:** `core-0.5.8` · **Last updated:** 6 December 2026 · **Decided by Sam, 2026-12-04**
+**Applies to:** `core-0.5.7` · **Last updated:** 6 December 2026
 
 Credits keeps the whitepaper's money rules unchanged: the issuance curve (100 XCR an epoch, its bonus above a 5 XCR tail halving every 525,600 epochs) and the `70 / 15 / 15` fee split ([WHITEPAPER.md](WHITEPAPER.md) §5.1, [CONSENSUS_PONC.md](CONSENSUS_PONC.md) §5). This document specifies the one rule added on top of them, the **supply line**. The line stops the 15% fee burn from shrinking supply below one year of the fees the network actually pays. It replaces the earlier fixed supply floor (a share of everything ever issued), and it comes only from state every node agrees on at a seal. No person picks or tunes it.
 
@@ -27,7 +27,7 @@ The rule uses only these values.
 
    $$A' = A - \lfloor A / Y \rfloor + U, \qquad Y = 525{,}600 \text{ epochs}.$$
 
-   Under steady fees `f` an epoch, `A` settles at `f · Y`, the fees the network pays in a year. The line is `L = A` as the seal finds it, before its own update. A new network starts with `A = 0`.
+   Under steady fees `f` an epoch, `A` settles at `f · Y`, the fees the network pays in a year. (When `U = 0`, the `[M-02]` zero-fee dust-stall fix `next_trailing_fee_ems_bits_no_stall` uses $A' = A - \lceil A / Y \rceil$ so residual balances below `Y` decay cleanly to zero instead of stalling.) The line is `L = A` as the seal finds it, before its own update. A new network starts with `A = 0`.
 
 2. **The burn tapers as supply nears the line** (`FeeSplit::compute_with_supply_line`, `crates/primitives/xcr-primitives/src/fees.rs` in `xcr-protocol`). The seal splits `U` by `FeeSplit::compute`: workers `U_w`, the pool `U_p`, and the burn share `B = U − U_w − U_p`. Workers always keep `U_w` (70%) and the pool always keeps `U_p` (15%). Of the burn share `B`:
    - the part that offsets this epoch's issuance, `O = min(B, M)`, **always burns** when `unreplenished_archived_bits == 0` (including every spam scenario), and is relieved up to `min(O, unreplenished_archived_bits, floor(O · (L − S) / L))` into the Security Endurance Pool when `S < L` and archived dormant coins await replenishment ([SELF_REGULATION.md](SELF_REGULATION.md) §3.1);
@@ -38,7 +38,7 @@ The rule uses only these values.
 
    Far above the line (`S ≫ L`), the full 15% burns. At or below it, fees offset issuance and never shrink supply. In between, the burn changes continuously, with no switch.
 
-3. **Integer arithmetic.** `A` and the product `(B − O)·(S − L)` are `u128`. `A` peaks at a year of the largest possible fees: fees can't exceed what circulates, so `A < S · Y < 2^{64} · 2^{20}`, which fits easily. Money is conserved to the bit: `U_w + U_p + (B − burned) + burned = U`.
+3. **Integer arithmetic.** `A` and the product `(B − O)·(S − L)` are `u128`. `A` peaks at a year of the largest possible fees: fees can't exceed what circulates, so with 12-decimal `Amount(u128)` (`1 XCR = 10^{12}` bits) over a millennium $A < S \cdot Y < 2^{92} \ll 2^{128}$, which fits easily. Money is conserved to the bit: `U_w + U_p + (B − burned) + burned = U`.
 
 4. **Agreed at the seal.** The seal of epoch `E` commits to the fee year after it, `A'`. Its body digest appends `A'` as 16 little-endian bytes (`XCR.MESH.SEAL_BODY.V2`), so the seal's id and certificate commit to it. Every validator derives `A'` again from the `A` the seal before left and the fees this seal settles, and votes only for a seal that names the same value. A node applying the seal records `A'` in its ledger (`SetTrailingFeeEms`, WAL tag 58). A node that syncs a snapshot receives `A` with the contract state and checks it against the body of the seal the snapshot follows.
 
@@ -75,27 +75,31 @@ None of these checks failed in any scenario.
 
 ## 5. Simulation: 1,000 years under the line
 
-`crates/xcr-sim` steps every epoch with the node's own functions (the issuance curve, `FeeSplit::compute_with_supply_line`, the pool's drip) and checks conservation every epoch. Supply is everything issued less everything burned, the pool included. The fixed floor it replaces is shown for comparison.
+`crates/xcr-sim` steps every epoch with the node's own functions (the issuance curve, `FeeSplit::compute_with_supply_line`, the pool's drip) and checks conservation every epoch. Supply is everything issued less everything burned, the pool included. The fixed floor (`50%`) it replaces is shown for comparison. All supply and line figures are in **millions of XCR (`M XCR`)**.
 
-| Scenario | Guard | Supply y30 | y100 | y300 | y1000 | Lowest supply | Line at y1000 | Taper first engages | Lowest supply / line |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | ---: |
-| Silent | none / floor / line | 178.7 M | 362.7 M | 888.3 M | 2,727.9 M | 52.6 M | 0 | never | n/a |
-| Steady (1 XCR an epoch) | none / floor / line | 176.3 M | 354.8 M | 864.6 M | 2,649.0 M | 52.5 M | 0.5 M | never | 158 |
-| Growth (0.1 XCR doubling every decade to 1,000 XCR) | none | 178.2 M | 282.0 M | 2.7 M | 2.7 M | 2.7 M | n/a | n/a | n/a |
-| | floor (50%) | 178.2 M | 282.0 M | 444.1 M | 1,363.9 M | 52.6 M | 1,363.9 M | year 113 | 1.000 |
-| | **line** | 178.2 M | 283.3 M | 169.3 M | 169.3 M | 52.6 M | 525.6 M | year 91 | 0.322 (line above supply: burn = issuance, supply flat) |
-| Boom and bust (decades of 50 XCR, then none) | none | 99.9 M | 165.6 M | 297.0 M | 756.9 M | 48.6 M | n/a | n/a | n/a |
-| | floor (50%) | 99.9 M | 194.5 M | 457.3 M | 1,377.1 M | 48.6 M | 1,363.9 M | year 50 | 1.000 |
-| | **line** | 103.9 M | 176.3 M | 321.3 M | 802.4 M | 48.6 M | 0 (quiet decade) | year 7 | 2.93 |
-| Burn outruns issuance (100 XCR an epoch for ever) | none | 2.7 M | 2.7 M | 2.7 M | 2.7 M | 2.7 M | n/a | n/a | n/a |
-| | floor (50%) | 89.4 M | 181.3 M | 444.1 M | 1,363.9 M | 44.7 M | 1,363.9 M | year 8 | 1.000 |
-| | **line** | 54.9 M | 52.6 M | 52.6 M | 52.6 M | 44.7 M | 52.6 M | year 5 | 1.000 |
-| Collapse and recovery (100 XCR for a century, none for the next, then 100 XCR) | none | 2.7 M | 2.7 M | 2.7 M | 2.7 M | 2.7 M | n/a | n/a | n/a |
-| | floor (50%) | 89.4 M | 181.3 M | 444.1 M | 1,363.9 M | 44.7 M | 1,363.9 M | year 8 | 1.000 |
-| | **line** | 54.9 M | 52.6 M | 54.2 M | 52.6 M | 44.7 M | 52.6 M | year 5 | 1.000 |
-| Spam to stop the burn (as above, plus 1,000 XCR an epoch one year in ten) | none | 2.7 M | 2.7 M | 2.7 M | 2.7 M | 2.7 M | n/a | n/a | n/a |
-| | floor (50%) | 89.4 M | 181.3 M | 444.1 M | 1,363.9 M | 44.7 M | 1,363.9 M | year 8 | 1.000 |
-| | **line** | 58.5 M | 53.1 M | 52.6 M | 52.6 M | 44.7 M | 182.9 M | year 5 | 0.288 (line lifted by spam: burn = issuance) |
+| Scenario | Guard | Y30 | Y100 | Y300 | Y1000 | Min | Line (Y1000) | First taper | Min / line |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
+| **Silent** | all *(identical)* | 178.7 | 362.7 | 888.3 | 2,727.9 | 52.6 | 0.0 | never | — |
+| **Steady** | all *(identical)* | 176.3 | 354.8 | 864.6 | 2,649.0 | 52.5 | 0.5 | never | 158 |
+| **Growth** | none | 178.2 | 282.0 | 2.7 | 2.7 | 2.7 | — | — | — |
+| | floor (50%) | 178.2 | 282.0 | 444.1 | 1,363.9 | 52.6 | 1,363.9 | Yr 113 | 1.000 |
+| | **line** | **178.2** | **283.3** | **169.3** | **169.3** | **52.6** | **525.6** | **Yr 91** | **0.322¹** |
+| **Boom & bust** | none | 99.9 | 165.6 | 297.0 | 756.9 | 48.6 | — | — | — |
+| | floor (50%) | 99.9 | 194.5 | 457.3 | 1,377.1 | 48.6 | 1,363.9 | Yr 50 | 1.000 |
+| | **line** | **103.9** | **176.3** | **321.3** | **802.4** | **48.6** | **0.0²** | **Yr 7** | **2.93** |
+| **Burn > issuance** | none | 2.7 | 2.7 | 2.7 | 2.7 | 2.7 | — | — | — |
+| | floor (50%) | 89.4 | 181.3 | 444.1 | 1,363.9 | 44.7 | 1,363.9 | Yr 8 | 1.000 |
+| | **line** | **54.9** | **52.6** | **52.6** | **52.6** | **44.7** | **52.6** | **Yr 5** | **1.000** |
+| **Collapse & recovery** | none | 2.7 | 2.7 | 2.7 | 2.7 | 2.7 | — | — | — |
+| | floor (50%) | 89.4 | 181.3 | 444.1 | 1,363.9 | 44.7 | 1,363.9 | Yr 8 | 1.000 |
+| | **line** | **54.9** | **52.6** | **54.2** | **52.6** | **44.7** | **52.6** | **Yr 5** | **1.000** |
+| **Spam vs. burn** | none | 2.7 | 2.7 | 2.7 | 2.7 | 2.7 | — | — | — |
+| | floor (50%) | 89.4 | 181.3 | 444.1 | 1,363.9 | 44.7 | 1,363.9 | Yr 8 | 1.000 |
+| | **line** | **58.5** | **53.1** | **52.6** | **52.6** | **44.7** | **182.9** | **Yr 5** | **0.288³** |
+
+> **Scenarios:** **Steady** = 1 XCR/epoch · **Growth** = 0.1 XCR/epoch doubling every decade to 1,000 XCR · **Boom & bust** = alternating decades of 50 XCR/epoch and 0 · **Burn > issuance** = 100 XCR/epoch forever · **Collapse & recovery** = 100 XCR/epoch for a century, 0 for the next, then 100 XCR/epoch · **Spam vs. burn** = *Burn > issuance* plus 1,000 XCR/epoch one year in ten.
+>
+> **Notes:** ¹ Line sits above supply (`burn = issuance`, supply stays flat). · ² Year 1,000 falls in a quiet decade. · ³ Line lifted by spam (`burn = issuance`).
 
 - **Ordinary demand is untouched.** Silent and steady are bit-identical with and without the line.
 - **Collapse and recovery.** During the quiet century the line decays and supply grows by the tail. When demand returns, the line climbs back to a year of fees within a few years, and supply comes down to it smoothly over the following decades (54.2 M at year 300, 52.6 M by year 1,000), never below it.
@@ -185,7 +189,7 @@ Manipulation, measured against the steady run:
   - It changes both issuance and the split.
 - **E (smooth fee-to-supply burn).** E was the runner-up. It has no line to cross and resists manipulation as well as A. But it settles supply at half a year of fees instead of a full year (26 M XCR against 53 M under extreme demand), and it swings more during growth (up to 9.6% a year against 3.9%). Its equilibrium also depends on the ratio of the burn to the tail (`r = 2` where `15%/(1 + r)` meets 5 XCR), so it doesn't come from network state alone.
 
-**Decided by Sam, 2026-12-04:** design A, the whitepaper's issuance and `70 / 15 / 15` split plus the network-set supply line.
+**Chosen design:** design A, the whitepaper's issuance and `70 / 15 / 15` split plus the network-set supply line.
 
 ## 8. What the line does not cover
 

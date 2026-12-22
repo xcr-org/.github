@@ -2,7 +2,7 @@
 
 # Naming migration (`0.5.8`)
 
-**Applies to:** `xcr-protocol` *(formerly `xcr-immutable`)*, `xcr-core` and every downstream repository across `github.com/xcr-org` · **Decided by Sam, 2026-12-06**
+**Applies to:** `xcr-protocol` *(formerly `xcr-immutable`)*, `xcr-core` and every downstream repository across `github.com/xcr-org`
 
 Repositories, crates, source files and Rust identifiers across the Credits ecosystem were aligned to standard cryptographic, systems, networking and financial terminology. **Only repository, crate, module/file and Rust identifier names changed.** No domain-separation string (`"XCR.…"`), WAL / RPC / sync tag number, field order, byte layout, JSON key, CLI flag or user-facing string changed, so every digest, signature, state root and pinned vector is byte-for-byte what it was. (`XCR.STATE.POCKET_LEAF.V4`, `XCR.POCKET.REGISTER.V1` and `XCR.STORAGE.WAL_MAC.V1` keep their historical spelling because they are hashed.) The `sha256=` column of every pinned vector file is unchanged; only labels derived from Rust variant names were re-blessed.
 
@@ -17,9 +17,9 @@ python xcr-core/scripts/apply-renames.py --root <workspace> --apply    # rewrite
 
 The engine never edits string, byte-string, raw-string or char literals (except inline format captures such as `"{pocket_addr}"`, which name a variable), never edits double-quoted text or `XCR.…` tags in comments and Markdown, matches whole identifier tokens only, and skips any region between `// xcr-rename: keep-begin` and `// xcr-rename: keep-end`. It reports files where a new name was already bound so shadowing can be reviewed by hand.
 
-## Deprecated aliases (one release)
+## Deprecated aliases (removed)
 
-Old names of renamed **types, constants, functions, methods and modules** keep compiling through `#[deprecated(since = "0.5.8", note = "renamed to …")]` aliases at the end of each defining file (`gen-deprecated-aliases.py`), with matching re-exports beside each `pub use` (`gen-deprecated-reexports.py`). Code that still uses an old name builds with a deprecation warning that names the replacement. They will be removed in the release after `0.5.8`.
+Old names of renamed **types, constants, functions, methods and modules** temporarily kept compiling during the transition through `#[deprecated(since = "0.5.8", note = "renamed to …")]` aliases at the end of each defining file (`gen-deprecated-aliases.py`), with matching re-exports beside each `pub use` (`gen-deprecated-reexports.py`). All temporary `#[deprecated]` shims have since been removed in `xcr-protocol` and `xcr-core`; branches still referencing old names must run `apply-renames.py`.
 
 **Enum variants and struct fields cannot be aliased in Rust.** Branches that construct or match a renamed variant or field (for example `WalRecord::UpsertPocket`, `sig65`, `fee_year_bits`) must run `apply-renames.py`.
 
@@ -69,7 +69,7 @@ Two names avoid existing items: `verify_pocket_sig` → `verify_address_sig` and
 
 ---
 
-## Repository architecture (14 focused repositories)
+## Repository architecture (12 code repositories (+ `.github` = 13 ecosystem repositories))
 
 | Old repository | Canonical repository | Scope and structural changes |
 | :--- | :--- | :--- |
