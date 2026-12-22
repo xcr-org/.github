@@ -2,7 +2,7 @@
 
 # Credits (`XCR`) code efficiency and quality review
 
-**Version:** 0.5.8 (December 2026) · **Scope:** the Credits ecosystem (`xcr-protocol`, `xcr-core`, `xcr-console`, `xcr-keys`, `xcr-gateway`, `xcr-web-wallet`, `xcr-explorer`, `xcr-evm-swaps`, `xcr-ui`, `xcr-mobile`, `xcr-desktop`, `xcr-websites`)
+**Version:** 0.5.7 (December 2026) · **Scope:** the Credits ecosystem (`xcr-protocol`, `xcr-core`, `xcr-console`, `xcr-keys`, `xcr-gateway`, `xcr-web-wallet`, `xcr-explorer`, `xcr-evm-swaps`, `xcr-ui`, `xcr-mobile`, `xcr-desktop`, `xcr-websites`)
 
 This review covers how fast the code runs, where it slows down as the network grows, and how easy it is to change safely. All measurements come from release builds on one 16-core Windows machine, including a three-node mesh on that machine. A real network over the internet will see longer round trips, so the network figures here are a best case.
 
@@ -124,7 +124,7 @@ Only Bulletproof checks ran on worker threads. Payment signature checks ran on t
 | Payments stalled over 250 ms | 4% | 0 |
 | Client round trip, median and 95th percentile | 19 ms and 42 ms (24 streams) | 50 ms and 81 ms (48 streams) |
 
-**Still on the main loop:** applying each payment, relaying its commit to peers, and signing each batch of votes (about 2.7 ms a batch, mostly sending the replies). Vote checks are already cached, one per validator per batch. ChaCha20 runs without SIMD, because SIMD would need `unsafe` code or a nightly compiler.
+**Still on the main loop:** applying each payment, relaying its commit to peers, and signing each batch of votes (about 2.7 ms a batch, mostly sending the replies). Vote checks are already cached, one per validator per batch. ChaCha20, SHA-256, and Keccak-f[1600] now run with runtime-dispatched SIMD via `xcr-crypto-simd` (`install_simd_backend()`, bit-exact verified against `xcr-crypto`'s scalar backend at startup).
 
 ### 4.2 Catch-up sync was slow at scale (fixed)
 Sync sent at most 900 bytes per reply, and the joiner asked for the next page only after the previous one arrived. A key bundle (about 2 KB) needed a page of its own, so most accounts cost at least one round trip.
@@ -208,7 +208,7 @@ Functions this size were hard to review, and it was easy to change one branch wi
 The mesh, daemon and pool integration tests pass unchanged.
 
 ### 5.2 Wire formats are checked against themselves (improved)
-Each message has a separate encoder, decoder and length function, and several earlier fixes were drift between them. Rather than rewrite them all through a macro, debug builds now check every encode, so every test run checks the codecs, with nothing extra to maintain:
+Originally, each message had a separate encoder, decoder and length function, and several earlier fixes were drift between them. Debug builds were first updated to check every encode so every test run verified the codecs, and the codecs were subsequently unified onto `wire_table!` declarative tables while retaining both debug round-trip checks and pinned golden vectors:
 
 - **RPC, P2P and log records:** RPC requests and responses, P2P messages and log records decode what they've just encoded and compare it with the original. Deliberately invalid values, which tests encode to check that they're refused, are skipped.
 - **Sync items:** these must report their length exactly, because paging budgets rely on it.
@@ -219,7 +219,7 @@ CI runs the tests in debug mode, so it runs these checks too. The whole suite pa
 `daemon.rs` and `mesh_node.rs` (now `mesh_node.rs` and the `mesh_node/` folder) each handled the RPC requests in their own way, and had already diverged (§3.1). `run_node_daemon` (`xcr-console daemon`) now runs a mesh node with no seed peers and a quorum of one, and `daemon.rs` (about 600 lines) is gone. It passes the attack audit and the daemon tests, and reports measured finality times.
 
 ### 5.4 Thin unit tests where the risk is highest (improved)
-At the review, `xcr-node` had 13 unit tests and `xcr-wal-store` 7. The fixes above came with their own: `xcr-node` then had 25 (paged sync, snapshot pinning, gossip retries and duplicates, epoch-state files, tally imports, stealth paging, mining defaults, the starting-grant cap), and `xcr-wal-store` had 8 (catch-up import keeping every nullifier across a restart). Both have grown since: at `core-0.5.5` there are 138 `#[test]` functions under `crates/xcr-node/src` and 67 under `crates/xcr-wal-store/src`. `xcr-stark` and `xcr-stark-circuits` gained tests for the parallel helpers, the incremental note tree and the fast RPO round. The debug codec checks (§5.2) also act as a round-trip test for every message the suite sends. Contract handlers are still mostly covered by their end-to-end tests.
+At the review, `xcr-node` had 13 unit tests and `xcr-wal-store` 7. The fixes above came with their own: `xcr-node` then had 25 (paged sync, snapshot pinning, gossip retries and duplicates, epoch-state files, tally imports, stealth paging, mining defaults, the starting-grant cap), and `xcr-wal-store` had 8 (catch-up import keeping every nullifier across a restart). Both have grown since: at `core-0.5.7` there are 287 `#[test]` functions under `crates/xcr-node/src` and 159 under `crates/xcr-wal-store/src` (up from 138 and 67 at `core-0.5.5`). `xcr-stark` and `xcr-stark-circuits` gained tests for the parallel helpers, the incremental note tree and the fast RPO round. The debug codec checks (§5.2) also act as a round-trip test for every message the suite sends. Contract handlers are still mostly covered by their end-to-end tests.
 
 ### 5.5 An unreliable test, which was finding two real bugs (fixed)
 `quantum_safe_pool_across_a_mesh` (`xcr-cli/tests/pq_pool_mesh.rs`) timed out at different steps, and eventually in every run. The test was right: it was catching two real faults.
@@ -244,12 +244,12 @@ The test now passes 8 runs out of 8, where before the fixes it failed 5 out of 5
 - Bulletproofs are checked in batches across threads on the mesh.
 - Both apps cache their QR codes.
 - Every node in every mesh run finished with an identical state root.
-- Both `xcr-protocol` and `xcr-core` forbid `unsafe` code (`unsafe_code = "forbid"` in the root `Cargo.toml`) outside `xcr-csprng` (in `xcr-protocol`), `xcr-gpu-sys` (in `xcr-core`), scoped dual-stack UDP socket modules in `xcr-net-socket` (`unsafe_code = "deny"`), and one Windows module in `xcr-secrets` (`owner_only::windows_acl`, under `unsafe_code = "deny"`). The iOS and Android shells allow it only in scoped blocks at the operating-system boundary.
+- `xcr-protocol`, `xcr-core`, and `xcr-console` forbid `unsafe` code (`unsafe_code = "forbid"` in their root `Cargo.toml`) outside `xcr-csprng` (in `xcr-protocol`), `xcr-gpu-sys` (in `xcr-core`), `xcr-console-sys` (in `xcr-console`), and scoped modules under `unsafe_code = "deny"` in `xcr-core`: `xcr-crypto-simd` (2 architecture modules: `x86_64`, `aarch64`), `xcr-net-socket` (3 dual-stack UDP socket modules), and `xcr-secrets` (1 Windows module: `owner_only::windows_acl`). The iOS and Android shells allow it only in scoped blocks at the operating-system boundary.
 
 ---
 
 ## 7. What's left
 
-1. SIMD for ChaCha20 and RPO, if `unsafe` code or a nightly compiler becomes acceptable in those crates (§4.1, §4.7).
+1. SIMD for RPO, if `unsafe` code or a nightly compiler becomes acceptable in `xcr-stark` (§4.7) *(ChaCha20, SHA-256, and Keccak-f[1600] now run via `xcr-crypto-simd`'s bit-exact verified `install_simd_backend()`, §4.1)*.
 2. Spread vote signing and commit relays off the main loop, if throughput needs to grow beyond about 850 payments a second on three local nodes (§4.1).
 3. Replace the Polygon Miden RPO reference files in `xcr-protocol/crates/proofs/xcr-stark/tests/vectors/rpo/` with our own. Our RPO implementation (`xcr-protocol/crates/proofs/xcr-stark/src/rpo.rs`) is already written from scratch. What's copied is the upstream source the tests check it against: its round constants, MDS matrix and expected digests (MIT or Apache-2.0). Derive the constants and MDS matrix independently from the RPO paper's specification, produce our own test vectors, and drop the copied files. Until then they need Miden's copyright and licence text alongside them.

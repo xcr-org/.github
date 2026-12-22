@@ -27,13 +27,13 @@ For protocols (DeFi, bridges, staking) see [CRYPTO_PROTOCOL_COMPARISON.md](CRYPT
 | **Initial allocation** | Zero. No premine, venture allocation or token sale. Every XCR is earned. |
 | **Issuance** | 100 XCR per 60-second epoch in year 1. The bonus above a 5 XCR tail halves each year. |
 | **Supply over time** | 52.56 M after year 1 · 80.15 M after year 2 · 109.9 M after year 5 · 126.1 M after year 10. Then a permanent tail of 2.628 M a year (about 2.1% in year 10, falling slowly), less the 15% of fees that are burned. |
-| **Consensus** | Proof of Network Compute (memory-hard CPU work, with GPU proving and paid traffic forwarding defined for later) elects committees. Batched hybrid-signed BFT votes. |
+| **Consensus** | Proof of Network Compute (memory-hard CPU work, recursive ZK proving up to a 30% epoch-weight cap, and verified edge-relay forwarding rewards—all enabled at Mainnet Epoch 0) elects committees. Batched hybrid-signed BFT votes. |
 | **Finality** | About 150–250 ms for single-owner payments. Contract operations, new accounts and stealth claims confirm at the next epoch seal, within a minute. |
 | **Fees** | Sub-tenth-cent target. 70% to workers, 15% to an endurance pool, 15% burned. Three free transfers a day per Account. |
 | **Privacy** | Public Accounts (`address:`) and private stealth addresses (`address/private:`), which hide the recipient. An optional quantum-safe shielded pool with viewing keys, which hides sender, recipient and amount. |
 | **Quantum status** | Accounts, validator votes, multisig, transport and stealth addresses use hybrid classical + post-quantum cryptography (ML-DSA-65, ML-KEM-768). |
 | **Smart contracts** | A fixed set of built-in contract types (HTLCs, payment channels, vaults, AMM, order book, escrows, metered cheques, milestone pledges, native assets). There's no general-purpose virtual machine. |
-| **Maturity** | Pre-launch. The post-quantum cryptography and the STARK pool are written from scratch, checked against official test vectors, and **not yet externally audited**. On Mainnet the shielded pool accepts deposits only after an external audit of `xcr-stark`. |
+| **Maturity** | Pre-launch. The post-quantum cryptography and the STARK pool are written from scratch, checked against official test vectors, and **not yet externally audited**. Both `shielded_pool_deposits` and `fast_pool_spends` ship enabled at Mainnet Epoch 0, while an independent external audit of `xcr-stark` remains pending. |
 
 **Where the comparison is honest about Credits.** Every coin below has something Credits doesn't: a live market, liquidity, exchange listings, years of adversarial testing, or an ecosystem of developers and applications. Credits' advantages are design advantages, and they won't count until the network is running, audited and used.
 
@@ -177,7 +177,7 @@ Each entry gives the main advantages, the main disadvantages, and how Credits co
 ### 14. Chainlink (`LINK`)
 - **Advantages:** The leading oracle network and cross-chain messaging (CCIP), used by banks in tokenisation pilots.
 - **Disadvantages:** The token's value capture is debated, and much of the supply is held by the team.
-- **vs Credits:** Credits does not take a price feed. Purchasing power is verified work per credit, from the seals.
+- **vs Credits:** Credits does not use oracle price feeds for monetary policy or purchasing power (measured instead via `WorkPerCreditEma` from verified work per credit in the seals), while providing native bonded trimmed-median price feeds solely for optional local-currency payments.
 
 ### 15. Cardano (`ADA`)
 - **Advantages:** Peer-reviewed design, Ouroboros proof of stake, a UTXO-style smart contract model, an active community.
@@ -393,6 +393,6 @@ Each entry gives the main advantages, the main disadvantages, and how Credits co
 - FATF 2026 targeted update on stablecoins and illicit use: <https://www.fatf-gafi.org/en/publications/Fatfrecommendations/targeted-updated-virtualassets-vasps-2026.html>
 - Bitcoin BIP-360 status: <https://www.quanchain.ai/guides/bitcoin-bip-360-p2qrh-quantum-resistance>, <https://shattered.io/bitcoin-quantum-risk-bip-360-2026/>
 - Ethereum post-quantum roadmap: <https://pq.ethereum.org/>, <https://www.coindesk.com/tech/2026/03/25/ethereum-foundation-prepares-for-quantum-threat-with-new-cryptography-roadmap>
-- Credits' issuance: `crates/xcr-ponc/src/lib.rs` (`INITIAL_EPOCH_EMISSION_BITS`, `TAIL_EPOCH_EMISSION_BITS`) and `crates/xcr-ponc/src/epoch_dag.rs` (`phase1_epoch_emission`)
+- Credits' issuance: `xcr-protocol/crates/consensus/xcr-ponc/src/lib.rs` (`INITIAL_EPOCH_EMISSION_BITS`, `TAIL_EPOCH_EMISSION_BITS`) and `xcr-protocol/crates/consensus/xcr-ponc/src/epoch_dag.rs` (`phase1_epoch_emission`)
 
 Descriptions of individual coins draw on public project documentation and general knowledge as of 2026, checked against the sources above where they apply. Verify current details before relying on them.

@@ -62,7 +62,7 @@ Each item lists the rule, why it matters to Credits, and the response. Status is
 - **Why it matters.** This is the most personal risk: it falls on the people who write and run the project, not on the network.
 - **Response.**
   - **Never hold keys or money.** Fees split 70% to workers, 15% to the on-chain Security Endurance Pool and 15% burned. None goes to the project, and that stays true. *(Built, Policy)*
-  - **Keep project infrastructure replaceable.** Peer discovery (`xcr-p2p` dual-stack sharded Mainline DHT, Kademlia DHT, and optional `--bootstrap` introducers), `xcr-gateway` and the explorer must all be things anyone can run. The apps must keep working when the project's own servers are gone. Before Mainnet, check how much of the first committee runs on the project's own machines, and encourage independent operators to join. *(Policy)*
+  - **Keep project infrastructure replaceable.** Peer discovery (`xcr-p2p` LAN UDP broadcast, dual-stack sharded Mainline DHT with `dht_routers.bin`, Kademlia DHT, and optional operator-supplied `--seed` / `XCR_SEED_PEERS` — with zero hardcoded project seed IPs or DNS hostnames), `xcr-gateway` and the explorer must all be things anyone can run. The apps must keep working when the project's own servers are gone. Before Mainnet, check how much of the first committee runs on the project's own machines, and encourage independent operators to join. *(Policy)*
   - **Describe privacy as everyday privacy**, like cash or a closed bank statement. Never market it as a way around the law. *(Policy)*
 
 ### 2.4 Peer-to-peer fiat escrow
@@ -104,7 +104,7 @@ Each item lists the rule, why it matters to Credits, and the response. Status is
 - **The rule.** Few rules address this directly, but authorities anywhere can push a developer to ship a change.
 - **Why it matters.** If one key signs desktop and mobile releases, that key is the obvious place to apply pressure for a backdoor.
 - **Response.**
-  - Sign releases with a k-of-n hybrid multisig. Every desktop and node updater already refuses a release without a signature under one pinned quantum-safe key, and that key may be a `k`-of-`n` policy requiring up to six signatures (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire.rs`, re-exported by `xcr-release/src/release_authority.rs`, `xcr-cli release-policy`). The key is not yet pinned, and whether it will be a single signer or a policy is still to be decided. *(Built in code; pinning is an operator step, see [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md))*
+  - Sign releases with a k-of-n hybrid multisig. Every desktop and node updater already refuses a release without a signature under one pinned quantum-safe key, and that key may be a `k`-of-`n` policy requiring up to six signatures (`xcr-protocol/crates/messages/xcr-wire-protocol/src/release_wire/authority.rs`, re-exported by `xcr-release/src/release_authority.rs`, `xcr-cli release-policy`). The key is not yet pinned, and whether it will be a single signer or a policy is still to be decided. *(Built in code; pinning is an operator step, see [RELEASE_AND_OPERATIONS.md](RELEASE_AND_OPERATIONS.md))*
   - Make builds reproducible, so anyone can check that a binary matches the source: done in December 2026 ([REPRODUCIBLE_BUILDS.md](REPRODUCIBLE_BUILDS.md)); independent builders' signed hashes are kept on the `build-attestations` branch, and keyholders sign only reproduced releases. Publishing release hashes in a public, append-only transparency log. *(Planned)*
 
   Together these turn "trust the developer" into "check it yourself", which protects both users and developers.
@@ -124,7 +124,7 @@ Each item lists the rule, why it matters to Credits, and the response. Status is
 ## 4. Questions for a lawyer before mainnet
 
 1. Does AMLR's ban on anonymity-enhancing coins catch a coin that is private by default but has transparent public accounts for exchanges?
-2. Does the project's operation of seed nodes, the gateway and the explorer create any licensing obligation in the jurisdictions where its developers live?
+2. Does the project's operation of optional operator-run `--seed` nodes (the protocol itself ships zero hardcoded seed IPs or DNS hostnames and discovers peers serverlessly via Mainline DHT + LAN broadcast), `xcr-gateway`, or the explorer create any licensing obligation in the jurisdictions where its developers live?
 3. Which entity, if any, should publish the apps, and in which jurisdiction?
 4. Does the sealed work-per-credit rate, which refers to verified compute and not to goods or a national currency, keep XCR outside the asset-referenced token rules?
 5. Does any default in the apps (a suggested arbiter, a default node, a featured exchange) put the project "in the middle" of users' payments?

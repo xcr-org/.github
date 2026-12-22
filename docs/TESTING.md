@@ -2,7 +2,7 @@
 
 # Credits (`XCR`) testing specification
 
-**Applies to:** `core-0.5.8` (December 2026) · **Status:** active across all five layers · **Mainnet launch:** 1 January 2027 (`2027-01-01T00:00:00Z`)
+**Applies to:** `core-0.5.7` (December 2026) · **Status:** active across all five layers · **Mainnet launch:** 1 January 2027 (`2027-01-01T00:00:00Z`)
 
 This specification sets out how Credits proves that its code does what its documents say. It exists because a review in December 2026 found documented protections that were written and unit-tested but never called by the running node. The aim is that no document can promise something that a test does not prove, and that every safeguard is tested in the running network, not only in isolation.
 
@@ -41,7 +41,7 @@ The framework has five layers. Each change to the code or the documents must kee
    - a signed release spreading in waves, and a desktop update prompt;
    - the Mainnet genesis unlock from a Bitcoin header chain.
 3. Every claim about how the network behaves as a whole is proven here, not only piece by piece.
-4. The harness is `crates/xcr-testnet`. It starts 7 real node processes by default (up to 20) on the loopback address, each with its own data folder and port, on the development network's profile. The nodes reach each other only through a relay inside the harness, which adds latency, jitter and packet loss and splits the network into sides and joins it again. Its scenarios are in `crates/xcr-testnet/tests/network.rs`. Clocks cannot be controlled yet: a node reads the operating system's clock and has no setting to change it.
+4. The harness is `crates/xcr-testnet`. It starts 7 real node processes by default (up to 20) on the loopback address, each with its own data folder and port, on the development network's profile. The nodes reach each other only through a relay inside the harness, which adds latency, jitter and packet loss and splits the network into sides and joins it again. Its scenarios live in `crates/xcr-testnet/tests/network.rs` alongside multi-node chaos and launch-soak suites in `crates/xcr-testnet/tests/chaos_soak.rs`, `crates/xcr-testnet/tests/deep_chaos_soak.rs` (`deep_chaos_1..6`), and `crates/xcr-testnet/tests/adversarial_launch_soak.rs`, complemented by end-to-end launch rehearsal tests in `crates/xcr-cli/tests/diamond_launch_e2e.rs`. Clocks cannot be controlled yet: a node reads the operating system's clock and has no setting to change it.
 
 ## 4. Attack tests: every known weakness
 
@@ -53,7 +53,7 @@ The framework has five layers. Each change to the code or the documents must kee
    - a release signed by too few keyholders, or a release that 85% of compute has not backed.
 2. Randomised fuzzing covers every wire format, request handler and stored record, so that inputs nobody thought of are tried too.
 3. A weakness that is known but not yet fixed is recorded in the ledger as an open claim with its attack test marked expected to fail, so it cannot be forgotten.
-4. The attack tests run against a test network of real nodes, in `crates/xcr-testnet/tests/attacks.rs`.
+4. The attack tests run against a test network of real nodes in `crates/xcr-testnet/tests/attacks.rs`, supplemented by the adversarial partition/equivocation/flood/WAL-crash scenarios in `crates/xcr-testnet/tests/chaos_soak.rs`, `crates/xcr-testnet/tests/deep_chaos_soak.rs` (`deep_chaos_1..6`), `crates/xcr-testnet/tests/adversarial_launch_soak.rs`, and `crates/xcr-cli/tests/diamond_launch_e2e.rs`.
 
 ## 5. Long-horizon simulations: 1,000 years and more
 
@@ -79,13 +79,15 @@ A Valgrind-based check (ctgrind / TIMECOP, marking secrets as undefined memory) 
 
 ## When each layer runs
 
-| Layer | Every push | Every merge to `main` | Nightly | Before a release |
+| Layer / Workflow | Every push & PR | Every merge to `main` | Nightly (`03:00 UTC`) | Before a release |
 | :--- | :---: | :---: | :---: | :---: |
-| 1. Claims ledger | Yes | Yes | Yes | Yes |
-| 2. Wiring tests | Yes | Yes | Yes | Yes |
-| 3. Network tests | | Yes | Yes | Yes |
-| 4. Attack tests and fuzzing | | Yes | Yes (longer fuzzing) | Yes |
-| 5. Long-horizon simulations | | | Yes | Yes |
+| 1. Claims ledger (`xcr-claims`, `ci.yml`) | Yes | Yes | Yes | Yes (`--require-launch`) |
+| 2. Wiring, unit, differential & constant-time tests (`ci.yml`) | Yes | Yes | Yes | Yes |
+| 3. Network & chaos tests (`xcr-testnet`, `ci.yml` / `nightly.yml`) | | Yes (`network-tests`) | Yes (two 20-node soak tests in `xcr-testnet/tests/network.rs`) | Yes |
+| 4. Attack tests & fuzzing (`xcr-testnet`, `xcr-bench-fuzz`) | Yes (`xcr-bench-fuzz`) | Yes (`xcr-testnet`) | Yes | Yes |
+| 5. Long-horizon simulations (`xcr-sim`, `ci.yml`) | Yes | Yes | Yes | Yes |
+| 6. Reproducible double-build (`reproducible.yml`) | Build-affecting PRs/pushes | Build-affecting pushes | Yes | Yes (`release.yml`) |
+| 7. Credits Console (`xcr-console` `ci.yml` & `build.yml`) | Yes (`ubuntu-22.04`, `windows-latest`, `macos-15`) | Yes | | Yes (`build.yml` on `v*` tags) |
 
 ## Genesis behavior
 
@@ -97,7 +99,7 @@ These rules hold at genesis. Each one is by design.
 
 ## Launch readiness
 
-A launch-readiness report lists every claim in the ledger with its status and the result of its tests. Mainnet ships only when every claim marked as required for launch is active and proven, and every launch-blocking attack test passes.
+A launch-readiness report lists every claim in the ledger with its status and the result of its tests. Run `cargo run -p xcr-claims -- check` to validate every anchor and test binding, or `cargo run -p xcr-claims -- report --require-launch` (invoked as a hard gate by `release.yml` on non-testnet tags) to print the report and fail if any launch-required claim is not active. Mainnet ships only when every claim marked as required for launch is active and proven, and every launch-blocking attack test passes.
 
 ## Ongoing discipline
 

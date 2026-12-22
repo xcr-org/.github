@@ -23,7 +23,7 @@ The workspace check fails automatically if any of the following hold:
 - Any source test or documentation file cites an identifier absent from this ledger.
 - A target document's prose or status wording diverges from the ledger's `doc` specification.
 
-Consequently, changing a guarantee's status requires an atomic commit updating this ledger, the corresponding documentation wording, and (when promoting to `🟢 active`) the passing tests. Run `cargo run -p xcr-claims -- report` at any time to print the Mainnet launch-readiness summary.
+Consequently, changing a guarantee's status requires an atomic commit updating this ledger, the corresponding documentation wording, and (when promoting to `🟢 active`) the passing tests. Run `cargo run -p xcr-claims -- check` to verify the ledger, or `cargo run -p xcr-claims -- report --require-launch` (or `report`) at any time to print the Mainnet launch-readiness summary and fail on any launch blocker.
 
 ---
 
@@ -45,7 +45,7 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - proof: ⬜ unit
 - doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **No external Rust dependencies** |"
 - doc: README.md | "compile with **zero external Rust dependencies**"
-- doc: docs/SECURITY.md | "**No external dependencies in the node or the gateway.**"
+- doc: docs/SECURITY.md | "**Zero external Rust crates in shipping core workspaces:**"
 - test: crates/xcr-claims/tests/workspace.rs::the_workspace_has_no_third_party_crates_and_the_documents_count_it_right
 
 ## CLAIM-INV-06: Unsafe Rust is forbidden across the workspace except in the narrowly scoped OS/GPU/SIMD crates (`xcr-gpu-sys`, `xcr-net-socket`, `xcr-crypto-simd`) and the single Windows ACL module in `xcr-secrets`
@@ -64,7 +64,7 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - launch: 🔶 required
 - proof: 🟦 wiring
 - doc: docs/CONSENSUS_PONC.md | "This class was once for phones"
-- doc: docs/WHITEPAPER.md | "Phones don't mine: only nodes do."
+- doc: docs/WHITEPAPER.md | "Phones do not mine—only nodes do."
 - test: crates/xcr-node/src/mesh_node/share_work_tests.rs::no_network_accepts_earn_only_work
 
 ## CLAIM-MINE-02: Nodes earn rewards for relaying peer traffic via verified receipts, bounded by anti-collusion limits, square-root diminishing returns, and a self-adjusting relay share capped at 50%
@@ -87,7 +87,7 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - status: 🟢 active
 - launch: 🔹 not required
 - proof: 🟦 wiring
-- doc: docs/CONSENSUS_PONC.md | "**OpenCL runs outside the node.**"
+- doc: docs/CONSENSUS_PONC.md | "**Process isolation for OpenCL:**"
 - test: crates/xcr-node/src/mesh_node/gpu_prover.rs::a_gpu_worker_that_crashes_is_stopped_restarted_after_a_pause_then_given_up
 - test: crates/xcr-node/src/mesh_node/gpu_prover.rs::a_gpu_worker_that_hangs_or_answers_nonsense_is_stopped
 - test: crates/xcr-node/src/mesh_node/gpu_prover.rs::a_nonce_from_the_gpu_earns_only_if_the_cpu_finds_the_work_in_it
@@ -154,7 +154,7 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
-- doc: docs/CONSENSUS_PONC.md | "in the node, under the rule `fast_pool_spends`"
+- doc: docs/CONSENSUS_PONC.md | "**Status: active** in the node, under `fast_pool_spends`"
 - doc: docs/ZK_COMPLIANCE.md | "**Fast confirmation (active).**"
 - test: crates/xcr-node/src/mesh_node/pool_spend_tests.rs::a_certified_pool_spend_is_final_and_the_seal_applies_it
 - test: crates/xcr-node/src/mesh_node/pool_spend_tests.rs::a_conflicting_second_spend_is_refused
@@ -176,7 +176,7 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - status: 🟢 active
 - launch: 🔶 required
 - proof: ⬜ unit
-- doc: docs/ZK_COMPLIANCE.md | "**Disclosure is the user's choice, and only theirs.**"
+- doc: docs/ZK_COMPLIANCE.md | "**User-controlled disclosure only.**"
 - test: crates/xcr-wallet/src/pq_wallet.rs::only_the_recipients_viewing_key_opens_what_a_payment_paid
 
 # Consensus
@@ -186,7 +186,7 @@ Consequently, changing a guarantee's status requires an atomic commit updating t
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟩 network
-- doc: docs/CONSENSUS_PONC.md | "**Status: active.** The engine is implemented in `xcr-consensus`" | "active"
+- doc: docs/CONSENSUS_PONC.md | "**Status: active** in `xcr-consensus` and `xcr-node` under `ProtocolRules::certified_bft_dag_ordering`" | "active"
 - test: crates/xcr-testnet/tests/network.rs::bft_dag_orders_shared_contract_state_with_quorum_certificates
 - test: crates/xcr-node/src/mesh_node/bft_dag_ordering.rs::bft_dag_enforces_quorum_certs_rejects_equivocation_reordering_omission_and_persists_safety
 - note: Wired in `xcr-node` (`BftDagCoordinator`, `dag_votes.bin`, `DagOrderCertificate` `>= 2f+1` quorum certification, `SealReserves.dag_batches`) under `ProtocolRules::certified_bft_dag_ordering` (active from Mainnet and devnet genesis, and Testnet v2). Preserves audit fix XCR-02: every certified DAG wave fixes canonical op order sub-second inside the epoch and executes atomically under the epoch seal's `OpenSeal`, `SealReserves`, and `PaymentGuards`, while honest validators reject any seal omitting or reordering a certified wave.
@@ -200,7 +200,7 @@ Verified across multi-process local networks of live node instances (`crates/xcr
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟩 network
-- doc: docs/CONSENSUS_PONC.md | "A final payment is never dropped."
+- doc: docs/CONSENSUS_PONC.md | "**Never dropped:** a node that cannot apply a final payment yet"
 - test: crates/xcr-testnet/tests/network.rs::payments_confirm_across_the_network
 
 ## CLAIM-NET-02: Epochs seal sequentially with identical state transitions across all nodes, paying eligible workers and minting zero unauthorised coins
@@ -233,7 +233,7 @@ Verified across multi-process local networks of live node instances (`crates/xcr
 - launch: 🔶 required
 - proof: 🟩 network
 - doc: docs/CONSENSUS_PONC.md | "**Nodes that start together seal one Epoch 0**"
-- doc: docs/SECURITY.md | "**Nodes that start a network together end on one Epoch 0.**"
+- doc: docs/SECURITY.md | "**Simultaneous Epoch 0 convergence:**"
 - test: crates/xcr-testnet/tests/network.rs::seven_nodes_started_together_agree_on_one_epoch_0
 - note: Resolved a December 2026 localnet race where simultaneous seven-node boot left two to four peers stranded on isolated provisional Epoch 0 forks. Epoch 0 now runs its full duration under standard seal verification, and any node holding an uncertified provisional Epoch 0 switches exclusively to a certified chain signed by >1/3 of its own genesis committee. The 20-node simultaneous-boot variant (`twenty_nodes_started_together_agree_on_one_epoch_0`) runs in nightly CI (`.github/workflows/nightly.yml`) due to wall-clock duration.
 
@@ -242,7 +242,7 @@ Verified across multi-process local networks of live node instances (`crates/xcr
 - status: 🟢 active
 - launch: 🔶 required
 - proof: ⬜ unit
-- doc: docs/SECURITY.md | "**Loopback operator IPC authentication (`admin.cookie`).**"
+- doc: docs/SECURITY.md | "**Loopback operator IPC authentication (`admin.cookie`):**"
 - test: crates/xcr-secrets/src/admin_cookie.rs::a_new_cookie_is_owner_only_and_leaves_no_temporary_file
 - test: crates/xcr-secrets/src/admin_cookie.rs::a_cookie_others_can_read_or_behind_a_link_is_ignored
 - test: crates/xcr-secrets/src/admin_cookie.rs::on_windows_the_cookie_has_an_owner_only_list
@@ -253,7 +253,7 @@ Verified across multi-process local networks of live node instances (`crates/xcr
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟩 network
-- doc: docs/SECURITY.md | "**Twenty co-located nodes sustain multi-epoch sealing.**"
+- doc: docs/SECURITY.md | "**Twenty-node multi-epoch verification:**"
 - test: crates/xcr-testnet/tests/network.rs::open_weakness_twenty_nodes_keep_sealing
 - note: Promoted from an earlier December 2026 open weakness after the multi-node sealing fix landed in `xcr-core`: 20 co-located node processes (3 founders + 17 joiners) seal continuously through epoch 16 and converge on a single agreed state. The twenty-node simultaneous-boot variant (`twenty_nodes_started_together_agree_on_one_epoch_0`) runs on the nightly schedule due to wall-clock duration.
 
@@ -285,7 +285,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - doc: docs/CONSENSUS_PONC.md | "**Free transfers.** Three transfers a day from an Account pay no fee"
 - doc: docs/CONSENSUS_PONC.md | "**Only an Account's own key opens it.**"
 - doc: docs/SECURITY.md | "| **Fee-free transfers farmed from empty Accounts** |"
-- doc: docs/CONSENSUS_PONC.md | "The three free transfers a day are counted the same way"
+- doc: docs/CONSENSUS_PONC.md | "Free daily transfers must name the exact seal UTC day"
 - test: crates/xcr-testnet/tests/attacks.rs::hopping_one_coin_through_new_accounts_earns_no_free_transfers
 - test: crates/xcr-node/src/mesh_node/seal_clock_tests.rs::a_free_transfer_runs_only_in_a_seal_of_its_own_day
 
@@ -306,7 +306,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - status: 🟢 active
 - launch: 🔶 required
 - proof: ⬜ unit
-- doc: docs/SECURITY.md | "**Wallet file versions.**"
+- doc: docs/SECURITY.md | "**Immutable wallet file versions & atomic migration:**"
 - doc: docs/UPGRADES.md | "**Every wallet file says its format.**"
 - test: crates/xcr-sdk/tests/wallet_file_formats.rs::every_wallet_file_version_ever_written_still_opens
 - test: crates/xcr-sdk/tests/wallet_file_formats.rs::a_wallet_file_from_a_newer_version_is_refused
@@ -337,17 +337,18 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 
 # Releases
 
-## CLAIM-REL-01: Nodes verify k-of-n threshold release signatures and follow signed policy rotations from the pinned root. The keys decide when an update can be sent. A concentrated or incomplete window cannot veto a signed release whose shadow run passed. A full, wide window installs only after 85% have signalled for a rebuild and the grace period has passed
+## CLAIM-REL-01: Nodes verify k-of-n threshold release signatures and follow signed policy rotations from the pinned root, transitioning permanently into keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`) on ledger handover or 5-year custodian inactivity sunset
 
 - status: 🟢 active
 - launch: 🔶 required
 - proof: 🟦 wiring
 - doc: docs/UPGRADES.md | "**Status:** active in the node updater and in the ledger."
-- doc: docs/WHITEPAPER.md | "**Software releases.** The release keys decide when an update can be sent"
+- doc: docs/WHITEPAPER.md | "**Software release handover.** Release keys govern when an update can be offered"
 - test: crates/xcr-self-update/src/release_authority_attack_tests.rs::a_release_signed_by_too_few_keyholders_is_refused
 - test: crates/xcr-self-update/src/release_authority_attack_tests.rs::a_replacement_policy_chain_is_checked_from_the_pinned_root
 - test: crates/xcr-self-update/src/release_authority_attack_tests.rs::keys_send_the_update_and_a_concentrated_window_cannot_veto_it
 - test: crates/xcr-self-update/src/release_authority_attack_tests.rs::a_broad_window_installs_only_after_a_real_rebuild_and_the_grace_period
+- note: In Phase 1 (`ReleaseAuthorityPhase::Keyholders`), the pinned release keys (or signed replacement chain) decide when an update can be sent; a concentrated or incomplete compute window cannot veto a signed release whose shadow run passed, while a full broad window installs only after 85% compute signalling for a real rebuild and the grace period. Once ledger handover (`CLAIM-REL-02`) or 5-year custodian inactivity (`CUSTODIAN_INACTIVITY_SUNSET_EPOCHS`) triggers permanent keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`), keyholders retire permanently and installs require a full broad compute window with >= 85% signalling plus grace.
 
 ## CLAIM-REL-02: Release-authority handover triggers deterministically from on-chain sealed metrics: ≥10,000 distinct compute authors comprising half of daily work, zero single author >15%, and non-fading fees in every epoch across 30 consecutive days
 
@@ -355,7 +356,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - launch: 🔶 required
 - proof: 🟥 attack
 - doc: docs/UPGRADES.md | "**When it starts.**"
-- doc: docs/WHITEPAPER.md | "**Software releases.** The release keys decide when an update can be sent."
+- doc: docs/WHITEPAPER.md | "**Software release handover.** Release keys govern when an update can be offered"
 - doc: docs/LONG_TERM_SUSTAINABILITY.md | "| **3** | Self-updates |"
 - test: crates/xcr-state/src/release_handover_attack_tests.rs::one_operator_splitting_its_work_across_many_addresses_is_not_counted
 - test: crates/xcr-state/src/release_handover_attack_tests.rs::one_author_above_the_blocking_share_holds_the_keys
@@ -425,7 +426,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - status: 🟢 active
 - launch: 🔶 required
 - proof: ⬜ unit
-- doc: docs/GOVERNANCE.md | "**Reproducible builds.**"
+- doc: docs/GOVERNANCE.md | "**Outside review & reproducible builds:**"
 - test: crates/xcr-release/tests/reproducible_builds.rs::a_release_passes_only_when_three_listed_builders_reproduced_it
 - test: crates/xcr-release/tests/reproducible_builds.rs::builders_who_disagree_stop_the_release
 - test: crates/xcr-release/tests/reproducible_builds.rs::a_release_file_that_is_not_the_reproduced_build_is_refused
@@ -465,7 +466,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - test: crates/xcr-self-update/src/health.rs::a_clear_slowdown_after_a_switch_rolls_back_and_noise_does_not
 - note: Specified in UPGRADES.md §12, distinguishing sustained post-cutover degradation from transient network jitter.
 
-## CLAIM-UPG-05: Every release installation and fixed-epoch bug-fix activation enforces a mandatory advance notice window with a public countdown
+## CLAIM-UPG-05: Every release installation (and, on non-Mainnet schedules, any fixed-epoch bug-fix activation) enforces a mandatory advance notice window with a public countdown
 
 - status: 🟢 active
 - launch: 🔶 required
@@ -473,7 +474,7 @@ Adversarial exploit regressions executed against live node processes ([TESTING.m
 - doc: docs/UPGRADES.md | "### 5. A notice period with a public countdown"
 - test: crates/xcr-self-update/src/notice_tests.rs::no_release_installs_without_its_notice_and_the_countdown_is_public
 - test: crates/xcr-epoch-kernel/src/constitution.rs::a_release_that_changes_the_money_rules_is_refused
-- note: Specified in UPGRADES.md §12.
+- note: Specified in UPGRADES.md §12. Under the Frozen Mainnet Protocol Invariant, fixed-epoch activation (`Activation::Fixed`) and Mainnet `RuleSchedule` mutations are forbidden on Mainnet (`check_frozen_mainnet_constitution_report` / `check_frozen_mainnet_release`) and apply only to non-Mainnet schedules, while Mainnet node-binary release installations still enforce the mandatory shadow-run notice window and public countdown.
 
 ## CLAIM-UPG-06: Consensus runtime and WAL startup checks strictly enforce the emission schedule, rejecting any over-issuance seal, duplicate epoch payout, or above-schedule Mainnet ledger
 
@@ -514,6 +515,7 @@ Tracks each of the 27 century-scale protocol risks documented in [LONG_TERM_SUST
 - test: crates/xcr-self-update/src/release_authority_attack_tests.rs::a_single_founder_key_sunsets_and_the_policy_it_handed_to_outlives_it
 - test: crates/xcr-self-update/src/release_authority_attack_tests.rs::a_replacement_policy_chain_is_checked_from_the_pinned_root
 - test: crates/xcr-self-update/src/release_authority_attack_tests.rs::keys_send_the_update_and_a_concentrated_window_cannot_veto_it
+- note: In addition to ledger handover (CLAIM-REL-02), 5 years of custodian inactivity (`CUSTODIAN_INACTIVITY_SUNSET_EPOCHS` = 2,628,000 epochs) also triggers permanent keyholder-free Phase 2 (`ReleaseAuthorityPhase::Network`) governed strictly by 85% compute signalling.
 
 ## CLAIM-SAFE-04a: Accounts can migrate seamlessly to purely hash-based signatures should lattice assumptions behind ML-DSA-65 ever weaken
 

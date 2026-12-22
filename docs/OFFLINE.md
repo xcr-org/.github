@@ -2,7 +2,7 @@
 
 # Paying without a connection
 
-**Status:** built and tested on a local network, not yet on the practice network or audited ·
+**Status:** active across all networks from Epoch 0 (`max_offline_allowance_bits = 100 XCR`); independent external audit pending ·
 **Last updated:** 4 December 2026
 
 Two features for people with little or no internet:
@@ -273,9 +273,8 @@ payments need no consensus change: they are ordinary lane payments.
 - App tests: the receiver's review shows what can't be checked offline; a code that doesn't
   check out can't be passed on.
 
-### Not done yet
+### Current status and remaining items
 
-- Not run on the practice network, and not audited. The practice network's nodes must upgrade
-  before wallets use it (they refuse the new tags until then).
-- Bluetooth and NFC (above).
-- No CLI commands; the apps and the shared `xcr_wallet::offline` module are the interface.
+- **Active across all networks from Epoch 0** (`max_offline_allowance_bits = 100 XCR` on Mainnet, the practice network, and local development networks); an independent external audit is pending.
+- **CLI commands (`xcr-cli`):** `offline-set-aside`, `offline-pay`, `offline-accept`, `offline-list`, `offline-refresh`, `offline-relay-sign`, and `offline-relay-submit`, alongside the wallet apps and the shared `xcr_wallet::offline` module.
+- Bluetooth and NFC (above) are not in this release.
