@@ -48,7 +48,7 @@ This guide details how Credits protects users' funds and the network: memory saf
 
 ### Zero-dependency isolation
 
-- **Zero external Rust crates in shipping core workspaces:** All 18 crates in `xcr-core`, all 14 rules crates in `xcr-protocol`, all 6 crates in `xcr-console`, all 5 crates in `xcr-gateway`, `xcr-keys`, `xcr-explorer`, and `xcr-web-wallet` (their `Cargo.lock` files list no third-party entry) build without third-party Rust crates. This includes the post-quantum cryptography, zero-knowledge proofs, wire codecs, write-ahead log, encrypted UDP transport, and HTTP/JSON-RPC parsing.
+- **Zero external Rust crates in shipping core workspaces:** All 25 crates in `xcr-core` (including the folded 6 `xcr-console` crates and `xcr-operator-keys`), all 14 rules crates in `xcr-protocol`, all 6 crates in `xcr-services` (`xcr-gateway` + `xcr-explorer`), and `xcr-web-wallet` (their `Cargo.lock` files list no third-party entry) build without third-party Rust crates. This includes the post-quantum cryptography, zero-knowledge proofs, wire codecs, write-ahead log, encrypted UDP transport, and HTTP/JSON-RPC parsing.
 - **Scoped UI/mobile dependencies:** The client apps (`xcr-ui`, `xcr-desktop`, `xcr-mobile`) add graphics, windowing, and QR-decoding crates (`egui`, `wgpu`, `winit`, `rqrr`). A test in the mobile crates checks the bundled licence notices (`assets/licences.txt`) against `Cargo.lock` on every `cargo test`.
 - **Isolated differential test workspace:** The differential test tool `tools/differential` uses reference cryptography crates to check `xcr-crypto` against; it is a separate Cargo workspace with its own `Cargo.lock` and is never part of any node, gateway, or app build.
 
